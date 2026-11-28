@@ -49,7 +49,7 @@ from scrapling.fetchers import Fetcher
     2. 対応するブラウザとバージョンは、引数の自動補完に表示され、`curl_cffi` の更新に合わせて変わります。<br/>
     3. `impersonate` または `stealthy_headers` を有効にすると、使用するブラウザのバージョンに合ったヘッダーを自動生成します。
 
-さらに調整したい場合は、メソッド側が直接扱わない `curl_cffi` の対応引数も渡せます。
+ストリーム形式のボディと `multipart` を除き、その他の `curl_cffi` リクエストオプションも渡せます。用意したバイト列を送る方法は、[ファイルのアップロード](#file-uploads)を参照してください。
 
 ### 文字コード {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### ファイルのアップロード {#file-uploads}
+
+ファイルは送信前に読み込んでください。`data` または `content` にファイルオブジェクト、`BytesIO`、イテレーターを渡すと `TypeError` が発生します。`multipart` オブジェクトも同様です。通常のフォームデータと `json` は引き続き使えます。
+
+ファイルをそのままアップロードする場合は、ファイルのバイト列とそのコンテンツタイプを送ります。
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+同じ引数を `AsyncFetcher`、`FetcherSession` の同期・非同期モード、Spider のリクエストでも使えます。
+
+アップロード内容はすべてメモリに保持されます。同じリクエストを繰り返す場合は、ボディを一度用意して再利用してください。重複除去とキャッシュに同じフィンガープリントを使えます。
 
 ## セッション管理 {#session-management}
 
