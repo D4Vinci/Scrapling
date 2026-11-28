@@ -1,6 +1,5 @@
 import hashlib
 from contextlib import closing
-from io import BytesIO
 from functools import cached_property
 from urllib.parse import urlparse, urlencode
 
@@ -9,6 +8,7 @@ from curl_cffi import Curl
 from curl_cffi.requests.utils import set_curl_options
 from w3lib.url import canonicalize_url
 
+from scrapling.engines.static import _validate_request_body
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core._types import Any, AsyncGenerator, Callable, Dict, Optional, Union, Tuple, TYPE_CHECKING
 
@@ -51,6 +51,7 @@ class Request:
         self.dont_filter: bool = dont_filter
         self.meta: dict[str, Any] = meta if meta else {}
         self._retry_count: int = _retry_count
+        _validate_request_body(kwargs)
         self._session_kwargs = kwargs if kwargs else {}
         self._fp: Optional[bytes] = None
 
@@ -83,47 +84,26 @@ class Request:
         """
         if self._fp is not None:
             return self._fp
-
         kwargs = self._session_kwargs
         post_data, content, json_data = kwargs.get("data"), kwargs.get("content"), kwargs.get("json")
-        body_types = (dict, list, tuple, str, bytes, BytesIO, type(None))
-        if (
-            kwargs.get("multipart")
-            or kwargs.get("files")
-            or (content is not None and not isinstance(content, (str, bytes, bytearray)))
-            or (content is None and not isinstance(post_data, body_types))
-        ):
-            # Keep the old body rules for streams and multipart uploads.
-            if not post_data:
-                post_data = orjson.dumps(json_data) if json_data is not None else b""
-            elif isinstance(post_data, BytesIO):
-                post_data = post_data.getvalue()
-            elif not isinstance(post_data, body_types):
-                post_data = b""
-            content = json_data = None
-        elif isinstance(post_data, dict) and json_data is None and content is None:
+        if isinstance(post_data, dict) and json_data is None and content is None:
             post_data = urlencode(post_data, doseq=True)
-        position = post_data.tell() if content is None and isinstance(post_data, BytesIO) else None
         with closing(Curl()) as curl:
-            try:
-                request, *_ = set_curl_options(
-                    curl,
-                    kwargs.get("method", "GET"),
-                    self.url,
-                    params_list=[None, kwargs.get("params")],
-                    headers_list=[None, kwargs.get("headers")],
-                    cookies_list=[None, None],
-                    proxies_list=[None, None],
-                    verify_list=[True, None],
-                    data=list(post_data) if isinstance(post_data, tuple) else post_data,
-                    content=content,
-                    json=json_data,
-                    quote=kwargs.get("quote", ""),
-                    trust_env=False,
-                )
-            finally:
-                if isinstance(post_data, BytesIO) and position is not None:
-                    post_data.seek(position)
+            request, *_ = set_curl_options(
+                curl,
+                kwargs.get("method", "GET"),
+                self.url,
+                params_list=[None, kwargs.get("params")],
+                headers_list=[None, kwargs.get("headers")],
+                cookies_list=[None, None],
+                proxies_list=[None, None],
+                verify_list=[True, None],
+                data=list(post_data) if isinstance(post_data, tuple) else post_data,
+                content=content,
+                json=json_data,
+                quote=kwargs.get("quote", ""),
+                trust_env=False,
+            )
 
         data: Dict[str, str | Tuple] = {
             "sid": self.sid,
@@ -188,6 +168,7 @@ class Request:
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         """Restore state from pickle - callback restored later via _restore_callback()."""
+        _validate_request_body(state["_session_kwargs"])
         self._callback_name: str | None = state.pop("_callback_name", None)
         self.__dict__.update(state)
 

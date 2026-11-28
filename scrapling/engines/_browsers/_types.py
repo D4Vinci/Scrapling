@@ -1,5 +1,3 @@
-from io import BytesIO
-
 from curl_cffi.requests import (
     ProxySpec,
     CookieTypes,
@@ -56,7 +54,8 @@ class GetRequestParams(RequestsSession, total=False):
 
 # Types for POST/PUT/DELETE request method parameters
 class DataRequestParams(GetRequestParams, total=False):
-    data: Optional[Dict[str, str] | List[Tuple] | str | BytesIO | bytes]
+    data: Optional[Dict[str, str] | List[Tuple] | str | bytes]
+    content: Optional[str | bytes | bytearray]
     json: Optional[Dict | List]
 
 

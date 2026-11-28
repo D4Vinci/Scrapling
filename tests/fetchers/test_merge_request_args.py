@@ -3,9 +3,18 @@
 Regression tests for https://github.com/D4Vinci/Scrapling/issues/247
 """
 
-import pytest
+from contextlib import ExitStack, closing
+from io import BytesIO
+from inspect import isawaitable
 
+import pytest
+from curl_cffi import Curl, CurlMime
+from pytest_httpbin.serve import Server
+
+from scrapling.core._types import Any
 from scrapling.engines.static import FetcherClient
+from scrapling.fetchers import AsyncFetcher, Fetcher, FetcherSession
+from scrapling.spiders import Request
 
 
 class TestHeadersMergeIsCaseInsensitive:
@@ -153,10 +162,64 @@ class TestMergeRequestArgsEncodesDataAndParams:
         pairs = [("page", None), ("q", "x")]
         assert self._build_args(params=pairs)["params"] is pairs
 
-    def test_dict_data_with_multipart_stays_a_dict(self):
-        """curl_cffi adds the items of a dict `data` to a `multipart` body, so it must not become a string."""
-        mime = object()
-        args = self._build_args(data={"a": "1"}, multipart=mime)
-        assert args["data"] == {"a": "1"}
-        assert args["multipart"] is mime
-        assert "Content-Type" not in args["headers"]
+    def test_dict_data_with_multipart_is_rejected(self):
+        with pytest.raises(TypeError, match="bytes"):
+            self._build_args(data={"a": "1"}, multipart=object())
+
+
+@pytest.mark.asyncio
+async def test_http_clients_reject_unprepared_bodies(tmp_path):
+    received = []
+
+    def receive(environ, start_response):
+        received.append(environ["wsgi.input"].read(int(environ["CONTENT_LENGTH"] or 0)))
+        start_response("200 OK", [("Content-Type", "text/plain")])
+        return [b"ok"]
+
+    async def chunks():
+        yield b"async"
+
+    async def post(client, **kwargs):
+        response = client.post(server.url, retries=1, **kwargs)
+        return await response if isawaitable(response) else response
+
+    path = tmp_path / "upload.bin"
+    path.write_bytes(b"file")
+    async_chunks = chunks()
+    with Server(application=receive) as server, ExitStack() as resources, FetcherSession() as sync:
+        stream = resources.enter_context(BytesIO(b"alpha"))
+        file = resources.enter_context(path.open("rb"))
+        curl = resources.enter_context(closing(Curl()))
+        mime = resources.enter_context(closing(CurlMime(curl)))
+        mime.addpart(name="file", data=b"alpha")
+        iterator = iter([b"chunk"])
+        invalid: list[dict[str, Any]] = [
+            {field: value} for field in ("data", "content") for value in (stream, file, iterator, async_chunks)
+        ] + [
+            {"data": stream, "content": b"raw"},
+            {"content": stream, "json": False},
+            {"multipart": mime},
+            {"files": {}},
+        ]
+        async with FetcherSession() as async_session:
+            clients = (Fetcher, AsyncFetcher, sync, async_session)
+            for options in invalid:
+                with pytest.raises(TypeError, match="bytes"):
+                    Request(server.url, method="POST", **options)
+                for client in clients:
+                    with pytest.raises(TypeError, match="bytes"):
+                        await post(client, **options)
+            assert received == []
+            assert stream.tell() == file.tell() == 0
+            assert next(iterator) == b"chunk"
+            assert await anext(async_chunks) == b"async"
+            await async_chunks.aclose()
+            valid: list[tuple[dict[str, Any], bytes]] = [
+                ({"data": {"tag": ["a", "b"]}}, b"tag=a&tag=b"),
+                ({"data": "ignored", "json": False}, b"false"),
+                ({"content": bytearray(b"raw"), "files": None, "multipart": None}, b"raw"),
+            ]
+            for client in clients:
+                for options, expected in valid:
+                    assert (await post(client, **options)).body == b"ok"
+                    assert received[-1] == expected
