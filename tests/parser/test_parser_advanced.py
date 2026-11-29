@@ -125,6 +125,45 @@ class TestAdvancedSelectors:
         assert page.urljoin("/absolute") == "https://example.com/absolute"
         assert page.urljoin("relative") == "https://example.com/relative"
 
+    @pytest.mark.parametrize(
+        ("href", "expected"),
+        [
+            ("/urls/", "https://example.com/urls/item"),
+            (" ../assets/ ", "https://example.com/assets/item"),
+            ("https://cdn.test/path/", "https://cdn.test/path/item"),
+            ("//cdn.test/path/", "https://cdn.test/path/item"),
+            ("", "https://example.com/forum/item"),
+            ("http://[broken", "https://example.com/forum/item"),
+            ("https://cdn.test:invalid/", "https://example.com/forum/item"),
+            ("JaVaScRiPt:void(0)", "https://example.com/forum/item"),
+            ("data:text/plain,ignored", "https://example.com/forum/item"),
+        ],
+    )
+    def test_urljoin_uses_first_base_href(self, href: str, expected: str) -> None:
+        url = "https://example.com/forum/page"
+        page = Selector(f'<base target="_top"><base href="{href}"><base href="/later/">', url=url)
+        assert page.urljoin("item") == expected
+        assert page.urljoin("https://elsewhere.test/item") == "https://elsewhere.test/item"
+        assert page.url == url
+
+    @pytest.mark.parametrize("child_first", [True, False])
+    def test_urljoin_uses_document_base_for_children(self, child_first: bool) -> None:
+        url = "https://example.com/forum/page"
+        page = Selector(
+            '<template><base href="/ignored/"></template><base href="/urls/"><a href="item">item</a>', url=url
+        )
+        detached = page.xpath("string(//a)")[0]
+        link = page.css("a")[0]
+        parent = link.parent
+        assert parent is not None
+        nodes = [detached, link, parent, link.css("::attr(href)")[0], page]
+        ordered = nodes if child_first else reversed(nodes)
+        joined = [node.urljoin("item") for node in ordered]
+        other = Selector("<a>item</a>", url=url)
+        assert other.css("a")[0].urljoin("item") == "https://example.com/forum/item"
+        assert all(node.url == url for node in nodes)
+        assert joined == ["https://example.com/urls/item"] * len(nodes)
+
     def test_find_operations_edge_cases(self, complex_html):
         """Test edge cases in find operations"""
         page = Selector(complex_html)
