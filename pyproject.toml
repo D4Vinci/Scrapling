@@ -77,7 +77,7 @@ fetchers = [
     "patchright>=1.64.4",
     "browserforge>=1.2.4",
     "apify-fingerprint-datapoints>=0.16.0",
-    "msgspec>=0.22.0",
+    "msgspec>=0.23.0",
     "anyio>=4.14.0",
     "protego>=0.7.0",
 ]
