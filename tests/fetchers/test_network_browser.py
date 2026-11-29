@@ -5,7 +5,6 @@ from dataclasses import dataclass, field
 from gzip import compress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from json import loads
-from os import getenv
 from socket import SHUT_RDWR
 from threading import Event, Thread
 from unittest.mock import Mock
@@ -231,7 +230,6 @@ def network_url(release_pending: Event, network_gates: dict[str, _Gate]) -> Gene
 
 def _options(**kwargs: Any) -> dict[str, Any]:
     return {
-        "executable_path": getenv("SCRAPLING_EXECUTABLE_PATH"),
         "google_search": False,
         "record_requests": True,
         "retries": 1,

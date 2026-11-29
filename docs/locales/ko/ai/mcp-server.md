@@ -198,29 +198,26 @@ Scrapling 실행 파일의 경로를 확인하려면 다음 명령을 사용하�
 
 `browser_fetch_once`와 `browser_open`은 기본 Chromium 대신 다른 Chromium 호환 실행 파일을 사용할 수 있습니다. 사용자 정의 빌드나 가벼운 브라우저 엔진을 쓸 때 유용합니다.
 
-MCP 서버 전체에 설정하려면 서버를 시작할 때 실행 파일 경로를 전달하세요.
+서버를 시작하기 전에 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Claude Desktop 설정에서는 서버 인수에 옵션을 추가합니다.
+Claude Desktop에서는 서버 설정의 `env` 항목에 이 변수를 지정하세요.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-서버를 시작하기 전에 `SCRAPLING_EXECUTABLE_PATH` 환경 변수를 설정할 수도 있습니다. 그래도 AI는 `browser_fetch_once`로 한 번 가져올 때나 `browser_open`으로 세션을 열 때 다른 실행 파일을 선택할 수 있습니다.
 
 ### 원격 브라우저에 연결하기 {#connecting-to-remote-browsers}
 
@@ -238,7 +235,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "참고:"
 
-    * 브라우저가 이미 실행 중이므로 실행할 때만 쓰는 옵션은 CDP 세션에서 무시됩니다. `headless`, `real_chrome`, `executable_path`가 이에 해당하며, 앞에서 설명한 서버 전체 기본 경로도 포함됩니다.<br/>
+    * CDP 세션은 이미 실행 중인 브라우저에 연결하므로 `headless`, `real_chrome`, `SCRAPLING_EXECUTABLE_PATH` 설정이 적용되지 않습니다.<br/>
     * AI 에이전트는 새 세션을 시작하거나 기존 세션을 재사용해 이미 로그인한 사이트에서 작업할 수 있습니다.
     * Scrapling은 작업이 끝나면 새로 만든 세션을 닫습니다. 세션을 재사용할 때는 브라우저와 기존 탭을 열어 두고, Scrapling이 만든 탭만 닫습니다.
 

@@ -13,6 +13,7 @@ Esta guía cubre los cambios que debes revisar al pasar de **v0.4.15 a v0.5**. I
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` o `AsyncDynamicSession` | Usa la clase de navegación sigilosa correspondiente. |
 | `cdp_url` en llamadas Python al navegador | Usa `RemoteSession` o `AsyncRemoteSession`. |
+| `executable_path` en Python o MCP, o `--executable-path` en la línea de comandos | Asigna a la variable de entorno la ruta absoluta del ejecutable del navegador, por ejemplo con `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` o `response.captured_xhr` | Usa una sesión de navegador con `record_requests=True` y `session.network`. |
 | `keep_cdata` | Elimínalo de los ajustes del parser y del fetcher. |
 | `scrapling extract stealthy-fetch` o `stealthy_fetch()` del shell | Usa `fetch` en su lugar. |

@@ -13,6 +13,7 @@ description: "انتقل من Scrapling v0.4.15 إلى v0.5. حدّث استير
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
 | `DynamicFetcher` أو `DynamicSession` أو `AsyncDynamicSession`                | استخدم فئة التخفي المقابلة.                                                        |
 | `cdp_url` في استدعاءات المتصفح في Python                                     | استخدم `RemoteSession` أو `AsyncRemoteSession`.                                    |
+| `executable_path` في Python أو MCP، أو `--executable-path` في سطر الأوامر | اضبط متغير البيئة على المسار المطلق لملف تشغيل المتصفح، مثل `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` أو `response.captured_xhr`                                     | استخدم جلسة متصفح مع `record_requests=True` و`session.network`.                    |
 | `keep_cdata`                                                                 | احذفه من إعدادات المحلّل وFetcher.                                                 |
 | `scrapling extract stealthy-fetch` أو `stealthy_fetch()` في البيئة التفاعلية | استخدم `fetch` بدلًا منه.                                                          |

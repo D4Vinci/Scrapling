@@ -266,7 +266,7 @@ result.items.to_json("quotes.json")
 - **代理轮换**：`ProxyRotator` 支持在所有会话类型中按顺序或自定义规则切换代理，也可以为单次请求指定代理。
 - **拦截域名和广告**：拦截指定域名及其子域名的请求，或启用浏览器 Fetcher 的广告拦截功能。内置列表包含约 3,500 个已知广告和跟踪域名。
 - **防止 DNS 泄漏**：启用 DNS-over-HTTPS，通过 Cloudflare 的 DoH 服务发送 DNS 查询，防止使用代理时泄漏 DNS。
-- **远程浏览器**：通过 CDP 和 `cdp_url` 连接已运行的浏览器，包括本机、远程服务器和浏览器服务商提供的浏览器。也可以用 `executable_path` 为任意浏览器 Fetcher 指定自己的 Chromium 程序。
+- **远程浏览器**：通过 CDP 和 `cdp_url` 连接已运行的浏览器，包括本机、远程服务器和浏览器服务商提供的浏览器。也可以用环境变量 `SCRAPLING_EXECUTABLE_PATH` 为任意浏览器 Fetcher 指定自己的 Chromium 程序。
 - **记录后台 API 响应**：在浏览器会话中启用 `record_requests=True`，再用 `session.network.search(limit=None)` 搜索已保存的响应。无需重复请求，即可读取多次页面访问中的 API 数据和 HTTP 错误。历史记录有大小上限，只保存文本响应的内容。
 - **异步支持**：所有 Fetcher 都支持异步操作，并提供专用的异步会话类。
 

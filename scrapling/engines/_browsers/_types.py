@@ -92,7 +92,6 @@ class _BrowserSession(TypedDict, total=False):
     retry_delay: int | float
     record_requests: bool
     max_recorded_requests: int
-    executable_path: Optional[str]
     dns_over_https: bool
 
 

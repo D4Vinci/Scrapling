@@ -1,5 +1,4 @@
 from json import JSONDecodeError, loads
-from os import getenv
 from pathlib import Path
 
 import pytest
@@ -67,7 +66,7 @@ SAVED_STATE = {
 
 
 def _options(**kwargs: Any) -> dict[str, Any]:
-    return {"executable_path": getenv("SCRAPLING_EXECUTABLE_PATH"), "google_search": False, "retries": 1, **kwargs}
+    return {"google_search": False, "retries": 1, **kwargs}
 
 
 def _check_json(path: Path, native_state: dict[str, Any]) -> None:

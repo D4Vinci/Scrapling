@@ -13,6 +13,7 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 |----------------------------------------------------------------------|------------------------------------------------------------------------------|
 | `DynamicFetcher`, `DynamicSession`, or `AsyncDynamicSession`         | Use the matching stealthy class.                                             |
 | `cdp_url` in Python browser calls                                    | Use `RemoteSession` or `AsyncRemoteSession`.                                 |
+| `executable_path` in Python or MCP, or `--executable-path` on the CLI | Set the environment variable to the absolute path of the browser executable, e.g. `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` or `response.captured_xhr`                             | Use a browser session with `record_requests=True` and `session.network`.     |
 | `keep_cdata`                                                         | Remove it from parser and fetcher settings.                                  |
 | `scrapling extract stealthy-fetch` or the shell's `stealthy_fetch()` | Use `fetch` instead.                                                         |

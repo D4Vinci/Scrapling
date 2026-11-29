@@ -140,6 +140,8 @@ scrapling extract get "https://site.com" page.html -H "Accept: text/html" -H "Ac
 
 #### Key options (browsers)
 
+To use a custom Chromium-compatible browser, set the `SCRAPLING_EXECUTABLE_PATH` environment variable to the absolute path of its executable.
+
 The `fetch` command accepts these options:
 
 
@@ -158,7 +160,6 @@ The `fetch` command accepts these options:
 | -H, --extra-headers                      |    TEXT    | Extra headers in format "Key: Value" (can be used multiple times)                                                                                        |
 | --dns-over-https / --no-dns-over-https   |    None    | Route DNS through Cloudflare's DoH to prevent DNS leaks when using proxies (default: False)                                                              |
 | --block-ads / --no-block-ads             |    None    | Block requests to ~3,500 known ad and tracker domains (default: False)                                                                                   |
-| --executable-path                        |    TEXT    | Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.                  |
 | --ai-targeted                            |    None    | Select body content and filter common hidden elements for AI consumption (default: False). Also enables ad blocking automatically.                      |
 | --locale | TEXT | Specify user locale. Defaults to the system default locale. |
 | --block-webrtc / --allow-webrtc | None | Force WebRTC to respect proxy settings (default: False). |

@@ -13,6 +13,7 @@ description: "Переход со Scrapling v0.4.15 на v0.5. Обновите 
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` или `AsyncDynamicSession` | Используйте соответствующий класс со скрытным режимом. |
 | `cdp_url` в вызовах браузера на Python | Используйте `RemoteSession` или `AsyncRemoteSession`. |
+| `executable_path` в Python или MCP либо `--executable-path` в командной строке | Укажите абсолютный путь к исполняемому файлу браузера в переменной окружения, например с помощью команды `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` или `response.captured_xhr` | Используйте браузерную сессию с `record_requests=True` и `session.network`. |
 | `keep_cdata` | Удалите из настроек парсера и Fetcher. |
 | `scrapling extract stealthy-fetch` или `stealthy_fetch()` в оболочке | Используйте `fetch` вместо них. |

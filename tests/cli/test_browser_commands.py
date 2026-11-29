@@ -47,8 +47,7 @@ def test_fetch_ai_targeted_enables_ad_blocking(tmp_path: Path, flags: list[str])
     assert fetch.call_args.kwargs["block_ads"] is True
 
 
-def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
+def test_fetch_common_options(tmp_path: Path) -> None:
     output = tmp_path / "page.txt"
     with patch.object(StealthyFetcher, "fetch", return_value=Selector("<p>Content</p><b>Other</b>")) as fetch:
         result = CliRunner().invoke(
@@ -77,8 +76,6 @@ def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
                 "http://localhost:8080",
                 "--extra-headers",
                 "X-Test: value",
-                "--executable-path",
-                "/opt/chromium",
                 "--dns-over-https",
                 "--block-ads",
             ],
@@ -97,7 +94,6 @@ def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         real_chrome=True,
         proxy="http://localhost:8080",
         extra_headers={"X-Test": "value"},
-        executable_path="/opt/chromium",
         dns_over_https=True,
         block_ads=True,
         block_webrtc=False,

@@ -105,11 +105,7 @@ class _FakeStealthySession:
         self.kwargs = kwargs
         self.fetch_calls: list[dict[str, Any]] = []
         self._is_alive = False
-        # `executable_path` is validated against the filesystem; drop it so the fake accepts test paths.
-        self._config = validate(
-            {name: value for name, value in kwargs.items() if name != "executable_path"},
-            RemoteConfig if "cdp_url" in kwargs else StealthConfig,
-        )
+        self._config = validate(kwargs, RemoteConfig if "cdp_url" in kwargs else StealthConfig)
         type(self).instances.append(self)
 
     async def __aenter__(self):
@@ -588,89 +584,6 @@ class TestStaticSessionManagement:
         await server.close_session("st2")
 
 
-class TestExecutablePath:
-    """Test custom browser executable path plumbing in the MCP browser tools"""
-
-    @pytest.fixture(autouse=True)
-    def reset_fakes(self):
-        _FakeStealthySession.instances = []
-
-    @pytest.mark.asyncio
-    async def test_browser_open_passes_executable_path(self, monkeypatch):
-        """browser_open forwards per-session executable_path to the stealthy session"""
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer()
-
-        created = await server.browser_open(executable_path="/tmp/chrome")
-
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/tmp/chrome"
-        await server.close_session(created.session_id)
-
-    @pytest.mark.asyncio
-    async def test_browser_open_uses_environment_default(self, monkeypatch):
-        """browser_open uses SCRAPLING_EXECUTABLE_PATH when no per-call value is provided"""
-        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/opt/custom-chromium")
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer()
-
-        created = await server.browser_open()
-
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/custom-chromium"
-        await server.close_session(created.session_id)
-
-    @pytest.mark.asyncio
-    async def test_browser_open_overrides_global_executable_path(self, monkeypatch):
-        """browser_open prefers the supplied executable path to the server default."""
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
-
-        created = await server.browser_open(executable_path="/opt/request-chromium")
-
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/request-chromium"
-        await server.close_session(created.session_id)
-
-    @pytest.mark.asyncio
-    async def test_browser_open_uses_global_executable_path(self, monkeypatch):
-        """browser_open forwards the server executable path default."""
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
-
-        created = await server.browser_open()
-
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/default-chromium"
-        await server.close_session(created.session_id)
-
-    @pytest.mark.asyncio
-    async def test_browser_fetch_once_overrides_global_executable_path(self, monkeypatch):
-        """browser_fetch_once forwards a per-call executable_path instead of the server default"""
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
-
-        result = await server.browser_fetch_once(url="https://example.com", executable_path="/opt/request-chromium")
-
-        assert isinstance(result, ResponseModel)
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/request-chromium"
-
-    @pytest.mark.asyncio
-    async def test_browser_fetch_once_uses_global_executable_path(self, monkeypatch):
-        """browser_fetch_once forwards the server executable_path default"""
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        server = ScraplingMCPServer(executable_path="/opt/default-chromium")
-
-        result = await server.browser_fetch_once(url="https://example.com")
-
-        assert isinstance(result, ResponseModel)
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/default-chromium"
-
-    @pytest.mark.asyncio
-    async def test_browser_fetch_once_uses_environment_default(self, monkeypatch):
-        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/opt/environment-chromium")
-        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
-        await ScraplingMCPServer().browser_fetch_once(url="https://example.com")
-        assert _FakeStealthySession.instances[0].kwargs["executable_path"] == "/opt/environment-chromium"
-        assert not _FakeStealthySession.instances[0]._is_alive
-
-
 class TestOneShotBrowserForwarding:
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
@@ -688,7 +601,6 @@ class TestOneShotBrowserForwarding:
                 "extra_headers": {"X-Test": "value"},
                 "useragent": "test-agent",
                 "hide_canvas": True,
-                "executable_path": "/tmp/chromium",
                 "timeout": 45000,
                 "disable_resources": True,
                 "wait_selector": "#main",
@@ -705,7 +617,6 @@ class TestOneShotBrowserForwarding:
         ids=["defaults", "overrides"],
     )
     async def test_each_call_uses_a_closed_stealth_session_with_all_options(self, monkeypatch, options):
-        monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
         _FakeStealthySession.instances = []
         server = ScraplingMCPServer()
@@ -722,7 +633,6 @@ class TestOneShotBrowserForwarding:
             "extra_headers": None,
             "useragent": None,
             "hide_canvas": False,
-            "executable_path": None,
             "timeout": 30000,
             "disable_resources": False,
             "wait_selector": None,
@@ -893,7 +803,6 @@ class TestModeSplitContract:
             "locale": "en-GB",
             "useragent": "test-agent",
             "proxy": {"server": "http://host:8080", "username": "user", "password": "pass"},
-            "executable_path": "/tmp/chromium",
             "cookies": [{"name": "theme", "value": "dark", "url": "https://example.com"}],
             "hide_canvas": True,
             "block_webrtc": True,
@@ -927,7 +836,8 @@ class TestRemoteBrowserSessions:
         local = Mock()
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", local)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncRemoteSession", _FakeRemoteSession)
-        server = ScraplingMCPServer(executable_path="/missing/local/browser")
+        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/missing/local/browser")
+        server = ScraplingMCPServer()
         cdp_url = "ws://127.0.0.1:9222/devtools/browser/test"
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
             opened = await client.call_tool(
@@ -941,7 +851,6 @@ class TestRemoteBrowserSessions:
                     "hide_canvas": True,
                     "block_webrtc": True,
                     "allow_webgl": False,
-                    "executable_path": "/missing/other/browser",
                     "useragent": "remote-test",
                     "locale": "en-GB",
                     "timezone_id": "Europe/London",
@@ -1367,6 +1276,7 @@ class TestServerToolRegistration:
         assert {"depth", "boxes"}.isdisjoint(session_props)
 
         open_props = tools["browser_open"].input_schema["properties"]
+        assert "executable_path" not in open_props
         for option in ("hide_canvas", "block_webrtc"):
             assert open_props[option]["type"] == "boolean"
             assert open_props[option]["default"] is False
@@ -1397,7 +1307,7 @@ class TestServerToolRegistration:
         assert request_props["timeout"]["default"] == 30
         assert request_props["follow_redirects"]["default"] == "safe"
         props = tools["browser_fetch_once"].input_schema["properties"]
-        assert {"cdp_url", "new_context"}.isdisjoint(props)
+        assert {"cdp_url", "new_context", "executable_path"}.isdisjoint(props)
         assert props["timeout"]["default"] == 30000
         assert props["google_search"]["default"] is True
         for option in ("pierce_shadow", "hide_canvas", "block_webrtc", "solve_cloudflare"):

@@ -1,5 +1,4 @@
 from json import loads
-from os import getenv
 from asyncio import Event, create_task, sleep, wait_for
 from types import SimpleNamespace
 from urllib.parse import urlsplit
@@ -837,7 +836,7 @@ async def test_network_missing_id_and_search_error_reach_client() -> None:
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_network_live_capture_actions_navigation_and_reads() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     seen: list[str] = []
     html = """<html><head><link rel="icon" href="data:,"></head><body><button id="load" onclick="fetch('/api/items', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sent: true})}).then(r => r.json()).then(() => document.body.dataset.done='yes')">Load</button></body></html>"""
     responses = {

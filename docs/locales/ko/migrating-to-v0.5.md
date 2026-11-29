@@ -13,6 +13,7 @@ description: "Scrapling v0.4.15에서 v0.5로 업그레이드하세요. 브라�
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` 또는 `AsyncDynamicSession` | 대응하는 스텔스 클래스를 사용하세요. |
 | Python 브라우저 호출의 `cdp_url` | `RemoteSession` 또는 `AsyncRemoteSession`을 사용하세요. |
+| Python 또는 MCP의 `executable_path`, CLI의 `--executable-path` | `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`와 같이 환경 변수에 브라우저 실행 파일의 절대 경로를 지정하세요. |
 | `capture_xhr` 또는 `response.captured_xhr` | `record_requests=True`로 설정한 브라우저 세션과 `session.network`를 사용하세요. |
 | `keep_cdata` | 파서와 Fetcher 설정에서 삭제하세요. |
 | `scrapling extract stealthy-fetch` 또는 셸의 `stealthy_fetch()` | 대신 `fetch`를 사용하세요. |

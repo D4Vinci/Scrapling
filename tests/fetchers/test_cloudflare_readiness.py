@@ -1,5 +1,4 @@
 from functools import partial
-from os import getenv
 from unittest.mock import patch
 
 import pytest
@@ -28,7 +27,6 @@ CLICKED = 'body[data-clicks="1"]'
 
 def options() -> dict[str, Any]:
     return {
-        "executable_path": getenv("SCRAPLING_EXECUTABLE_PATH"),
         "google_search": False,
         "solve_cloudflare": True,
         "retries": 1,

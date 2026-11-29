@@ -1,7 +1,6 @@
 import asyncio
 from base64 import b64decode
 from contextlib import suppress
-from os import getenv
 from re import search
 from struct import unpack
 from unittest.mock import AsyncMock, Mock, call
@@ -429,7 +428,7 @@ async def test_browser_screenshot_reserves_page_until_cancelled(
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_screenshot_live_preserves_actions_and_current_page() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
     html = """<!DOCTYPE html><html><head><style>
         body { margin: 0; height: 4000px; background: linear-gradient(white, #abc); }

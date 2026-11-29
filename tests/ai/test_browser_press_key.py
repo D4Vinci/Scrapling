@@ -1,7 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
 from json import loads
-from os import getenv
 from unittest.mock import AsyncMock, Mock, call
 
 import pytest
@@ -167,7 +166,7 @@ async def test_browser_actions_keys_reserves_page_until_cancelled(cancel_mode: s
 
 @asynccontextmanager
 async def _browser() -> AsyncGenerator[tuple[Client, Any, Any], None]:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
 
     async def serve(route: Any) -> None:
         await route.fulfill(status=200, content_type="text/html", body=HTML)

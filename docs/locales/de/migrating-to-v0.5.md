@@ -13,6 +13,7 @@ Diese Anleitung beschreibt die Änderungen, die Sie beim Wechsel von **v0.4.15 a
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` oder `AsyncDynamicSession` | Verwenden Sie die passende Stealth-Klasse. |
 | `cdp_url` in Python-Browseraufrufen | Verwenden Sie `RemoteSession` oder `AsyncRemoteSession`. |
+| `executable_path` in Python oder MCP oder `--executable-path` auf der Kommandozeile | Setzen Sie die Umgebungsvariable auf den absoluten Pfad zur ausführbaren Browserdatei, z. B. mit `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` oder `response.captured_xhr` | Verwenden Sie eine Browsersitzung mit `record_requests=True` und `session.network`. |
 | `keep_cdata` | Entfernen Sie die Option aus den Parser- und Fetcher-Einstellungen. |
 | `scrapling extract stealthy-fetch` oder `stealthy_fetch()` in der Shell | Verwenden Sie stattdessen `fetch`. |

@@ -139,9 +139,10 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | retry_delay | Wartezeit in Sekunden zwischen erneuten Versuchen. Standardwert: 1. | ✔️ |
 | record_requests | Speichert abgeschlossene Anfragen und Antworten in `session.network`. Nur für Sitzungen. Standardwert: `False`. | ✔️ |
 | max_recorded_requests | Maximale Anzahl gespeicherter Anfrageeinträge pro Sitzung. Standardwert: 1.000. Für gespeicherte Antwortinhalte gelten außerdem feste Größenlimits. | ✔️ |
-| executable_path | Absoluter Pfad zu einer eigenen Browserdatei statt des mitgelieferten Chromium. Hilfreich bei besonderen Installationen oder eigenen Browser-Builds. | ✔️ |
 
 In Sitzungsklassen können Sie all diese Argumente für die gesamte Sitzung festlegen. Einstellungen auf Tab-Ebene lassen sich zusätzlich pro Anfrage anpassen. Dazu gehören `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` und `selector_config`.
+
+Um einen eigenen Chromium-kompatiblen Browser zu verwenden, setzen Sie die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` auf den absoluten Pfad zur ausführbaren Browserdatei.
 
 !!! note "Hinweise:"
 

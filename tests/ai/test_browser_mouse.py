@@ -1,7 +1,6 @@
 import asyncio
 from contextlib import suppress
 from json import loads
-from os import getenv
 from re import search
 from unittest.mock import AsyncMock, Mock, call
 
@@ -599,7 +598,7 @@ async def test_browser_mouse_chain_reports_failed_index_and_keeps_completed_acti
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_mouse_live_native_events_and_navigation() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
 
     async def serve(route: Any) -> None:
@@ -677,7 +676,7 @@ async def test_browser_mouse_live_native_events_and_navigation() -> None:
 @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
 @pytest.mark.parametrize("target_type", ["xy", "ref"])
 async def test_browser_mouse_live_cancelled_click_releases_native_button(cancel_mode: str, target_type: str) -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     scope = CancelScope()
     target: dict[str, Any] = {"x": 140, "y": 110}
 
@@ -743,7 +742,7 @@ async def test_browser_mouse_live_cancelled_click_releases_native_button(cancel_
 @pytest.mark.asyncio
 @pytest.mark.parametrize("tool", ["move", "click"])
 async def test_browser_mouse_live_selectors_refs_and_scroll(tool: str) -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
 
     async def serve(route: Any) -> None:
         await route.fulfill(status=200, content_type="text/html", body=HTML)
@@ -818,7 +817,7 @@ async def test_browser_mouse_live_selectors_refs_and_scroll(tool: str) -> None:
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_mouse_click_live_timeout_releases_native_button() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
 
     async def serve(route: Any) -> None:
         await route.fulfill(status=200, content_type="text/html", body=HTML)

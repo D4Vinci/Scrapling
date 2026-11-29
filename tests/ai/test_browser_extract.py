@@ -1,6 +1,5 @@
 import asyncio
 import re
-from os import getenv
 from re import search
 from unittest.mock import AsyncMock, Mock
 
@@ -166,7 +165,7 @@ async def test_browser_extract_releases_the_page_after_failure() -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("css_selector", [None, "main"])
 async def test_browser_extract_live_mcp_round_trip(css_selector: str | None, monkeypatch: pytest.MonkeyPatch) -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
 
     async def setup(page: Page) -> None:
@@ -531,7 +530,7 @@ async def test_browser_extract_search_errors_are_value_errors(kwargs: dict[str, 
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_extract_search_live_refs_and_state() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
     html = (
         '<main aria-label="Results"><section aria-label="Catalog">'

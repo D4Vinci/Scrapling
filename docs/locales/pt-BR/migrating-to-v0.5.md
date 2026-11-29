@@ -13,6 +13,7 @@ Este guia cobre as mudanças que você precisa verificar ao passar da **v0.4.15 
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` ou `AsyncDynamicSession` | Use a classe de navegação furtiva correspondente. |
 | `cdp_url` nas chamadas de navegador em Python | Use `RemoteSession` ou `AsyncRemoteSession`. |
+| `executable_path` no Python ou no MCP, ou `--executable-path` na linha de comando | Defina a variável de ambiente com o caminho absoluto do executável do navegador, por exemplo com `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` ou `response.captured_xhr` | Use uma sessão de navegador com `record_requests=True` e `session.network`. |
 | `keep_cdata` | Remova das configurações do parser e do fetcher. |
 | `scrapling extract stealthy-fetch` ou `stealthy_fetch()` do shell | Use `fetch` no lugar. |

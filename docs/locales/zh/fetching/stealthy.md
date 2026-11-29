@@ -139,9 +139,10 @@ StealthyFetcher 提供以下反机器人应对功能：
 | retry_delay | 重试之间的等待秒数，默认为 1。 | ✔️ |
 | record_requests | 在 `session.network` 中保留已完成的请求及保存的响应。仅用于会话，默认为 `False`。 | ✔️ |
 | max_recorded_requests | 每个会话保留的最大请求条目数，默认为 1,000。保存的响应体还受固定大小限制。 | ✔️ |
-| executable_path | 自定义浏览器可执行文件的绝对路径，用来替代自带的 Chromium。适用于特殊安装方式或自定义浏览器构建。 | ✔️ |
 
 在会话类中，可以为整个会话设置这些参数。部分标签页级设置还可以在每次请求中单独覆盖，包括 `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy` 和 `selector_config`。
+
+要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。
 
 !!! note "注意事项："
 

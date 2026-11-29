@@ -13,6 +13,7 @@ description: "从 Scrapling v0.4.15 升级到 v0.5。更新浏览器导入、网
 | --- | --- |
 | `DynamicFetcher`、`DynamicSession` 或 `AsyncDynamicSession` | 使用对应的隐身类。 |
 | Python 浏览器调用中的 `cdp_url` | 使用 `RemoteSession` 或 `AsyncRemoteSession`。 |
+| Python 或 MCP 中的 `executable_path`，或命令行中的 `--executable-path` | 将环境变量设为浏览器可执行文件的绝对路径，例如 `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`。 |
 | `capture_xhr` 或 `response.captured_xhr` | 使用启用了 `record_requests=True` 的浏览器会话和 `session.network`。 |
 | `keep_cdata` | 从解析器和 Fetcher 设置中移除。 |
 | `scrapling extract stealthy-fetch` 或 Shell 中的 `stealthy_fetch()` | 改用 `fetch`。 |

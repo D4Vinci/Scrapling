@@ -13,6 +13,7 @@ description: "Scrapling v0.4.15 から v0.5 に移行します。ブラウザの
 | --- | --- |
 | `DynamicFetcher`、`DynamicSession`、`AsyncDynamicSession` | 対応するステルスクラスを使います。 |
 | Python のブラウザ呼び出しの `cdp_url` | `RemoteSession` または `AsyncRemoteSession` を使います。 |
+| Python や MCP の `executable_path`、または CLI の `--executable-path` | `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"` のように、ブラウザの実行ファイルの絶対パスを環境変数に設定します。 |
 | `capture_xhr` または `response.captured_xhr` | `record_requests=True` を設定したブラウザセッションと `session.network` を使います。 |
 | `keep_cdata` | パーサーと Fetcher の設定から削除します。 |
 | `scrapling extract stealthy-fetch` またはシェルの `stealthy_fetch()` | 代わりに `fetch` を使います。 |

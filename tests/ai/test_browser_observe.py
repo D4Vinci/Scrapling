@@ -2,7 +2,6 @@ import asyncio
 from base64 import b64decode
 from contextlib import suppress
 from json import loads
-from os import getenv
 from time import time
 from unittest.mock import AsyncMock, Mock
 
@@ -314,7 +313,7 @@ async def test_browser_observe_keeps_start_error_when_cleanup_also_fails() -> No
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_observe_live_motion_and_page_reuse() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
     html = """<!doctype html><html><head><style>
         body { margin: 0; height: 3000px; }

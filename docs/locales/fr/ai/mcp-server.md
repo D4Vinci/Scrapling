@@ -204,29 +204,26 @@ Après l’ajout du serveur, quittez complètement l’application et relancez-l
 
 Les outils `browser_fetch_once` et `browser_open` peuvent utiliser un exécutable de navigateur compatible avec Chromium à la place du Chromium fourni. Cela convient aux versions personnalisées du navigateur ou aux moteurs légers.
 
-Pour le définir une seule fois pour tout le serveur MCP, passez le chemin de l’exécutable au démarrage :
+Avant de démarrer le serveur, définissez la variable d’environnement `SCRAPLING_EXECUTABLE_PATH` avec le chemin absolu de l’exécutable du navigateur.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Dans la configuration de Claude Desktop, ajoutez l’option aux arguments du serveur :
+Dans Claude Desktop, définissez la variable dans la section `env` de la configuration du serveur.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-Vous pouvez aussi définir la variable d’environnement `SCRAPLING_EXECUTABLE_PATH` avant de démarrer le serveur. L’IA peut toujours choisir un autre exécutable pour une récupération avec `browser_fetch_once` ou à l’ouverture d’une session avec `browser_open`.
 
 ### Se connecter à des navigateurs distants {#connecting-to-remote-browsers}
 
@@ -244,7 +241,7 @@ Dans ce cas, connectez-vous avec `cdp_url="http://localhost:9222"`, ou avec l’
 
 !!! note "Notes"
 
-    * Comme le navigateur est déjà ouvert, les sessions CDP ignorent les options qui ne servent qu’au lancement : `headless`, `real_chrome` et `executable_path`, y compris la valeur par défaut du serveur décrite plus haut.<br/>
+    * Les sessions CDP se connectent à un navigateur déjà ouvert. Les réglages `headless`, `real_chrome` et `SCRAPLING_EXECUTABLE_PATH` sont donc sans effet.<br/>
     * Votre agent IA peut démarrer une nouvelle session ou réutiliser une session existante pour travailler sur les sites auxquels vous êtes déjà connecté.
     * Scrapling ferme les nouvelles sessions à la fin de la tâche. Lorsqu’il réutilise une session, il garde le navigateur et vos onglets existants ouverts et ferme uniquement les onglets qu’il a créés.
 

@@ -1,6 +1,5 @@
 import asyncio
 from contextlib import asynccontextmanager
-from os import getenv
 from time import monotonic
 from unittest.mock import AsyncMock, Mock, call
 
@@ -291,7 +290,7 @@ async def test_browser_wait_reserves_page_until_cancelled(cancel_mode: str) -> N
 
 @asynccontextmanager
 async def _browser() -> AsyncGenerator[tuple[Client, Any, Any], None]:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     async with Client(server._build_server("127.0.0.1", 8000)) as client:
         opened = await client.call_tool("browser_open", {"session_id": "browser"})
         assert not opened.is_error

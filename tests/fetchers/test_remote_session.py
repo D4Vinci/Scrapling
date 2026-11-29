@@ -149,6 +149,7 @@ def test_borrowed_context_ignores_context_settings(session_type: Any) -> None:
 async def test_remote_context_ownership_and_page_cleanup(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, asynchronous: bool, new_context: bool
 ) -> None:
+    monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", str(tmp_path / "missing-browser"))
     driver, browser, existing, created, original, page = _browser(monkeypatch, asynchronous)
     script = tmp_path / "init.js"
     script.write_text("window.remoteSession = true;")
