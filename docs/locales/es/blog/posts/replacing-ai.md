@@ -1,11 +1,14 @@
 ---
 title: "Una alternativa gratuita a la IA para extraer datos web de forma fiable"
 description: "Scrapling te ayuda con páginas que cambian, selectores inestables, protección contra bots y paginación sin llamar a un LLM para cada página."
+date: 2025-04-12
 ---
 
 # Scrapling: una alternativa gratuita a la IA para extraer datos web de forma fiable {#scrapling-a-free-alternative-to-ai-for-robust-web-scraping}
 
 La extracción de datos web se usa desde hace tiempo para recopilar información, indexar contenido y preparar conjuntos de datos, entre otras tareas. Sin embargo, quienes tienen experiencia suelen encontrar problemas que dificultan el trabajo. En los últimos años, ha crecido el interés por usar IA para resolverlos.
+
+<!-- more -->
 
 En este artículo veremos cuáles son esos problemas, por qué las empresas están recurriendo a la IA, qué dificultades tiene ese enfoque y cómo Scrapling puede ayudarte sin el coste de usar IA.
 
@@ -43,13 +46,13 @@ Scrapling puede resolver casi todos los problemas que encontrarás al extraer da
 
 ### Resolver T1: cambios frecuentes en la estructura de los sitios {#solving-issue-t1-rapidly-changing-website-structures}
 
-Para eso existe la función [adaptive](../parsing/adaptive.md). Sabías que iba a hablar de ella, y aquí estamos :)
+Para eso existe la función [adaptive](../../parsing/adaptive.md). Sabías que iba a hablar de ella, y aquí estamos :)
 
 Si activas `adaptive`, puedes guardar las propiedades que distinguen a un elemento para encontrarlo después, aunque cambie la estructura del sitio. Lo más difícil es que cualquier parte del elemento puede cambiar, así que no siempre tienes una propiedad fija en la que confiar.
 
 La función guarda todo lo que distingue al elemento. Cuando cambia la estructura del sitio, devuelve el elemento que más se parece al anterior.
 
-Ya lo expliqué con más detalle y varios ejemplos. Puedes leerlos [aquí](../parsing/adaptive.md#how-the-adaptive-scraping-feature-works).
+Ya lo expliqué con más detalle y varios ejemplos. Puedes leerlos [aquí](../../parsing/adaptive.md#how-the-adaptive-scraping-feature-works).
 
 ### Resolver T2: selectores inestables {#solving-issue-t2-unstable-selectors}
 
@@ -57,15 +60,15 @@ Si llevas tiempo extrayendo datos web, seguramente te ha pasado: un sitio con HT
 
 En estos casos, los selectores CSS/XPath habituales pueden no ser la mejor opción. Por eso, Scrapling ofrece tres formas más de seleccionar elementos:
 
-1. [Seleccionar por el contenido](../parsing/selection.md#text-content-selection): Busca por texto con `find_by_text` o por una expresión regular que coincida con el texto con `find_by_regex`.
-2. [Seleccionar elementos parecidos a otro](../parsing/selection.md#finding-similar-elements): Encuentra un elemento y nosotros buscamos los demás.
-3. [Seleccionar mediante filtros](../parsing/selection.md#filters-based-searching): Indica las condiciones que debe cumplir el elemento y lo encontramos.
+1. [Seleccionar por el contenido](../../parsing/selection.md#text-content-selection): Busca por texto con `find_by_text` o por una expresión regular que coincida con el texto con `find_by_regex`.
+2. [Seleccionar elementos parecidos a otro](../../parsing/selection.md#finding-similar-elements): Encuentra un elemento y nosotros buscamos los demás.
+3. [Seleccionar mediante filtros](../../parsing/selection.md#filters-based-searching): Indica las condiciones que debe cumplir el elemento y lo encontramos.
 
 Abre los enlaces para ver cómo resuelve Scrapling cada caso.
 
 ### Resolver T3: medidas contra bots cada vez más complejas {#solving-issue-t3-increasingly-complex-anti-bot-measures}
 
-Los proxies y las acciones que imitan a una persona pueden no bastar para los sitios protegidos. [StealthyFetcher](../fetching/stealthy.md) combina la automatización del navegador con ajustes de su huella y opciones para manejar la protección contra bots. Activa `solve_cloudflare=True` para los desafíos Turnstile e Interstitial de Cloudflare.
+Los proxies y las acciones que imitan a una persona pueden no bastar para los sitios protegidos. [StealthyFetcher](../../fetching/stealthy.md) combina la automatización del navegador con ajustes de su huella y opciones para manejar la protección contra bots. Activa `solve_cloudflare=True` para los desafíos Turnstile e Interstitial de Cloudflare.
 
 ### Resolver B1 y B2: variedad de sitios e identificación de datos útiles {#solving-issues-b1-b2-extreme-website-diversity-identifying-relevant-data}
 
