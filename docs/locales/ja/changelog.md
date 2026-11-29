@@ -7,6 +7,38 @@ description: "Scrapling のリリースノートです。新機能、修正、�
 
 Scrapling の主な変更を、[GitHub のリリース](https://github.com/D4Vinci/Scrapling/releases)からまとめています。
 
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**各所の不具合を修正し、使い勝手を改善したメンテナンスリリースです。セキュリティ修正も含まれています 🚀**
+
+!!! warning "警告"
+
+    **Spider、HTTP アップロード、カスタムブラウザのパスに、互換性に影響する変更が 3 件あります。** 更新前に[移行ガイド](migrating-to-v0.5.md#quick-migration-checklist)を確認してください。
+
+### ⚠️ 互換性に影響する変更 {#v0.5.2-breaking-changes}
+
+- **`response.follow()` は新しいリクエストを作成します**。同じサイト内のリンクでも、次のページで必要なリクエスト単位のヘッダー、Cookie、プロキシ設定、メタデータは明示的に渡してください。セッション ID、コールバック、優先度は引き継がれます。セッションの共通設定と保存済みの Cookie も引き続き適用されます。[#558](https://github.com/D4Vinci/Scrapling/issues/558) を修正しました。
+- **アップロードする本文は送信前に準備してください**。HTTP フェッチャーと Spider のリクエストでは、`data` や `content` に渡すストリーム、および `files` と `multipart` オプションを受け付けなくなりました。エンコードしたバイト列を `content` に渡し、対応する `Content-Type` を指定してください。保存済みのクロールにストリーム形式の本文が含まれる場合は、新しいクロールを開始してください。[アップロードの移行ガイド](migrating-to-v0.5.md#prepare-upload-bodies-before-sending)
+- **カスタム Chromium 実行ファイルの指定方法を環境変数 `SCRAPLING_EXECUTABLE_PATH` に統一しました**。この変数に実行ファイルの絶対パスを設定してください。Python と MCP の引数 `executable_path` と CLI フラグ `--executable-path` は廃止しました。MCP サーバーの運用者が起動する実行ファイルを指定できるため、クライアントから任意の実行ファイルを指定されるリスクを防げます。
+
+### 🐛 バグ修正 {#v0.5.2-bug-fixes}
+
+- **相対リンクの解決時にページの `<base href>` を使うようになりました**。`urljoin()`、`response.follow()`、`LinkExtractor` は、ベース URL 自体が相対指定の場合も、そこを基準にリンクの URL を解決します。[#563](https://github.com/D4Vinci/Scrapling/issues/563) を修正しました。
+- **取得したページで要素を保存したり、再特定したりする際の不具合を修正しました**。選択した要素を `response.save()` や `response.relocate()` に直接渡せます。[#600](https://github.com/D4Vinci/Scrapling/issues/600) を修正しました。
+- **Spider が、本文のバイト列だけが異なる 2 つの POST リクエストを区別できるようになりました**。重複の判定とキャッシュの検索に、HTTP クライアントが送信用に準備した URL、メソッド、本文を使います。同じフォーム項目に複数の値を指定した場合も反映されます。
+- **`LinkExtractor` は Web ページで見つけた `file://` リンクをスキップします**。これにより、ページ内のリンクをたどって Spider がローカルファイルにアクセスするのを防ぎます。ローカルのフィード URL は引き続き自分で指定できます。@sirteggun による [#542](https://github.com/D4Vinci/Scrapling/pull/542)。
+- **サーバーが非圧縮のコンテンツを gzip と示すと、サイトマップ、XML、CSV の項目がスキップされる問題を修正しました**。Spider は展開前にレスポンスのバイト列を確認します。@yetval による [#565](https://github.com/D4Vinci/Scrapling/pull/565)。
+- **AutoThrottle は旧形式の `Retry-After` の日付を UTC として扱います**。マシンのタイムゾーンによって再試行までの待ち時間が変わることはありません。@mschoi0411 による [#561](https://github.com/D4Vinci/Scrapling/pull/561)。
+- **ブラウザフェッチャーでの IPv6 プロキシ URL の処理を修正しました**。Scrapling が IPv6 アドレスを囲む角括弧を保持するため、ポート番号の有無にかかわらずプロキシ URL を使えます。@HEOJUNFO による [#598](https://github.com/D4Vinci/Scrapling/pull/598)。
+- **`scrapling install` が Patchright の要求する Chromium ビルドをダウンロードするようになりました**。更新後にブラウザの実行ファイルが見つからない場合は、`scrapling install --force` を実行してください。@karasakalmt による [#585](https://github.com/D4Vinci/Scrapling/pull/585)。
+- **`uv` があっても `pip` と `pip3` がどちらもない環境で、OpenClaw が Scrapling のスキルをスキップする問題を修正しました**。@stealthybear による [#586](https://github.com/D4Vinci/Scrapling/pull/586)。
+- すべてのブラウザとフィンガープリントを更新しました。更新後に `scrapling install --force` を実行して、反映してください。
+
+### ドキュメント {#v0.5.2-docs}
+
+- **Scrapling のウェブサイトにブログを開設しました**。新しい記事では、私が Web スクレイピングと自動化に Playwright MCP よりも Scrapling MCP を選ぶ理由と、複数のブラウザ操作を 1 回の呼び出しで実行する方法を紹介しています。[ブログを見る](blog/index.md) · [記事を読む](blog/posts/why-scrapling-mcp.md)
+- **プロンプト 1 つで Scrapling をセットアップできるようになりました**。Codex、Claude Code、またはシェルを使える AI エージェントに貼り付けてください。エージェントがブラウザ対応の Scrapling をインストールし、公式の Agent Skill を追加して MCP サーバーに接続します。[セットアップ用プロンプトをコピー](index.md#set-up-scrapling-with-your-ai-agent)
+
 ## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
 
 **バージョン番号の変化は小さくても、ブラウザ機能は大きく進化！このバージョンでは、AI エージェントが動きを追いながらドラッグ＆ドロップを操作できます。専用のリモートブラウザセッションを追加し、解析、Spider、プロキシ、シェルの問題も修正しました 🚀**
