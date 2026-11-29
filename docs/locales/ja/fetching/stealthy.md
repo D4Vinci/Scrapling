@@ -139,9 +139,10 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | retry_delay | 再試行の間に待つ秒数です。既定値は 1 です。 | ✔️ |
 | record_requests | 完了したリクエストと保存済みのレスポンスを `session.network` に保持します。セッション専用で、既定値は `False` です。 | ✔️ |
 | max_recorded_requests | セッションごとに保持するリクエストの最大件数です。既定値は 1,000 です。保存する本文には固定のサイズ制限もあります。 | ✔️ |
-| executable_path | 付属の Chromium の代わりに使うブラウザ実行ファイルの絶対パスです。標準とは異なるインストール先や、独自ビルドのブラウザを使う場合に役立ちます。 | ✔️ |
 
 セッションクラスでは、これらの引数をセッション全体に設定できます。また、タブ単位で設定できる引数を渡すと、リクエストごとに設定を変えられます。対象は `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy`、`selector_config` などです。
+
+独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 !!! note "補足"
 

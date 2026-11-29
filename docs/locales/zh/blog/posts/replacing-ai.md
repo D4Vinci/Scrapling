@@ -1,11 +1,14 @@
 ---
 title: "可靠网页抓取的免费 AI 替代方案"
 description: "Scrapling 可以应对页面变化、不稳定的选择器、反爬保护和分页，无需为每个页面调用 LLM。"
+date: 2025-04-12
 ---
 
 # Scrapling：可靠网页抓取的免费 AI 替代方案 {#scrapling-a-free-alternative-to-ai-for-robust-web-scraping}
 
 网页抓取长期用于提取数据、建立索引和准备数据集等任务。但有经验的用户仍会遇到一些反复出现的问题，影响工作效率。最近，越来越多人开始使用 AI 抓取网页，因为它有望解决其中一些难题。
+
+<!-- more -->
 
 本文会介绍这些常见问题、企业转向 AI 的原因、这种方案的不足，以及 Scrapling 如何在无需承担 AI 成本的情况下提供帮助。
 
@@ -43,13 +46,13 @@ Scrapling 可以处理网页抓取中几乎所有常见问题，接下来的更�
 
 ### 解决 T1：网站结构经常变化 {#solving-issue-t1-rapidly-changing-website-structures}
 
-这就是 [adaptive](../parsing/adaptive.md) 功能存在的原因。没错，还是要讲到它 :)
+这就是 [adaptive](../../parsing/adaptive.md) 功能存在的原因。没错，还是要讲到它 :)
 
 启用 `adaptive` 后，可以保存元素的特有属性。即使网站结构改变，也能在之后重新找到它。困难在于，元素的任何部分都可能变化，不一定有稳定属性可依赖。
 
 这项功能会保存元素的全部特征。网站结构变化后，它返回与原元素相似度最高的元素。
 
-我已经通过多个示例详细介绍过它，可以[在这里继续阅读](../parsing/adaptive.md#how-the-adaptive-scraping-feature-works)。
+我已经通过多个示例详细介绍过它，可以[在这里继续阅读](../../parsing/adaptive.md#how-the-adaptive-scraping-feature-works)。
 
 ### 解决 T2：选择器不稳定 {#solving-issue-t2-unstable-selectors}
 
@@ -57,15 +60,15 @@ Scrapling 可以处理网页抓取中几乎所有常见问题，接下来的更�
 
 此时，传统的 CSS 或 XPath 选择器不一定是最佳方案。因此，Scrapling 提供了另外三种选择方式：
 
-1. [按元素内容选择](../parsing/selection.md#text-content-selection)：用 `find_by_text` 查找文本，或用 `find_by_regex` 通过正则表达式匹配文本。
-2. [选择与另一元素相似的元素](../parsing/selection.md#finding-similar-elements)：先找到一个元素，其余交给 Scrapling。
-3. [按条件筛选元素](../parsing/selection.md#filters-based-searching)：指定元素需要满足的条件或过滤规则，让 Scrapling 来查找。
+1. [按元素内容选择](../../parsing/selection.md#text-content-selection)：用 `find_by_text` 查找文本，或用 `find_by_regex` 通过正则表达式匹配文本。
+2. [选择与另一元素相似的元素](../../parsing/selection.md#finding-similar-elements)：先找到一个元素，其余交给 Scrapling。
+3. [按条件筛选元素](../../parsing/selection.md#filters-based-searching)：指定元素需要满足的条件或过滤规则，让 Scrapling 来查找。
 
 打开这些链接，就能了解各个场景的处理方式。
 
 ### 解决 T3：反爬措施越来越复杂 {#solving-issue-t3-increasingly-complex-anti-bot-measures}
 
-面对受保护的网站，仅靠代理和模拟人的操作可能不够。[StealthyFetcher](../fetching/stealthy.md) 将浏览器自动化、指纹调整和反爬处理选项结合起来。启用 `solve_cloudflare=True`，即可处理 Cloudflare Turnstile 和 Interstitial 验证。
+面对受保护的网站，仅靠代理和模拟人的操作可能不够。[StealthyFetcher](../../fetching/stealthy.md) 将浏览器自动化、指纹调整和反爬处理选项结合起来。启用 `solve_cloudflare=True`，即可处理 Cloudflare Turnstile 和 Interstitial 验证。
 
 ### 解决 B1 和 B2：网站差异与有用数据识别 {#solving-issues-b1-b2-extreme-website-diversity-identifying-relevant-data}
 

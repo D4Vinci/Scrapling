@@ -34,6 +34,15 @@ from .toolbelt.fingerprints import generate_headers, __default_useragent__
 _NO_SESSION: Any = object()
 
 
+def _validate_request_body(kwargs: Dict[str, Any]) -> None:
+    if kwargs.get("files") is not None or kwargs.get("multipart") is not None:
+        raise TypeError("Use prepared bytes in 'content' with Content-Type instead of 'files' or 'multipart'.")
+    for name, types in (("data", (dict, list, tuple, str, bytes)), ("content", (str, bytes, bytearray))):
+        value = kwargs.get(name)
+        if value is not None and not isinstance(value, types):
+            raise TypeError(f"'{name}' does not support streams. Read or encode the body as bytes before sending.")
+
+
 def _select_random_browser(impersonate: ImpersonateType) -> Optional[BrowserTypeLiteral]:
     """
     Handle browser selection logic for the ` impersonate ` parameter.
@@ -102,6 +111,7 @@ class _ConfigurationLogic(ABC):
 
     def _merge_request_args(self, **method_kwargs) -> Dict[str, Any]:
         """Merge request-specific arguments with default session arguments."""
+        _validate_request_body(method_kwargs)
         url = method_kwargs.pop("url")
 
         # Get parameters from kwargs or use defaults

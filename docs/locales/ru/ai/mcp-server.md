@@ -198,29 +198,26 @@ claude mcp add ScraplingServer "/Users/<MyUsername>/.venv/bin/scrapling-mcp"
 
 Инструменты `browser_fetch_once` и `browser_open` могут использовать другой Chromium-совместимый исполняемый файл вместо встроенного Chromium. Это полезно для собственных сборок или облегчённых браузерных движков.
 
-Чтобы задать его для всего MCP-сервера, передайте путь при запуске:
+Перед запуском сервера укажите абсолютный путь к исполняемому файлу браузера в переменной окружения `SCRAPLING_EXECUTABLE_PATH`.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-В настройках Claude Desktop добавьте параметр в аргументы сервера:
+В Claude Desktop задайте эту переменную в разделе `env` настроек сервера.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-Также можно задать переменную окружения `SCRAPLING_EXECUTABLE_PATH` перед запуском. При этом ИИ всё ещё может выбрать другой исполняемый файл для одного вызова `browser_fetch_once` или при открытии сессии через `browser_open`.
 
 ### Подключение к удалённому браузеру {#connecting-to-remote-browsers}
 
@@ -238,7 +235,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "Примечания"
 
-    * Браузер уже запущен, поэтому CDP-сессии игнорируют параметры, нужные только при запуске: `headless`, `real_chrome` и `executable_path`, включая описанное выше значение по умолчанию для всего сервера.<br/>
+    * Сессии CDP подключаются к работающему браузеру, поэтому настройки `headless`, `real_chrome` и `SCRAPLING_EXECUTABLE_PATH` не действуют.<br/>
     * Ваш ИИ-агент может начать новую сессию или повторно использовать существующую для работы с сайтами, где вы уже вошли в аккаунт.
     * Scrapling закрывает новые сессии после завершения задачи. При повторном использовании сессии браузер и ваши существующие вкладки остаются открытыми. Закрываются только вкладки, созданные Scrapling.
 

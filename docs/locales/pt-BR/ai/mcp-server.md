@@ -204,29 +204,26 @@ Depois de adicionar o servidor, feche por completo e abra novamente o aplicativo
 
 As ferramentas `browser_fetch_once` e `browser_open` podem usar um executável de navegador compatível com Chromium no lugar do Chromium incluído. Isso é útil para versões próprias do navegador ou mecanismos mais leves.
 
-Para definir o executável uma só vez para todo o servidor MCP, passe o caminho ao iniciar o servidor:
+Antes de iniciar o servidor, defina a variável de ambiente `SCRAPLING_EXECUTABLE_PATH` com o caminho absoluto do executável do navegador.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Na configuração do Claude Desktop, adicione a opção aos argumentos do servidor:
+No Claude Desktop, defina a variável na seção `env` da configuração do servidor.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-Você também pode definir a variável de ambiente `SCRAPLING_EXECUTABLE_PATH` antes de iniciar o servidor. A IA ainda pode escolher outro executável para uma chamada a `browser_fetch_once` ou ao abrir uma sessão com `browser_open`.
 
 ### Conectar a navegadores remotos {#connecting-to-remote-browsers}
 
@@ -244,7 +241,7 @@ Nesse caso, conecte com `cdp_url="http://localhost:9222"`, ou com o endereço do
 
 !!! note "Notas"
 
-    * Como o navegador já está aberto, as sessões CDP ignoram opções que só se aplicam à inicialização: `headless`, `real_chrome` e `executable_path`, incluindo o padrão do servidor descrito acima.<br/>
+    * As sessões CDP se conectam a um navegador em execução, por isso `headless`, `real_chrome` e `SCRAPLING_EXECUTABLE_PATH` não têm efeito.<br/>
     * Seu agente de IA pode iniciar uma sessão nova ou reutilizar uma existente para trabalhar com sites nos quais você já fez login.
     * Scrapling fecha as sessões novas ao terminar a tarefa. Ao reutilizar uma sessão, mantém o navegador e suas abas existentes abertos e fecha apenas as abas que criou.
 

@@ -198,29 +198,26 @@ Scrapling の実行ファイルのパスは、次のコマンドで確認しま�
 
 `browser_fetch_once` と `browser_open` は、付属の Chromium の代わりに、Chromium 互換の別の実行ファイルを使えます。独自ビルドや軽量なブラウザエンジンを使いたい場合に便利です。
 
-MCP サーバー全体に設定するには、起動時に実行ファイルのパスを渡します。
+サーバーを起動する前に、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Claude Desktop の設定では、サーバーの引数にオプションを追加します。
+Claude Desktop では、サーバー設定の `env` にこの変数を指定します。
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-起動前に `SCRAPLING_EXECUTABLE_PATH` 環境変数を設定することもできます。AI は `browser_fetch_once` の単発取得や、`browser_open` でセッションを開くときに、別の実行ファイルを選ぶこともできます。
 
 ### リモートブラウザへの接続 {#connecting-to-remote-browsers}
 
@@ -238,7 +235,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "注意点"
 
-    * ブラウザはすでに動いているため、起動時だけに使うオプションは CDP セッションでは無視されます。対象は `headless`、`real_chrome`、`executable_path` で、上で説明したサーバー全体のデフォルト値も含みます。<br/>
+    * CDP セッションは起動済みのブラウザに接続するため、`headless`、`real_chrome`、`SCRAPLING_EXECUTABLE_PATH` の設定は適用されません。<br/>
     * AI エージェントは、新しいセッションを開始することも、既存のセッションを再利用してログイン済みのサイトで作業することもできます。
     * Scrapling はタスク終了時に新しく作成したセッションを閉じます。セッションを再利用する場合は、ブラウザと既存のタブを開いたままにして、Scrapling が作成したタブだけを閉じます。
 

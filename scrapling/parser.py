@@ -3,6 +3,7 @@ from inspect import signature
 from urllib.parse import urljoin
 from difflib import SequenceMatcher
 from re import Pattern as re_Pattern
+from functools import cached_property
 
 from lxml.html import HtmlElement, HTMLParser
 from cssselect import SelectorError, SelectorSyntaxError, parse as split_selectors
@@ -72,6 +73,7 @@ _find_all_elements_with_spaces = XPath(
     ".//*[normalize-space(text())]"
 )  # This selector gets all elements with text content
 _find_all_text_nodes = XPath(".//text()")
+_find_base_href = XPath("string((//base[not(ancestor::template)]/@href)[1])", smart_strings=False)
 
 
 class Selector(SelectorsGeneration):
@@ -273,6 +275,21 @@ class Selector(SelectorsGeneration):
             self.__tag = str(self._root.tag)
         return self.__tag or ""
 
+    @cached_property
+    def _base_url(self) -> str:
+        """Get the base url of the page if any"""
+        # Ref.: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/base
+        if self._root is not None and not self._is_text_node(self._root):
+            href = str(_find_base_href(self._root)).strip()
+            if not href:
+                return self.url
+
+            # the href can be relative but if it's not then url join will return `href`
+            url = urljoin(self.url, href)
+            if not url.startswith(("data:", "javascript:")):
+                return url
+        return self.url
+
     @property
     def text(self) -> TextHandler:
         """Get text content of the element"""
@@ -335,8 +352,8 @@ class Selector(SelectorsGeneration):
         return cast(TextHandler, TextHandler(separator).join(_all_strings))
 
     def urljoin(self, relative_url: str) -> str:
-        """Join this Selector's url with a relative url to form an absolute full URL."""
-        return urljoin(self.url, relative_url)
+        """Resolve a URL against the first HTML base href or the page URL."""
+        return urljoin(self._base_url, relative_url)
 
     @property
     def attrib(self) -> AttributesHandler:
@@ -530,7 +547,7 @@ class Selector(SelectorsGeneration):
     ) -> Union[List[HtmlElement], "Selectors"]:
         """This function will search again for the element in the page tree, used automatically on page structure change
 
-        :param element: The element we want to relocate in the tree
+        :param element: The element from the old page to find in this page.
         :param percentage: The minimum percentage to accept and not going lower than that. Be aware that the percentage
          calculation depends solely on the page structure, so don't play with this number unless you must know
          what you are doing!
@@ -539,7 +556,7 @@ class Selector(SelectorsGeneration):
         """
         score_table: Dict[float, List[Any]] = {}
         # Note: `element` will most likely always be a dictionary at this point.
-        if isinstance(element, self.__class__):
+        if isinstance(element, Selector):
             element = element._root
 
         if issubclass(type(element), HtmlElement):
@@ -894,7 +911,7 @@ class Selector(SelectorsGeneration):
         score += SequenceMatcher(None, tuple(dict1.values()), tuple(dict2.values())).ratio() * 0.5
         return score
 
-    def save(self, element: HtmlElement, identifier: str) -> None:
+    def save(self, element: Union[HtmlElement, "Selector"], identifier: str) -> None:
         """Saves the element's unique properties to the storage for retrieval and relocation later
 
         :param element: The element itself that we want to save to storage, it can be a ` Selector ` or pure ` HtmlElement `
@@ -902,9 +919,7 @@ class Selector(SelectorsGeneration):
             the docs for more info.
         """
         if self.__adaptive_enabled and self._storage:
-            target_element: Any = element
-            if isinstance(target_element, self.__class__):
-                target_element = target_element._root
+            target_element = element._root if isinstance(element, Selector) else element
 
             if self._is_text_node(target_element):
                 target_element = target_element.getparent()

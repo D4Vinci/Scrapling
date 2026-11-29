@@ -49,7 +49,7 @@ from scrapling.fetchers import Fetcher
     2. 브라우저와 버전 목록은 인수 자동 완성에 표시되며 `curl_cffi`가 업데이트될 때 함께 갱신됩니다.<br/>
     3. `impersonate` 또는 `stealthy_headers`가 켜져 있으면 Fetcher가 해당 브라우저 버전에 맞는 실제 헤더를 자동 생성합니다.
 
-더 세밀하게 설정하려면 각 메서드가 직접 지원하지 않는 인수도 전달할 수 있습니다. `curl_cffi`가 지원하는 인수여야 합니다.
+스트림 본문과 `multipart`를 제외한 다른 `curl_cffi` 요청 옵션도 전달할 수 있습니다. 미리 준비한 바이트를 보내는 방법은 [파일 업로드](#file-uploads)를 참고하세요.
 
 ### 텍스트 인코딩 {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### 파일 업로드 {#file-uploads}
+
+파일은 보내기 전에 읽으세요. `data`나 `content`에 파일 객체, `BytesIO`, 이터레이터를 전달하면 `TypeError`가 발생합니다. `multipart` 객체도 마찬가지입니다. 일반 폼 데이터와 `json`은 계속 사용할 수 있습니다.
+
+파일을 그대로 업로드하려면 파일의 바이트와 콘텐츠 유형을 보내세요.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+같은 인수를 `AsyncFetcher`, `FetcherSession`의 동기 및 비동기 모드, 스파이더 요청에서도 사용할 수 있습니다.
+
+업로드할 내용 전체가 메모리에 저장됩니다. 같은 요청을 반복할 때는 본문을 한 번 준비해서 재사용하세요. 그러면 중복 필터링과 캐시가 같은 지문을 사용할 수 있습니다.
 
 ## 세션 관리 {#session-management}
 

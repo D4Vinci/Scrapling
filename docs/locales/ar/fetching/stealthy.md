@@ -139,9 +139,10 @@ async def scrape_remote():
 | retry_delay | مدة الانتظار بالثواني بين المحاولات. الافتراضي ثانية واحدة. | ✔️ |
 | record_requests | يحتفظ بالطلبات المكتملة والردود المحفوظة في `session.network`. للجلسات فقط، والافتراضي `False`. | ✔️ |
 | max_recorded_requests | أقصى عدد طلبات محفوظة لكل جلسة. الافتراضي 1,000. توجد أيضًا حدود ثابتة لحجم محتوى الردود المحفوظ. | ✔️ |
-| executable_path | مسار مطلق لملف متصفح تنفيذي مخصص بدلًا من Chromium المرفق. يفيد في التثبيتات غير المعتادة أو نسخ المتصفح المخصصة. | ✔️ |
 
 يمكن ضبط كل هذه الخيارات للجلسة كاملة. ويمكن أيضًا ضبط كل طلب وحده بتمرير الخيارات التي تعمل على مستوى علامة تبويب المتصفح، مثل `google_search` و`timeout` و`wait` و`page_action` و`page_setup` و`extra_headers` و`disable_resources` و`wait_selector` و`wait_selector_state` و`network_idle` و`load_dom` و`pierce_shadow` و`solve_cloudflare` و`blocked_domains` و`proxy` و`selector_config`.
+
+لاستخدام متصفح مخصص متوافق مع Chromium، اضبط متغير البيئة `SCRAPLING_EXECUTABLE_PATH` على المسار المطلق لملف تشغيل المتصفح.
 
 !!! note "ملاحظات:"
 

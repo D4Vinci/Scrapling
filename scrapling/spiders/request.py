@@ -1,12 +1,14 @@
 import hashlib
-from io import BytesIO
+from contextlib import closing
 from functools import cached_property
 from urllib.parse import urlparse, urlencode
 
 import orjson
-from curl_cffi.requests.utils import update_url_params
+from curl_cffi import Curl
+from curl_cffi.requests.utils import set_curl_options
 from w3lib.url import canonicalize_url
 
+from scrapling.engines.static import _validate_request_body
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core._types import Any, AsyncGenerator, Callable, Dict, Optional, Union, Tuple, TYPE_CHECKING
 
@@ -49,6 +51,7 @@ class Request:
         self.dont_filter: bool = dont_filter
         self.meta: dict[str, Any] = meta if meta else {}
         self._retry_count: int = _retry_count
+        _validate_request_body(kwargs)
         self._session_kwargs = kwargs if kwargs else {}
         self._fp: Optional[bytes] = None
 
@@ -81,30 +84,32 @@ class Request:
         """
         if self._fp is not None:
             return self._fp
-
-        post_data = self._session_kwargs.get("data", {})
-        body = b""
-        if post_data:
-            if isinstance(post_data, dict | list | tuple):
-                body = urlencode(post_data).encode()
-            elif isinstance(post_data, str):
-                body = post_data.encode()
-            elif isinstance(post_data, BytesIO):
-                body = post_data.getvalue()
-            elif isinstance(post_data, bytes):
-                body = post_data
-        else:
-            post_data = self._session_kwargs.get("json")
-            body = orjson.dumps(post_data) if post_data is not None else b""
-
-        params = self._session_kwargs.get("params")
-        url = update_url_params(self.url, params) if params else self.url
+        kwargs = self._session_kwargs
+        post_data, content, json_data = kwargs.get("data"), kwargs.get("content"), kwargs.get("json")
+        if isinstance(post_data, dict) and json_data is None and content is None:
+            post_data = urlencode(post_data, doseq=True)
+        with closing(Curl()) as curl:
+            request, *_ = set_curl_options(
+                curl,
+                kwargs.get("method", "GET"),
+                self.url,
+                params_list=[None, kwargs.get("params")],
+                headers_list=[None, kwargs.get("headers")],
+                cookies_list=[None, None],
+                proxies_list=[None, None],
+                verify_list=[True, None],
+                data=list(post_data) if isinstance(post_data, tuple) else post_data,
+                content=content,
+                json=json_data,
+                quote=kwargs.get("quote", ""),
+                trust_env=False,
+            )
 
         data: Dict[str, str | Tuple] = {
             "sid": self.sid,
-            "body": body.hex(),
-            "method": self._session_kwargs.get("method", "GET"),
-            "url": canonicalize_url(url, keep_fragments=keep_fragments),
+            "body": (request.body or b"").hex(),
+            "method": request.method,
+            "url": canonicalize_url(request.url, keep_fragments=keep_fragments),
         }
 
         if include_kwargs:
@@ -163,6 +168,7 @@ class Request:
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         """Restore state from pickle - callback restored later via _restore_callback()."""
+        _validate_request_body(state["_session_kwargs"])
         self._callback_name: str | None = state.pop("_callback_name", None)
         self.__dict__.update(state)
 

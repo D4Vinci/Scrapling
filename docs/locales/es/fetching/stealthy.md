@@ -139,9 +139,10 @@ Esta herramienta y sus clases de sesión ofrecen muchas opciones. Antes de pasar
 |      retry_delay      | Segundos de espera entre intentos. Por defecto, 1. |    ✔️    |
 |    record_requests    | Conserva solicitudes completadas y respuestas guardadas en `session.network`. Solo para sesiones. Por defecto es `False`. |    ✔️    |
 | max_recorded_requests | Número máximo de solicitudes guardadas por sesión. Por defecto, 1000. El contenido guardado también tiene límites de tamaño fijos. |    ✔️    |
-|    executable_path    | Ruta absoluta de un ejecutable de navegador propio para usarlo en vez del Chromium incluido. Útil para instalaciones o versiones especiales. |    ✔️    |
 
 En las clases de sesión puedes definir estos argumentos para toda la sesión. También puedes cambiar por solicitud los ajustes que pertenecen a la pestaña: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` y `selector_config`.
+
+Para usar un navegador personalizado compatible con Chromium, asigna la ruta absoluta de su ejecutable a la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 
 !!! note "Notas"
 

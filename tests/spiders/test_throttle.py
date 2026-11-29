@@ -1,7 +1,11 @@
 """Tests for the AutoThrottle algorithm and its integration with the crawling engine."""
 
-import anyio
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import patch
+
 import pytest
+from anyio.lowlevel import checkpoint
 
 from scrapling.spiders.engine import CrawlerEngine
 from scrapling.spiders.request import Request
@@ -189,15 +193,35 @@ class TestParseRetryAfter:
         assert parse_retry_after({"RETRY-AFTER": " 120 "}) == 120.0
 
     def test_http_date(self):
-        from email.utils import format_datetime
-        from datetime import datetime, timedelta, timezone
-
-        future = datetime.now(timezone.utc) + timedelta(seconds=90)
-
-        assert parse_retry_after({"Retry-After": format_datetime(future)}) == pytest.approx(90.0, abs=5.0)
+        with patch("scrapling.spiders.throttle.datetime") as clock:
+            clock.now.return_value = datetime(2015, 10, 21, 7, 26, 30, tzinfo=timezone.utc)
+            assert parse_retry_after({"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}) == 90.0
 
     def test_past_http_date_is_zero(self):
-        assert parse_retry_after({"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}) == 0.0
+        with patch("scrapling.spiders.throttle.datetime") as clock:
+            clock.now.return_value = datetime(2015, 10, 21, 7, 29, tzinfo=timezone.utc)
+            assert parse_retry_after({"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}) == 0.0
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "Sun, 06 Nov 1994 08:49:37 GMT",
+            "Sunday, 06-Nov-94 08:49:37 GMT",
+            "Sun Nov  6 08:49:37 1994",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "now, expected",
+        [
+            (datetime(1994, 11, 6, 8, 48, 7, tzinfo=timezone.utc), 90.0),
+            (datetime(1994, 11, 6, 8, 50, 7, tzinfo=timezone.utc), 0.0),
+        ],
+    )
+    def test_all_http_date_formats(self, value: str, now: datetime, expected: float) -> None:
+        """Accept all three HTTP-date formats as UTC, including expired dates."""
+        with patch("scrapling.spiders.throttle.datetime") as clock:
+            clock.now.return_value = now
+            assert parse_retry_after({"Retry-After": value}) == expected
 
     def test_negative_seconds_are_clamped(self):
         assert parse_retry_after({"Retry-After": "-5"}) == 0.0
@@ -219,6 +243,7 @@ class MockSession:
         self.status = status
         self.retry_after = retry_after
         self.fetch_count = 0
+        self.clock = 1.0
 
     async def __aenter__(self):
         self._is_alive = True
@@ -229,7 +254,7 @@ class MockSession:
 
     async def fetch(self, url: str, **kwargs):
         self.fetch_count += 1
-        await anyio.sleep(self.latency)
+        self.clock += self.latency
         return _make_response(url=url, status=self.status, retry_after=self.retry_after)
 
 
@@ -289,10 +314,16 @@ class MockSpider:
 
 
 async def _crawl(spider: MockSpider, session: MockSession):
+    async def advance(delay):
+        session.clock += delay
+        await checkpoint()
+
     manager = SessionManager()
     manager.add("default", session)
     engine = CrawlerEngine(spider, manager)
-    return engine, await engine.crawl()
+    clock = SimpleNamespace(current_time=lambda: session.clock, sleep=advance)
+    with patch("scrapling.spiders.engine.anyio", clock):
+        return engine, await engine.crawl()
 
 
 class TestAutoThrottleIntegration:
@@ -380,6 +411,19 @@ class TestAutoThrottleIntegration:
         engine, stats = await _crawl(spider, MockSession(latency=0.01, status=429, retry_after="3"))
 
         assert stats.autothrottle_delays["example.com"] == 3.0
+
+    @pytest.mark.anyio
+    async def test_asctime_retry_after_header_is_honored(self) -> None:
+        """Use an asctime Retry-After date for backoff instead of the default doubling."""
+        spider = MockSpider(start_delay=0.05, urls=1)
+        spider.autothrottle_max_delay = 120.0
+        session = MockSession(latency=0.01, status=429, retry_after="Sun Nov  6 08:49:37 1994")
+
+        with patch("scrapling.spiders.throttle.datetime") as clock:
+            clock.now.return_value = datetime(1994, 11, 6, 8, 48, 7, tzinfo=timezone.utc)
+            _, stats = await _crawl(spider, session)
+
+        assert stats.autothrottle_delays["example.com"] == 90.0
 
     @pytest.mark.anyio
     async def test_delays_are_included_in_the_stats_dump(self):

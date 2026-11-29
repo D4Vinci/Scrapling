@@ -204,29 +204,26 @@ claude mcp add ScraplingServer "/Users/<MyUsername>/.venv/bin/scrapling-mcp"
 
 `browser_fetch_once` 和 `browser_open` 可以使用兼容 Chromium 的自定义浏览器可执行文件，替代自带的 Chromium。这适用于定制浏览器版本或轻量浏览器引擎。
 
-要为整个 MCP 服务器统一设置，在启动时传入可执行文件路径：
+启动服务器前，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为浏览器可执行文件的绝对路径。
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-在 Claude Desktop 配置中，将该选项加入服务器参数：
+在 Claude Desktop 中，请在服务器配置的 `env` 中设置此变量。
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-也可以在启动前设置环境变量 `SCRAPLING_EXECUTABLE_PATH`。AI 仍可在单次 `browser_fetch_once` 调用中，或使用 `browser_open` 打开会话时，选择另一个浏览器可执行文件。
 
 ### 连接远程浏览器 {#connecting-to-remote-browsers}
 
@@ -244,7 +241,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "说明"
 
-    * 浏览器已经在运行，因此 CDP 会话会忽略仅在启动浏览器时生效的选项：`headless`、`real_chrome` 和 `executable_path`（包括上面提到的服务器默认值）。<br/>
+    * CDP 会话连接到已运行的浏览器，因此 `headless`、`real_chrome` 和 `SCRAPLING_EXECUTABLE_PATH` 均不生效。<br/>
     * AI 智能体可以启动新会话，或复用现有会话来操作你已登录的网站。
     * 任务结束时，Scrapling 会关闭新建的会话。复用会话时，它会让浏览器和你原有的标签页保持打开，仅关闭它创建的标签页。
 

@@ -186,29 +186,26 @@ Restart the client after adding the server.
 
 The `browser_fetch_once` and `browser_open` tools can use a custom Chromium-compatible browser executable instead of the bundled Chromium. This is useful for custom browser builds or lightweight browser engines.
 
-To configure it once for the whole MCP server, pass the executable path when starting the server:
+Set the `SCRAPLING_EXECUTABLE_PATH` environment variable to the absolute path of the browser executable before starting the server.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-In a Claude Desktop configuration, add the option to the server arguments:
+In Claude Desktop, set the variable in the server's `env` section.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-You can also set the `SCRAPLING_EXECUTABLE_PATH` environment variable before starting the server. The AI can still choose a different browser executable for a single fetch with `browser_fetch_once` or when opening a session with `browser_open`.
 
 ### Connecting to Remote Browsers
 
@@ -226,7 +223,7 @@ That one is reached with `cdp_url="http://localhost:9222"`, or with the host's a
 
 **Notes:**
 
-* The browser is already running, so options that only apply while launching one are ignored for CDP sessions: `headless`, `real_chrome`, and `executable_path` (including the server-wide default above).
+* CDP sessions connect to a running browser, so `headless`, `real_chrome`, and `SCRAPLING_EXECUTABLE_PATH` have no effect.
 * Your AI agent can start a fresh session or reuse an existing one to work with sites where you're already logged in.
 * Scrapling cleans up fresh sessions when the task ends. When reusing a session, it keeps the browser and your existing tabs open and closes only the tabs it created.
 

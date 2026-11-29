@@ -7,6 +7,38 @@ description: "새 기능, 수정 사항, 호환성에 영향을 주는 변경 �
 
 [GitHub 릴리스](https://github.com/D4Vinci/Scrapling/releases)에서 가져온 Scrapling의 주요 변경 사항을 모두 모았습니다.
 
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**여러 기능을 개선하고 버그와 보안 문제를 수정한 유지보수 릴리스입니다 🚀**
+
+!!! warning "주의"
+
+    **스파이더, HTTP 업로드, 사용자 지정 브라우저 경로에 호환성을 깨는 변경 사항이 세 가지 있습니다.** 업데이트하기 전에 [마이그레이션 가이드](migrating-to-v0.5.md#quick-migration-checklist)를 확인하세요.
+
+### ⚠️ 호환성에 영향을 주는 변경 사항 {#v0.5.2-breaking-changes}
+
+- **`response.follow()`는 새 요청을 만듭니다**. 같은 사이트 안에서 링크를 따라갈 때도 다음 페이지에 필요한 요청별 헤더, 쿠키, 프록시 설정, 메타데이터를 직접 전달하세요. 세션 ID, 콜백, 우선순위는 새 요청에 이어집니다. 공통 세션 설정과 저장된 쿠키도 계속 적용됩니다. [#558](https://github.com/D4Vinci/Scrapling/issues/558)을 수정했습니다.
+- **업로드할 본문은 보내기 전에 준비하세요**. HTTP 페처와 스파이더 요청은 이제 `data`나 `content`에 스트림을 전달하면 거부합니다. `files`와 `multipart` 옵션도 사용할 수 없습니다. 인코딩한 바이트를 `content`에 전달하고 그에 맞는 `Content-Type`을 지정하세요. 저장한 크롤링에 스트림 본문이 있다면 새 크롤링을 시작하세요. [업로드 마이그레이션 가이드](migrating-to-v0.5.md#prepare-upload-bodies-before-sending)
+- **사용자 지정 Chromium 실행 파일은 이제 `SCRAPLING_EXECUTABLE_PATH`로만 지정할 수 있습니다**. 이 환경 변수에 실행 파일의 절대 경로를 설정하세요. Python과 MCP의 `executable_path` 인수와 CLI의 `--executable-path` 플래그를 대체합니다. MCP 서버 운영자가 실행 파일을 지정하므로 클라이언트가 임의의 실행 파일을 선택할 위험을 막을 수 있습니다.
+
+### 🐛 버그 수정 {#v0.5.2-bug-fixes}
+
+- **상대 링크를 해석할 때 페이지의 `<base href>`를 사용합니다**. `urljoin()`, `response.follow()`, `LinkExtractor`는 기준 URL 자체가 상대 경로인 경우에도 그 URL을 기준으로 링크 주소를 구합니다. [#563](https://github.com/D4Vinci/Scrapling/issues/563)을 수정했습니다.
+- **가져온 페이지에서 요소를 저장하거나 다시 찾을 때 발생하던 문제를 수정했습니다**. 선택한 요소를 `response.save()` 또는 `response.relocate()`에 직접 전달할 수 있습니다. [#600](https://github.com/D4Vinci/Scrapling/issues/600)을 수정했습니다.
+- **스파이더가 본문의 바이트만 다른 두 POST 요청을 구분합니다**. 중복 요청을 걸러내거나 캐시를 조회할 때 HTTP 클라이언트가 전송을 위해 준비한 URL, 메서드, 본문을 사용합니다. 같은 폼 필드에 여러 값을 지정한 경우도 반영합니다.
+- **`LinkExtractor`가 웹 페이지에서 발견한 `file://` 링크를 건너뜁니다**. 따라서 스파이더가 페이지의 링크를 따라 로컬 파일에 접근하는 일을 막을 수 있습니다. 로컬 피드 URL은 여전히 직접 지정할 수 있습니다. @sirteggun의 [#542](https://github.com/D4Vinci/Scrapling/pull/542).
+- **서버가 압축하지 않은 내용을 gzip으로 표시할 때 사이트맵, XML, CSV 항목을 건너뛰던 문제를 수정했습니다**. 스파이더가 압축을 풀기 전에 응답 바이트를 확인합니다. @yetval의 [#565](https://github.com/D4Vinci/Scrapling/pull/565).
+- **AutoThrottle이 예전 형식의 `Retry-After` 날짜를 UTC로 해석합니다**. 이제 시스템 시간대에 따라 재시도 대기 시간이 달라지지 않습니다. @mschoi0411의 [#561](https://github.com/D4Vinci/Scrapling/pull/561).
+- **브라우저 페처의 IPv6 프록시 URL 처리를 수정했습니다**. Scrapling이 IPv6 주소를 감싸는 대괄호를 유지하므로 포트 번호가 있어도 없어도 프록시 URL이 작동합니다. @HEOJUNFO의 [#598](https://github.com/D4Vinci/Scrapling/pull/598).
+- **`scrapling install`이 Patchright에 필요한 Chromium 빌드를 다운로드합니다**. 업데이트 후 브라우저 실행 파일을 찾을 수 없다면 `scrapling install --force`를 실행하세요. @karasakalmt의 [#585](https://github.com/D4Vinci/Scrapling/pull/585).
+- **`uv`는 있지만 `pip`와 `pip3`는 없는 환경에서 OpenClaw가 Scrapling 스킬을 건너뛰던 문제를 수정했습니다**. @stealthybear의 [#586](https://github.com/D4Vinci/Scrapling/pull/586).
+- 모든 브라우저와 지문을 갱신했습니다. 업데이트 후 `scrapling install --force`를 실행해 적용하세요.
+
+### 문서 {#v0.5.2-docs}
+
+- **Scrapling 웹사이트에 블로그를 열었습니다**. 새 글에서는 제가 웹 스크래핑과 자동화에 Playwright MCP보다 Scrapling MCP를 선호하는 이유와 한 번의 호출로 여러 브라우저 동작을 이어서 실행하는 방법을 소개합니다. [블로그 보기](blog/index.md) · [글 읽기](blog/posts/why-scrapling-mcp.md)
+- **이제 프롬프트 하나로 Scrapling을 설정할 수 있습니다**. Codex, Claude Code 또는 셸을 사용할 수 있는 AI 에이전트에 붙여넣으세요. 에이전트가 브라우저 지원을 포함해 Scrapling을 설치하고, 공식 Agent Skill을 추가하고, MCP 서버에 연결합니다. [설정 프롬프트 복사](index.md#set-up-scrapling-with-your-ai-agent)
+
 ## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
 
 **버전 숫자는 조금 바뀌었지만, 브라우저 기능은 크게 좋아졌습니다! 이 버전은 AI 에이전트가 움직임을 따라가며 드래그 앤 드롭을 제어하게 하고, 전용 원격 브라우저 세션을 추가하며, 파싱, 스파이더, 프록시, 셸의 문제를 수정합니다 🚀**

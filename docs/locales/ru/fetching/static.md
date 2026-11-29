@@ -49,7 +49,7 @@ from scrapling.fetchers import Fetcher
     2. Браузеры и их версии показываются в автодополнении аргументов и обновляются вместе с `curl_cffi`.<br/>
     3. Если включён `impersonate` или `stealthy_headers`, Fetcher автоматически создаёт заголовки настоящего браузера, соответствующие выбранной версии.
 
-Для более тонкой настройки можно передать любому методу дополнительные аргументы, которые поддерживает `curl_cffi` и которые ещё не обрабатывает сам метод.
+Можно передавать другие параметры запросов `curl_cffi`, кроме потоковых тел и `multipart`. Как отправить подготовленные байты, см. в разделе [Загрузка файлов](#file-uploads).
 
 ### Кодировка текста {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Загрузка файлов {#file-uploads}
+
+Прочитайте файлы перед отправкой. Файловые объекты, `BytesIO` и итераторы, переданные через `data` или `content`, вызывают `TypeError`, как и объекты `multipart`. Обычные данные форм и `json` по-прежнему работают.
+
+Для отправки файла в исходном виде передайте его байты с соответствующим типом содержимого.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Те же аргументы работают с `AsyncFetcher`, обоими режимами `FetcherSession` и запросами пауков.
+
+Всё содержимое загрузки хранится в памяти. Подготовьте тело один раз и используйте его повторно, чтобы фильтр дубликатов и кэш могли использовать один и тот же отпечаток.
 
 ## Управление сессиями {#session-management}
 

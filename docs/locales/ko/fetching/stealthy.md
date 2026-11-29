@@ -139,9 +139,10 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | retry_delay | 재시도 사이에 기다리는 초 단위 시간입니다. 기본값은 1입니다. | ✔️ |
 | record_requests | 완료된 요청과 저장된 응답을 `session.network`에 보관합니다. 세션 전용이며 기본값은 `False`입니다. | ✔️ |
 | max_recorded_requests | 세션별로 보관할 요청의 최대 개수입니다. 기본값은 1,000입니다. 저장하는 본문에는 고정된 크기 제한도 있습니다. | ✔️ |
-| executable_path | 함께 제공되는 Chromium 대신 사용할 브라우저 실행 파일의 절대 경로입니다. 일반적이지 않은 설치나 자체 브라우저 빌드에 유용합니다. | ✔️ |
 
 세션 클래스에서는 이 인수들을 세션 전체에 설정할 수 있습니다. 탭 단위로 적용할 수 있는 다음 인수는 요청마다 다르게 전달할 수도 있습니다: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy`, `selector_config`.
+
+기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
 
 !!! note "참고"
 

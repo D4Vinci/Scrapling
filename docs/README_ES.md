@@ -236,7 +236,7 @@ Imprime `10` y guarda las citas y sus autores en `quotes.json`.
 
 <!-- /sponsors -->
 
-<i><sub>¿Quieres mostrar tu anuncio aquí? ¡Haz clic [aquí](https://github.com/sponsors/D4Vinci) y elige el nivel que te convenga!</sub></i>
+<i><sub>¿Quieres mostrar tu anuncio aquí? Elige el [plan Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
 
 ---
 
@@ -264,7 +264,7 @@ Imprime `10` y guarda las citas y sus autores en `quotes.json`.
 - **Rotación de proxies**: `ProxyRotator` permite rotar los proxies de forma cíclica o personalizada en todos los tipos de sesión. También puedes elegir un proxy para una solicitud concreta.
 - **Bloqueo de dominios y anuncios**: Bloquea solicitudes a dominios y subdominios concretos, o activa el bloqueo de anuncios integrado en los fetchers de navegador. Incluye unos 3500 dominios conocidos de anuncios y seguimiento.
 - **Prevención de fugas DNS**: Activa DNS-over-HTTPS para enviar las consultas DNS mediante el servicio DoH de Cloudflare y evitar fugas al usar proxies.
-- **Navegadores remotos**: Conecta con un navegador que ya esté en ejecución mediante CDP y `cdp_url`, en tu equipo, en otro servidor o en un servicio de navegadores. También puedes usar tu propia versión de Chromium con cualquier fetcher de navegador mediante `executable_path`.
+- **Navegadores remotos**: Conecta con un navegador que ya esté en ejecución mediante CDP y `cdp_url`, en tu equipo, en otro servidor o en un servicio de navegadores. También puedes usar tu propia versión de Chromium con cualquier fetcher de navegador mediante la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 - **Captura de API en segundo plano**: Activa `record_requests=True` en una sesión de navegador y busca las respuestas guardadas con `session.network.search(limit=None)`. Lee datos de API y errores HTTP de distintas cargas de página sin repetir las solicitudes. El historial tiene un tamaño limitado y guarda el contenido de las respuestas de texto.
 - **Soporte asíncrono**: Todos los fetchers admiten el uso asíncrono, con clases de sesión dedicadas.
 
@@ -519,6 +519,27 @@ pip install scrapling
 
 > [!IMPORTANT]
 > Este comando solo instala el parser y sus dependencias, sin fetchers ni herramientas de línea de comandos. Si no instalas nada más, importar desde `scrapling.fetchers` o `scrapling.spiders`, como en los ejemplos anteriores, produce `ModuleNotFoundError`. Para usar fetchers o spiders, instala primero sus dependencias como se indica a continuación.
+
+### Configura Scrapling con tu agente de IA
+
+Pega este prompt en Claude Code, Codex, Hermes, Openclaw o cualquier otro agente con acceso a una terminal:
+
+```text
+Instala scrapling[ai] desde https://pypi.org/project/scrapling/ en el entorno
+virtual de este proyecto. Ejecuta `scrapling install` para poder usar los
+navegadores.
+
+Descarga el archivo ZIP oficial del Agent Skill y extráelo en la carpeta de
+skills de este agente.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Registra la ruta completa al ejecutable scrapling-mcp de este entorno en la
+configuración MCP de este agente. Llama a la herramienta list_sessions de
+Scrapling para comprobar la conexión. Dime el resultado o si tengo que
+reiniciar la aplicación.
+```
+
+El agente instala Scrapling, su Agent Skill y su servidor MCP.
 
 ### Dependencias opcionales
 

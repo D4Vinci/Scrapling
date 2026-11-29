@@ -7,6 +7,38 @@ description: "Scrapling 各版本的发布说明，包括新功能、问题修�
 
 Scrapling 的所有重要变更，整理自 [GitHub 发布记录](https://github.com/D4Vinci/Scrapling/releases)。
 
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**这是一次维护更新，修复了多处问题，改进了多项功能，也带来了一些安全补丁 🚀**
+
+!!! warning "警告"
+
+    **本次更新有三项不兼容变更，涉及 Spider、HTTP 上传和自定义浏览器路径。** 更新前请查看[迁移指南](migrating-to-v0.5.md#quick-migration-checklist)。
+
+### ⚠️ 不兼容变更 {#v0.5.2-breaking-changes}
+
+- **`response.follow()` 现在会创建全新的请求**。即使跟进的是同一网站内的链接，也要显式传入下一个页面所需的请求级标头、Cookie、代理设置或元数据。会话 ID、回调函数和优先级仍会继承，共享会话设置和已保存的 Cookie 也会继续生效。修复 [#558](https://github.com/D4Vinci/Scrapling/issues/558)。
+- **请在发送前准备好上传的请求体**。HTTP 获取器和 Spider 请求不再接受传给 `data` 或 `content` 的流，也不再接受 `files` 和 `multipart` 选项。请将编码后的字节传入 `content`，并指定相应的 `Content-Type`。如果已保存的抓取任务包含流式请求体，请重新开始抓取。[上传迁移指南](migrating-to-v0.5.md#prepare-upload-bodies-before-sending)
+- **现在只能通过 `SCRAPLING_EXECUTABLE_PATH` 指定自定义 Chromium 可执行文件**。请将这个环境变量设为可执行文件的绝对路径。它取代了 Python 和 MCP 的 `executable_path` 参数以及 CLI 的 `--executable-path` 选项。如果你托管 MCP 服务器，现在可以自行决定服务器启动哪个可执行文件，避免客户端任意指定程序带来的风险。
+
+### 🐛 问题修复 {#v0.5.2-bug-fixes}
+
+- **解析相对链接时会使用页面的 `<base href>`**。`urljoin()`、`response.follow()` 和 `LinkExtractor` 都会根据基准 URL 解析链接，即使基准 URL 本身也是相对地址。修复 [#563](https://github.com/D4Vinci/Scrapling/issues/563)。
+- **修复了在抓取的页面上保存和重新定位元素的问题**。现在可以将选中的元素直接传给 `response.save()` 或 `response.relocate()`。修复 [#600](https://github.com/D4Vinci/Scrapling/issues/600)。
+- **即使两个 POST 请求只有原始请求体不同，Spider 也能区分它们**。请求去重和缓存查找现在使用 HTTP 客户端为发送准备的 URL、方法和请求体，也会考虑同一表单字段的多个值。
+- **`LinkExtractor` 会跳过在网页中发现的 `file://` 链接**，防止 Spider 顺着网页上的链接访问本地文件。你仍然可以自行提供本地数据源的 URL。感谢 @sirteggun 的贡献 [#542](https://github.com/D4Vinci/Scrapling/pull/542)。
+- **修复了服务器将未压缩的内容标记为 gzip 时，Spider 跳过站点地图、XML 和 CSV 条目的问题**。Spider 现在会在解压前检查响应的实际字节。感谢 @yetval 的贡献 [#565](https://github.com/D4Vinci/Scrapling/pull/565)。
+- **AutoThrottle 现在会将旧格式的 `Retry-After` 日期按 UTC 解析**，机器的时区不再影响重试前的等待时间。由 @mschoi0411 在 [#561](https://github.com/D4Vinci/Scrapling/pull/561) 中修复。
+- **修复了浏览器获取器对 IPv6 代理 URL 的处理**。Scrapling 会保留 IPv6 地址两侧的方括号，无论是否指定端口，代理 URL 都能正常使用。感谢 @HEOJUNFO 的贡献 [#598](https://github.com/D4Vinci/Scrapling/pull/598)。
+- **`scrapling install` 现在会下载 Patchright 所需的 Chromium 构建版本**。如果升级后找不到浏览器可执行文件，请运行 `scrapling install --force`。由 @karasakalmt 在 [#585](https://github.com/D4Vinci/Scrapling/pull/585) 中修复。
+- **修复了机器上装有 `uv` 但没有 `pip` 或 `pip3` 时，OpenClaw 跳过 Scrapling 技能的问题**。由 @stealthybear 在 [#586](https://github.com/D4Vinci/Scrapling/pull/586) 中修复。
+- 更新所有浏览器和指纹。更新后运行 `scrapling install --force` 以刷新它们。
+
+### 文档 {#v0.5.2-docs}
+
+- **Scrapling 网站开设了博客**。在新文章中，我解释了为什么在网页抓取和自动化任务中选择 Scrapling MCP 而非 Playwright MCP，也介绍了如何通过一次调用连续执行多个浏览器操作。[访问博客](blog/index.md) · [阅读文章](blog/posts/why-scrapling-mcp.md)
+- **现在只需一条提示词就能配置好 Scrapling**。将提示词粘贴到 Codex、Claude Code 或任何能使用 Shell 的 AI 智能体中。它会安装 Scrapling 及其浏览器支持组件，添加官方 Agent Skill，并连接 MCP 服务器。[复制配置提示词](index.md#set-up-scrapling-with-your-ai-agent)
+
 ## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
 
 **版本号小升级，浏览器能力大提升！此版本让 AI 智能体跟踪动态变化、控制拖放操作，新增专用远程浏览器会话，并修复了解析、Spider、代理和 Shell 中的多项问题 🚀**

@@ -1,3 +1,4 @@
+from os import getenv
 from time import time
 from pathlib import Path
 from asyncio import sleep as asyncio_sleep, Lock
@@ -19,7 +20,7 @@ from patchright.async_api import (
 from scrapling.parser import Selector
 from scrapling.engines._browsers._page import PageInfo, PagePool
 from scrapling.engines._browsers._network import NetworkRecorder
-from scrapling.engines._browsers._validators import validate, PlaywrightConfig, StealthConfig
+from scrapling.engines._browsers._validators import validate, PlaywrightConfig, StealthConfig, _is_invalid_file_path
 from scrapling.engines._browsers._config_tools import __default_chrome_useragent__, __default_useragent__
 from scrapling.engines.toolbelt.navigation import (
     construct_proxy_dict,
@@ -533,6 +534,7 @@ class BaseSessionMixin:
 
         if config.additional_args:
             self._context_options.update(config.additional_args)
+            self._context_options.pop("executable_path", None)
 
     def __generate_options__(self, extra_flags: Tuple | None = None) -> None:
         self.__generate_context_options__()
@@ -549,8 +551,10 @@ class BaseSessionMixin:
         self._browser_options.update(
             {"args": flags, "headless": config.headless, "channel": "chrome" if config.real_chrome else "chromium"}
         )
-        if config.executable_path:
-            self._browser_options["executable_path"] = config.executable_path
+        if executable_path := getenv("SCRAPLING_EXECUTABLE_PATH"):
+            if error := _is_invalid_file_path(executable_path, "Browser executable"):
+                raise ValueError(error)
+            self._browser_options["executable_path"] = executable_path
         self._user_data_dir = config.user_data_dir
 
     def _build_context_with_proxy(self, proxy: Optional[ProxyType] = None) -> Dict[str, Any]:

@@ -38,8 +38,6 @@ nav:
   - التكامل والانتقال:
     - التكامل مع Scrapy: integrations/scrapy.md
     - الانتقال من BeautifulSoup: tutorials/migrating_from_beautifulsoup.md
-- دروس تطبيقية:
-  - بديل مجاني لـ AI لاستخراج بيانات الويب: tutorials/replacing_ai.md
 - التطوير:
   - مرجع API:
     - Selector: api-reference/selector.md
@@ -77,6 +75,7 @@ plugins:
   mkdocstrings:
     locale: ar
 extra:
+  blog_label: المدونة
   analytics:
     feedback:
       title: هل أفادتك هذه الصفحة؟

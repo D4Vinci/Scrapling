@@ -139,9 +139,10 @@ Este fetcher e suas classes de sessão oferecem várias opções. Antes dos [exe
 |      retry_delay      | Segundos de espera entre tentativas. O padrão é 1. |    ✔️    |
 |    record_requests    | Guarda solicitações concluídas e respostas salvas em `session.network`. Só para sessões. O padrão é `False`. |    ✔️    |
 | max_recorded_requests | Número máximo de solicitações guardadas por sessão. O padrão é 1000. O conteúdo salvo também tem limites fixos de tamanho. |    ✔️    |
-|    executable_path    | Caminho absoluto de um executável de navegador próprio, usado no lugar do Chromium incluído. Útil para instalações ou versões especiais. |    ✔️    |
 
 Nas classes de sessão, você pode definir esses argumentos para toda a sessão. Também pode alterar por solicitação os ajustes que pertencem à aba: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` e `selector_config`.
+
+Para usar um navegador personalizado compatível com o Chromium, defina a variável de ambiente `SCRAPLING_EXECUTABLE_PATH` com o caminho absoluto do executável.
 
 !!! note "Notas"
 
