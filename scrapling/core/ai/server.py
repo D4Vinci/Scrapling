@@ -233,22 +233,15 @@ async def _stop_screencast(page: Any) -> None:
 
 
 class ScraplingMCPServer:
-    def __init__(self, executable_path: Optional[str] = None, auth_token: Optional[str] = None):
+    def __init__(self, *, auth_token: Optional[str] = None):
         """Create a Scrapling MCP server.
 
-        :param executable_path: Optional global Chromium-compatible browser executable path for browser tools.
-            If omitted, the SCRAPLING_EXECUTABLE_PATH environment variable is used when set.
         :param auth_token: Optional shared token that clients must send as `Authorization: Bearer <token>`.
             If omitted, the SCRAPLING_MCP_AUTH_TOKEN environment variable is used when set. It only applies
             to the streamable-http transport.
         """
         self._sessions: Dict[str, _SessionEntry] = {}
-        self._executable_path = executable_path or environ.get(MCP_EXECUTABLE_PATH_ENV) or None
         self._auth_token = auth_token or environ.get(MCP_AUTH_TOKEN_ENV) or None
-
-    def _resolve_executable_path(self, executable_path: Optional[str]) -> Optional[str]:
-        """Return a per-call executable path or the server-wide default."""
-        return executable_path or self._executable_path
 
     def _get_session(self, session_id: str, expected_type: List[SessionType]) -> _SessionEntry:
         """Look up an active session by ID and validate its type against the allowed types."""
@@ -312,10 +305,6 @@ class ScraplingMCPServer:
                 description="With cdp_url, create and close a separate context. False reuses and preserves the default context, ignoring useragent, locale, timezone_id, proxy and additional_args."
             ),
         ] = True,
-        executable_path: Annotated[
-            Optional[str],
-            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
-        ] = None,
         cookies: Annotated[
             Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
         ] = None,
@@ -344,7 +333,6 @@ class ScraplingMCPServer:
             else AsyncStealthySession(
                 headless=headless,
                 real_chrome=real_chrome,
-                executable_path=self._resolve_executable_path(executable_path),
                 hide_canvas=hide_canvas,
                 block_webrtc=block_webrtc,
                 allow_webgl=allow_webgl,
@@ -828,10 +816,6 @@ class ScraplingMCPServer:
             Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
         ] = None,
         hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
-        executable_path: Annotated[
-            Optional[str],
-            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
-        ] = None,
         timeout: Annotated[
             int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
         ] = 30000,
@@ -884,7 +868,6 @@ class ScraplingMCPServer:
             wait_selector=wait_selector,
             google_search=google_search,
             extra_headers=extra_headers,
-            executable_path=self._resolve_executable_path(executable_path),
             additional_args=additional_args,
             solve_cloudflare=solve_cloudflare,
             disable_resources=disable_resources,

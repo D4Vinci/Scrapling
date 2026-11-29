@@ -1,9 +1,16 @@
 """Tests for the Request class."""
 
+import json
 import pickle
+from hashlib import sha1
+from io import BytesIO
+from pathlib import Path
+from wsgiref.util import request_uri
 
 import pytest
+from pytest_httpbin.serve import Server
 
+from scrapling.spiders import Spider
 from scrapling.spiders.request import Request
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core._types import Any, Dict, AsyncGenerator
@@ -93,6 +100,24 @@ class TestRequestProperties:
         r1 = Request("https://example.com", data={"key": "value"})
         r2 = Request("https://example.com", data={"key": "value"})
         assert r1.update_fingerprint() == r2.update_fingerprint()
+
+    @pytest.mark.parametrize("field", ["data", "content"])
+    @pytest.mark.parametrize("extra", [{}, {"json": False}])
+    def test_rejects_streams_without_inspecting_them(self, field, extra):
+        class UntouchedStream(BytesIO):
+            def fail(self, *args, **kwargs):
+                raise AssertionError("Body validation inspected the stream")
+
+            read = seek = tell = getvalue = __iter__ = __repr__ = fail
+
+        with UntouchedStream(b"alpha") as stream:
+            options: dict[str, Any] = {field: stream, **extra}
+            with pytest.raises(TypeError, match="bytes"):
+                Request("https://example.com", method="POST", **options)
+            request = Request("https://example.com", method="POST")
+            request._session_kwargs.update(options)
+            with pytest.raises(TypeError, match="bytes"):
+                request.copy()
 
     def test_fingerprint_different_urls(self):
         """Test different URLs produce different fingerprints."""
@@ -316,6 +341,16 @@ class TestRequestStringRepresentation:
 class TestRequestPickling:
     """Test Request serialization for checkpointing."""
 
+    def test_unpickle_rejects_legacy_stream_body(self):
+        with BytesIO(b"prefixalpha") as stream:
+            stream.seek(6)
+            request = Request("https://example.com", method="POST")
+            request._session_kwargs["content"] = stream
+            request._fp = b"legacy"
+            with pytest.raises(TypeError, match="bytes"):
+                pickle.loads(pickle.dumps(request))
+            assert stream.tell() == 6
+
     def test_pickle_without_callback(self):
         """Test pickling request without callback."""
         original = Request(
@@ -485,8 +520,6 @@ class TestResponseFollow:
             data={"username": "admin", "password": "secret"},
             json={"key": "value"},
             params={"page": "1"},
-            files={"file": b"content"},
-            multipart="mime",
             content=b"secret body",
             headers={"Authorization": "Bearer secret", "Cookie": "session=secret", "Content-Length": "15"},
             extra_headers={"Authorization": "Bearer browser-secret", "X-Api-Key": "secret"},
@@ -587,8 +620,6 @@ class TestResponseFollow:
             {"method": "POST", "data": {"q": "books"}},
             {"method": "POST", "json": {"q": "books"}},
             {"params": {"q": "books"}},
-            {"method": "POST", "files": {"file": b"content"}},
-            {"method": "POST", "multipart": "mime"},
             {"content": b"explicit body"},
             {"headers": {"Authorization": "Bearer explicit", "referer": "https://explicit.example/"}},
             {"extra_headers": {"Authorization": "Bearer explicit"}, "google_search": True},
@@ -646,3 +677,54 @@ class TestResponseFollow:
         )
 
         assert followed._session_kwargs == {"method": "POST", "data": "q=books", "headers": {"Content-Length": "7"}}
+
+
+def test_prepared_bodies_use_dedup_and_cache(tmp_path: Path):
+    received = []
+    multipart = b'--end\r\nContent-Disposition: form-data; name="file"; filename="a.txt"\r\n\r\nalpha\r\n--end--\r\n'
+    bodies: list[tuple[dict[str, Any], bytes]] = [
+        ({"content": b"alpha"}, b"alpha"),
+        ({"content": b"beta"}, b"beta"),
+        ({"data": {"tag": ["a", "b"]}}, b"tag=a&tag=b"),
+        ({"data": {"tag": []}}, b""),
+        ({"data": "ignored", "json": False}, b"false"),
+        ({"json": {"city": "café"}}, rb'{"city":"caf\u00e9"}'),
+        ({"content": multipart, "headers": {"Content-Type": "multipart/form-data; boundary=end"}}, multipart),
+    ]
+
+    def receive(environ, start_response):
+        body = environ["wsgi.input"].read(int(environ["CONTENT_LENGTH"] or 0))
+        received.append((environ["HTTP_X_REQUEST_ID"], body))
+        fields = {"method": "POST", "url": request_uri(environ), "sid": "default", "body": body.hex()}
+        fingerprint = sha1(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode(), usedforsecurity=False)
+        start_response("200 OK", [("Content-Type", "text/plain")])
+        return [fingerprint.hexdigest().encode()]
+
+    class BodySpider(Spider):
+        name = "prepared_bodies"
+        development_mode = True
+        development_cache_dir = str(tmp_path)
+        concurrent_requests = 1
+
+        async def start_requests(self) -> AsyncGenerator[Request, None]:
+            for index, (options, body) in enumerate(bodies):
+                for duplicate in (False, True):
+                    kwargs: dict[str, Any] = {"content": body} if duplicate else options.copy()
+                    kwargs["headers"] = {**options.get("headers", {}), "X-Request-ID": f"{index}-{duplicate}"}
+                    yield Request(server.url + "/upload", method="POST", **kwargs)
+
+        async def parse(self, response: Response) -> AsyncGenerator[dict, None]:
+            assert response.request is not None
+            yield {"matches": response.request.update_fingerprint().hex() == response.body.decode()}
+
+    with Server(application=receive) as server:
+        for run in range(2):
+            received.clear()
+            result = BodySpider().start()
+            assert received == (
+                [(f"{index}-False", body) for index, (_, body) in enumerate(bodies)] if run == 0 else []
+            )
+            assert result.items == [{"matches": True}] * len(bodies)
+            assert result.stats.cache_hits == run * len(bodies)
+            assert result.stats.cache_misses == (1 - run) * len(bodies)
+            assert len(list(tmp_path.glob("*.json"))) == len(bodies)

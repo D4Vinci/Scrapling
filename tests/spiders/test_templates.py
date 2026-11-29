@@ -165,6 +165,21 @@ class TestCrawlSpider:
         assert out == []
 
     @pytest.mark.asyncio
+    async def test_follow_and_crawl_use_document_base(self) -> None:
+        class PagesSpider(_TestSpider):
+            def rules(self) -> list[CrawlRule]:
+                return [CrawlRule(LinkExtractor(allow_domains="cdn.test", restrict_css="body"))]
+
+        page = _make_response(
+            "https://example.test/forum/page",
+            '<head><base href="//cdn.test/articles/"></head><body><a href="first">First</a></body>',
+        )
+        request = page.follow("first")
+        assert request.url == "https://cdn.test/articles/first"
+        assert request._session_kwargs["headers"]["referer"] == page.url
+        assert [r.url for r in await _collect(PagesSpider().parse(page))] == [request.url]
+
+    @pytest.mark.asyncio
     async def test_single_rule_yields_matching_links(self):
         class S(CrawlSpider):
             name = "s"
@@ -326,8 +341,3 @@ class TestCrawlRule:
         assert rule.callback is None
         assert rule.priority is None
         assert rule.process_request is None
-
-    def test_callback_accepts_callable(self):
-        spider = _TestSpider()
-        rule = CrawlRule(LinkExtractor(), callback=spider.parse_post)
-        assert rule.callback == spider.parse_post

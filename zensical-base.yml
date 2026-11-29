@@ -68,6 +68,12 @@ markdown_extensions:
     permalink: true
     toc_depth: 3
 plugins:
+  blog:
+    archive: false
+    post_url_format: '{file}'
+  redirects:
+    redirect_maps:
+      tutorials/replacing_ai.md: blog/posts/replacing-ai.md
   mkdocstrings:
     custom_templates: docs/overrides/api
     handlers:

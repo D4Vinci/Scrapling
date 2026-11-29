@@ -49,7 +49,7 @@ from scrapling.fetchers import Fetcher
     2. 可用浏览器及其版本会自动显示在参数补全中，并随 `curl_cffi` 更新。<br/>
     3. 启用 `impersonate` 或 `stealthy_headers` 后，Fetcher 会自动生成与所用浏览器版本匹配的真实请求头。
 
-如需进一步自定义，还可以向各方法传入 `curl_cffi` 支持、而该方法尚未直接提供的参数。
+除了流式请求体和 `multipart`，还可以传入其他 `curl_cffi` 请求选项。如何发送准备好的字节数据，请参阅[文件上传](#file-uploads)。
 
 ### 文本编码 {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### 文件上传 {#file-uploads}
+
+请在发送前读取文件。通过 `data` 或 `content` 传入文件对象、`BytesIO` 或迭代器会引发 `TypeError`，`multipart` 对象也一样。普通表单数据和 `json` 仍可使用。
+
+要直接上传原始文件，请发送文件的字节数据，并设置对应的内容类型。
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+相同的参数也适用于 `AsyncFetcher`、`FetcherSession` 的同步和异步模式，以及爬虫请求。
+
+上传内容会完整保存在内存中。请准备一次请求体，并在重复请求时复用，以便去重和缓存使用相同的指纹。
 
 ## 会话管理 {#session-management}
 

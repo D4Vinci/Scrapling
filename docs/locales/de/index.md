@@ -71,7 +71,7 @@ Dieses Beispiel gibt `10` aus und speichert die Zitate und ihre Autoren in `quot
 
 --8<-- "sponsors.html"
 
-<i><sub>Möchten Sie hier werben? Klicken Sie [hier](https://github.com/sponsors/D4Vinci), wählen Sie ein Angebot und nutzen Sie die Vorteile.</sub></i>
+<i><sub>Möchten Sie hier werben? Wählen Sie das [Platinum-Angebot](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
 
 ## Wichtige Funktionen {#key-features}
 
@@ -97,7 +97,7 @@ Dieses Beispiel gibt `10` aus und speichert die Zitate und ihre Autoren in `quot
 - **Proxy-Rotation**: `ProxyRotator` wechselt Proxys zyklisch oder nach eigenen Regeln in allen Sitzungstypen. Sie können auch einen Proxy für eine einzelne Anfrage wählen.
 - **Domains und Werbung blockieren**: Blockieren Sie Anfragen an bestimmte Domains und deren Subdomains, oder aktivieren Sie den Werbeblocker der Browser-Fetcher. Er umfasst etwa 3.500 bekannte Werbe- und Tracking-Domains.
 - **DNS-Lecks verhindern**: Aktivieren Sie DNS-over-HTTPS, um DNS-Anfragen über den DoH-Dienst von Cloudflare zu senden und Lecks bei der Nutzung von Proxys zu verhindern.
-- **Entfernte Browser**: Verbinden Sie sich über CDP und `cdp_url` mit einem laufenden Browser, auf Ihrem Computer, einem anderen Server oder bei einem Browserdienst. Mit `executable_path` können Sie auch Ihre eigene Chromium-Version für jeden Browser-Fetcher verwenden.
+- **Entfernte Browser**: Verbinden Sie sich über CDP und `cdp_url` mit einem laufenden Browser, auf Ihrem Computer, einem anderen Server oder bei einem Browserdienst. Mit der Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` können Sie auch Ihre eigene Chromium-Version für jeden Browser-Fetcher verwenden.
 - **API-Antworten im Hintergrund aufzeichnen**: Aktivieren Sie `record_requests=True` in einer Browsersitzung und suchen Sie gespeicherte Antworten mit `session.network.search(limit=None)`. Lesen Sie API-Daten und HTTP-Fehler aus mehreren Seitenaufrufen, ohne die Anfragen zu wiederholen. Der Verlauf ist in seiner Größe begrenzt und speichert den Inhalt von Textantworten.
 - **Asynchroner Betrieb**: Alle Fetcher lassen sich asynchron nutzen. Dafür gibt es eigene Sitzungsklassen.
 
@@ -173,6 +173,27 @@ pip install scrapling
 !!! warning "Achtung"
 
     Dieser Befehl installiert nur den Parser und seine Abhängigkeiten, ohne Fetcher oder Werkzeuge für die Kommandozeile. Wenn Sie nur das installieren, führt ein Import aus `scrapling.fetchers` oder `scrapling.spiders`, wie in den Beispielen oben, zu `ModuleNotFoundError`. Für Fetcher oder Spider müssen Sie zuerst die Fetcher-Abhängigkeiten wie unten gezeigt installieren.
+
+### Scrapling mit Ihrem KI-Agenten einrichten {#set-up-scrapling-with-your-ai-agent}
+
+Fügen Sie diesen Prompt in Claude Code, Codex, Hermes, Openclaw oder einen anderen Agenten mit Shell-Zugriff ein:
+
+```text
+Installiere scrapling[ai] von https://pypi.org/project/scrapling/ in der
+virtuellen Umgebung dieses Projekts. Führe `scrapling install` aus, um die
+Browserunterstützung zu installieren.
+
+Lade die offizielle ZIP-Datei des Skills herunter und entpacke sie im
+Skills-Verzeichnis dieses Agenten.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Trage den vollständigen Pfad zu scrapling-mcp aus dieser Umgebung in die
+MCP-Einstellungen dieses Agenten ein. Rufe das Scrapling-Tool list_sessions
+auf, um die Verbindung zu prüfen. Sag mir das Ergebnis oder ob ich die App
+neu starten muss.
+```
+
+Der Agent installiert Scrapling, den zugehörigen Agent Skill und den MCP-Server.
 
 ### Optionale Abhängigkeiten {#optional-dependencies}
 

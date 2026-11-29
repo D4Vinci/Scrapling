@@ -204,29 +204,26 @@ Después de añadir el servidor, cierra por completo y vuelve a abrir la aplicac
 
 Las herramientas `browser_fetch_once` y `browser_open` pueden usar un ejecutable de navegador compatible con Chromium en lugar del Chromium incluido. Esto resulta útil si usas versiones propias del navegador o motores ligeros.
 
-Para definirlo una sola vez para todo el servidor MCP, pasa la ruta del ejecutable al iniciar el servidor:
+Antes de iniciar el servidor, asigna la ruta absoluta del ejecutable del navegador a la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-En la configuración de Claude Desktop, añade la opción a los argumentos del servidor:
+En Claude Desktop, define la variable en la sección `env` de la configuración del servidor.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-También puedes definir la variable de entorno `SCRAPLING_EXECUTABLE_PATH` antes de iniciar el servidor. La IA aún puede elegir otro ejecutable para una obtención con `browser_fetch_once` o al abrir una sesión con `browser_open`.
 
 ### Conectar con navegadores remotos {#connecting-to-remote-browsers}
 
@@ -244,7 +241,7 @@ En ese caso, conéctate con `cdp_url="http://localhost:9222"`, o con la direcci�
 
 !!! note "Notas"
 
-    * Como el navegador ya está abierto, las sesiones CDP ignoran las opciones que solo se aplican al iniciarlo: `headless`, `real_chrome` y `executable_path`, incluida la opción predeterminada del servidor descrita antes.<br/>
+    * Las sesiones CDP se conectan a un navegador en ejecución, por lo que `headless`, `real_chrome` y `SCRAPLING_EXECUTABLE_PATH` no tienen efecto.<br/>
     * Tu agente de IA puede iniciar una sesión nueva o reutilizar una existente para trabajar con sitios en los que ya has iniciado sesión.
     * Scrapling cierra las sesiones nuevas al terminar la tarea. Al reutilizar una sesión, mantiene abiertos el navegador y tus pestañas existentes, y solo cierra las pestañas que ha creado.
 

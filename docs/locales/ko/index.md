@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>여기에 광고를 올리고 싶으신가요? [여기](https://github.com/sponsors/D4Vinci)에서 요금제를 선택하고 다른 혜택도 받아 보세요!</sub></i>
+<i><sub>여기에 광고를 게재하려면 [Platinum 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)를 선택하세요.</sub></i>
 
 ## 주요 기능 {#key-features}
 
@@ -97,7 +97,7 @@ result.items.to_json("quotes.json")
 - **프록시 교체**: `ProxyRotator`는 모든 세션에서 프록시를 순서대로 또는 정한 규칙에 따라 교체합니다. 요청마다 다른 프록시를 지정할 수도 있습니다.
 - **도메인과 광고 차단**: 특정 도메인과 하위 도메인으로 보내는 요청을 막을 수 있습니다. 브라우저 Fetcher의 광고 차단 기능은 약 3,500개의 광고·추적 도메인을 차단합니다.
 - **DNS 유출 방지**: DNS-over-HTTPS를 켜면 Cloudflare의 DoH를 통해 DNS를 조회합니다. 프록시를 쓸 때 DNS가 새어 나가는 것을 막습니다.
-- **원격 브라우저**: `cdp_url`로 CDP를 통해 이미 실행 중인 브라우저에 연결합니다. 같은 컴퓨터, 다른 서버, 브라우저 제공 서비스 어디에서든 사용할 수 있습니다. `executable_path`로 직접 만든 Chromium을 브라우저 Fetcher에 지정할 수도 있습니다.
+- **원격 브라우저**: `cdp_url`로 CDP를 통해 이미 실행 중인 브라우저에 연결합니다. 같은 컴퓨터, 다른 서버, 브라우저 제공 서비스 어디에서든 사용할 수 있습니다. 환경 변수 `SCRAPLING_EXECUTABLE_PATH`로 직접 만든 Chromium을 브라우저 Fetcher에 지정할 수도 있습니다.
 - **백그라운드 API 응답 기록**: 브라우저 세션에서 `record_requests=True`를 켜고 `session.network.search(limit=None)`으로 저장된 응답을 검색하세요. 요청을 다시 보내지 않고 여러 페이지에서 발생한 API 데이터와 HTTP 오류를 읽을 수 있습니다. 기록에는 크기 제한이 있으며 텍스트 응답 본문을 저장합니다.
 - **비동기 지원**: 모든 Fetcher에서 비동기 호출을 지원하며, 전용 비동기 세션 클래스도 제공합니다.
 
@@ -173,6 +173,25 @@ pip install scrapling
 !!! warning "주의"
 
     이 명령은 파서와 필요한 패키지만 설치합니다. Fetcher나 명령줄 도구는 포함되지 않습니다. 따라서 위 예제처럼 `scrapling.fetchers`나 `scrapling.spiders`에서 가져오면 `ModuleNotFoundError`가 발생합니다. Fetcher나 스파이더를 사용하려면 먼저 아래 방법으로 Fetcher에 필요한 패키지를 설치하세요.
+
+### AI 에이전트로 Scrapling 설정하기 {#set-up-scrapling-with-your-ai-agent}
+
+다음 프롬프트를 Claude Code, Codex, Hermes, Openclaw 또는 셸을 사용할 수 있는 에이전트에 붙여넣으세요.
+
+```text
+다음 주소에서 scrapling[ai]를 이 프로젝트의 가상 환경에 설치해 주세요.
+https://pypi.org/project/scrapling/
+브라우저를 사용할 수 있도록 `scrapling install`을 실행해 주세요.
+
+공식 스킬 ZIP 파일을 다운로드한 뒤 이 에이전트의 스킬 디렉터리에 압축을 풀어 주세요.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+이 가상 환경에 있는 scrapling-mcp의 전체 경로를 이 에이전트의 MCP 설정에 등록해 주세요.
+Scrapling의 list_sessions 도구를 호출해 연결을 확인해 주세요.
+확인 결과와 앱을 다시 시작해야 하는지 알려 주세요.
+```
+
+에이전트가 Scrapling과 함께 Agent Skill 및 MCP 서버를 설치합니다.
 
 ### 추가 패키지 {#optional-dependencies}
 

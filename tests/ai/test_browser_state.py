@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from errno import EISDIR, ENOENT
 from json import loads
-from os import getenv, strerror
+from os import strerror
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -23,7 +23,7 @@ def _status(result: CallToolResult, text: str) -> None:
 
 @asynccontextmanager
 async def _browser() -> AsyncGenerator[tuple[Client, Any], None]:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     async with Client(server._build_server("127.0.0.1", 8000)) as client:
         opened = await client.call_tool("browser_open", {"session_id": "browser"})
         assert not opened.is_error

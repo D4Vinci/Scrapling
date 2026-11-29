@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>ここに広告を掲載するには、[こちら](https://github.com/sponsors/D4Vinci)からプランを選んでください。プランに応じた特典もあります。</sub></i>
+<i><sub>ここに広告を掲載するには、[Platinum プラン](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)を選んでください。</sub></i>
 
 ## 主な機能 {#key-features}
 
@@ -97,7 +97,7 @@ result.items.to_json("quotes.json")
 - **プロキシの切り替え**：`ProxyRotator` は、すべてのセッションで順番に、または独自のルールでプロキシを切り替えます。リクエストごとにプロキシを指定することもできます。
 - **ドメインと広告のブロック**：指定したドメインとそのサブドメインへのリクエストを止められます。ブラウザ Fetcher には広告ブロック機能もあり、約 3,500 の広告・追跡用ドメインに対応します。
 - **DNS リークの防止**：DNS-over-HTTPS を有効にすると、Cloudflare の DoH を通じて DNS を問い合わせます。プロキシ使用時の DNS リークを防ぎます。
-- **リモートブラウザ**：CDP と `cdp_url` を使い、すでに動いているブラウザに接続できます。同じパソコン、別のサーバー、ブラウザ提供サービスのいずれでも使えます。`executable_path` で、各ブラウザ Fetcher に独自の Chromium を指定することもできます。
+- **リモートブラウザ**：CDP と `cdp_url` を使い、すでに動いているブラウザに接続できます。同じパソコン、別のサーバー、ブラウザ提供サービスのいずれでも使えます。環境変数 `SCRAPLING_EXECUTABLE_PATH` で、各ブラウザ Fetcher に独自の Chromium を指定することもできます。
 - **バックグラウンド API レスポンスの記録**：ブラウザセッションで `record_requests=True` を有効にし、`session.network.search(limit=None)` で保存済みレスポンスを検索します。リクエストを送り直さずに、複数のページ読み込みで発生した API データや HTTP エラーを確認できます。履歴には上限があり、テキストのレスポンス本文を保存します。
 - **非同期対応**：すべての Fetcher で非同期処理を使えます。専用の非同期セッションもあります。
 
@@ -173,6 +173,25 @@ pip install scrapling
 !!! warning "注意"
 
     このコマンドはパーサーとその依存パッケージだけをインストールします。Fetcher やコマンドラインツールは含まれません。この状態で上の例のように `scrapling.fetchers` や `scrapling.spiders` からインポートすると、`ModuleNotFoundError` が発生します。Fetcher や Spider を使う場合は、先に以下の手順で Fetcher の依存パッケージをインストールしてください。
+
+### AI エージェントで Scrapling をセットアップする {#set-up-scrapling-with-your-ai-agent}
+
+次のプロンプトを Claude Code、Codex、Hermes、Openclaw、またはシェルを使えるエージェントに貼り付けてください。
+
+```text
+このプロジェクトの仮想環境に https://pypi.org/project/scrapling/ から
+scrapling[ai] をインストールしてください。
+ブラウザを使えるように `scrapling install` を実行してください。
+
+公式スキルの ZIP ファイルをダウンロードし、このエージェントのスキルディレクトリに展開してください。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+この仮想環境にある scrapling-mcp のフルパスを、このエージェントの MCP 設定に登録してください。
+Scrapling の list_sessions ツールを呼び出して接続を確認してください。
+確認結果を教えてください。アプリの再起動が必要なら、その旨を教えてください。
+```
+
+エージェントが Scrapling とその Agent Skill、MCP サーバーをインストールします。
 
 ### 追加の依存パッケージ {#optional-dependencies}
 

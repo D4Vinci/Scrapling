@@ -49,7 +49,7 @@ Todos los métodos de solicitud comparten estos argumentos:
     2. Los navegadores y sus versiones aparecen en el autocompletado del argumento y se renuevan con cada actualización de `curl_cffi`.<br/>
     3. Si activas `impersonate` o `stealthy_headers`, las herramientas generan cabeceras reales que coinciden con la versión del navegador usada.
 
-Para ajustar más opciones, puedes pasar a cualquier método otros argumentos que admita `curl_cffi` y que el método no gestione ya.
+Puedes pasar otras opciones de solicitud de `curl_cffi`, excepto cuerpos en forma de flujo y `multipart`. Consulta [Carga de archivos](#file-uploads) para enviar bytes preparados.
 
 ### Codificación del texto {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Carga de archivos {#file-uploads}
+
+Lee los archivos antes de enviarlos. Los objetos de archivo, `BytesIO` y los iteradores pasados mediante `data` o `content` generan `TypeError`, al igual que los objetos `multipart`. Los datos de formulario normales y `json` siguen funcionando.
+
+Para cargar un archivo sin procesar, envía sus bytes con el tipo de contenido correspondiente.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Los mismos argumentos funcionan con `AsyncFetcher`, ambos modos de `FetcherSession` y las solicitudes de los spiders.
+
+Todo el contenido de la carga se guarda en memoria. Prepara el cuerpo una vez y reutilízalo en las solicitudes repetidas para que el filtro de duplicados y la caché puedan usar la misma huella.
 
 ## Gestión de sesiones {#session-management}
 

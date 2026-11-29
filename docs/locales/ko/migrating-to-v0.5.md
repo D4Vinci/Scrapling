@@ -13,11 +13,13 @@ description: "Scrapling v0.4.15에서 v0.5로 업그레이드하세요. 브라�
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` 또는 `AsyncDynamicSession` | 대응하는 스텔스 클래스를 사용하세요. |
 | Python 브라우저 호출의 `cdp_url` | `RemoteSession` 또는 `AsyncRemoteSession`을 사용하세요. |
+| Python 또는 MCP의 `executable_path`, CLI의 `--executable-path` | `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`와 같이 환경 변수에 브라우저 실행 파일의 절대 경로를 지정하세요. |
 | `capture_xhr` 또는 `response.captured_xhr` | `record_requests=True`로 설정한 브라우저 세션과 `session.network`를 사용하세요. |
 | `keep_cdata` | 파서와 Fetcher 설정에서 삭제하세요. |
 | `scrapling extract stealthy-fetch` 또는 셸의 `stealthy_fetch()` | 대신 `fetch`를 사용하세요. |
 | MCP 도구 | 도구 이름, 스크린샷 호출, 세션 생성 응답 처리 방식을 업데이트하세요. |
-| POST 요청이나 쿼리 매개변수가 있는 요청 뒤의 `response.follow()` | 필요하면 메서드, 쿼리, 본문을 다시 전달하세요. |
+| 요청 옵션이나 메타데이터 상속에 의존하는 `response.follow()` | 필요한 옵션과 선택한 메타데이터를 명시적으로 전달하세요. |
+| `data`나 `content`의 스트림 또는 `multipart` 객체 | 본문 바이트를 준비하고 `Content-Type`과 함께 `content`로 전달하세요. |
 | 저장된 크롤링 체크포인트 또는 응답 캐시 | 요청이 변경된 지문 입력값을 사용하면 새 크롤링을 시작하세요. |
 | `robots_txt_obey=True` | robots.txt 가져오기 실패를 처리하세요. 이제 실패하면 해당 도메인의 크롤링이 차단됩니다. |
 
@@ -256,13 +258,13 @@ Python 통합 코드에서도 삭제된 `BrowserSessionType`을 가져오지 않
 
 ## 스파이더와 HTTP 요청 {#spiders-and-http-requests}
 
-### 링크를 따라갈 때 요청 데이터 다시 전달 {#pass-request-data-again-when-following-a-link}
+### 링크를 따라갈 때 요청 옵션과 메타데이터 전달 {#pass-request-data-again-when-following-a-link}
 
-`response.follow()`는 이전 요청에서 `method`, `params`, `data`, `json`, `files`, `multipart`를 더 이상 복사하지 않습니다. 또한 `headers`와 `extra_headers`에서 상속된 `Content-Length` 헤더를 삭제합니다.
+이제 `response.follow()`는 새 `Request`를 만듭니다. 이전 요청의 가져오기 옵션을 복사하거나 `response.meta`를 병합하지 않습니다. 여기에는 헤더, 쿠키, 인증, 프록시 설정, 시간 제한, 브라우저 옵션, 메서드, 쿼리 매개변수, 본문이 포함됩니다. 이 규칙은 같은 사이트의 링크와 다른 사이트로 가는 링크 모두에 적용됩니다.
 
-요청 데이터를 명시적으로 전달하지 않으면 링크를 따라가는 요청은 이제 일반 GET으로 시작합니다. 세션, 프록시, 콜백 등 다른 공유 설정은 기존 상속 규칙을 따릅니다.
+연결된 요청의 값을 기본값으로 쓰는 항목은 `sid`, `callback`, `priority`뿐입니다. 각각 `""`, `None`, `None`을 전달하면 해당 값을 사용합니다. `priority=0`을 명시하면 부모 요청의 우선순위를 덮어씁니다. 메타데이터는 빈 상태로 시작하며, `dont_filter`의 기본값은 `False`입니다.
 
-기존 코드가 상속된 POST 데이터에 의존했다면 다음 코드를 바꾸세요.
+다른 메서드를 전달하지 않으면 링크를 따라갈 때 GET을 보냅니다. 기존 코드가 요청 옵션이나 메타데이터 상속에 의존했다면 다음 코드를 바꾸세요.
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 변경 후:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-다음 요청에 `params`가 필요하면 이 값도 명시적으로 전달하세요. 새 `Content-Length`는 HTTP 클라이언트가 계산하게 하세요.
+다음 요청에 필요한 옵션과 메타데이터만 전달하세요. `params`가 필요하면 이 값도 명시적으로 전달하고, `Content-Length`는 HTTP 클라이언트가 계산하게 하세요. 공유 세션 설정과 저장된 쿠키는 계속 적용됩니다.
+
+Referer 전달은 계속 활성화되어 있습니다. 이 도우미는 현재 응답 URL을 `Referer`로 설정하고 `google_search=False`를 설정합니다. 이 값을 추가하지 않으려면 `referer_flow=False`를 사용하세요. 세션 기본값은 계속 적용됩니다.
+
+더 많은 예제는 [요청과 응답](spiders/requests-responses.md)을 참고하세요.
+
+### 보내기 전에 업로드 본문 준비 {#prepare-upload-bodies-before-sending}
+
+이제 `data`나 `content`에 파일 객체, `BytesIO`, 이터레이터를 전달하면 `TypeError`가 발생합니다. `multipart` 객체와 `files` 옵션도 거부됩니다. 이는 `Fetcher`, `AsyncFetcher`, `FetcherSession`의 동기 및 비동기 모드, 스파이더 요청에 적용됩니다. 일반 폼 데이터와 `json`은 계속 사용할 수 있습니다.
+
+먼저 본문을 읽거나 인코딩한 뒤, 그 바이트를 알맞은 `Content-Type`과 함께 `content`로 전달하세요.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+본문 전체가 메모리에 저장됩니다. 같은 요청을 반복할 때는 본문을 한 번 준비해서 재사용하세요. 그러면 중복 필터링과 캐시가 같은 지문을 사용할 수 있습니다. 스트림 본문이 들어 있는 이전 체크포인트를 불러와도 `TypeError`가 발생합니다. 준비한 본문으로 새 크롤링을 시작하세요.
+
+[파일 업로드](fetching/static.md#file-uploads)를 참고하세요.
 
 ### 요청 지문과 저장된 크롤링 상태 확인 {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ yield response.follow("/next", method="POST", json={"page": 2})
 
 딕셔너리 형태의 폼 데이터는 이제 리스트와 튜플 값을 반복되는 키로 펼칩니다. 예를 들어 `data={"tag": ["a", "b"]}`는 `tag=a&tag=b`를 보냅니다. 빈 리스트는 해당 키의 항목을 보내지 않습니다. Content-Type을 지정하지 않았다면 기본값 `Content-Type: application/x-www-form-urlencoded`를 추가합니다.
 
-다른 전송 형식이 필요하면 명시적으로 인코딩한 문자열이나 바이트를 전달하세요. `json`, 원시 `content`, multipart 업로드는 각자의 본문 처리 방식을 유지합니다. 폼 데이터나 쿼리 매개변수의 `None` 값은 **제거되지 않습니다**. 문자열 `None`으로 남습니다.
+다른 전송 형식이 필요하면 명시적으로 인코딩한 문자열이나 바이트를 전달하세요. `json`과 원시 `content`는 각자의 본문 처리 방식을 유지합니다. 폼 데이터나 쿼리 매개변수의 `None` 값은 **제거되지 않습니다**. 문자열 `None`으로 남습니다.
 
 요청별 HTTP 헤더는 이제 대소문자와 관계없이 세션 헤더를 덮어씁니다. 이름이 `authorization`인 요청 헤더는 세션의 `Authorization`과 함께 전송되지 않고 이를 교체합니다. 중복된 헤더 이름을 처리하던 코드를 삭제하세요.
 
