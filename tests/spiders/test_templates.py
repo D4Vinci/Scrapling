@@ -171,7 +171,7 @@ class TestCrawlSpider:
                 return [CrawlRule(LinkExtractor(allow_domains="cdn.test", restrict_css="body"))]
 
         page = _make_response(
-            "https://example.com/forum/page",
+            "https://example.test/forum/page",
             '<head><base href="//cdn.test/articles/"></head><body><a href="first">First</a></body>',
         )
         request = page.follow("first")

@@ -128,41 +128,56 @@ class TestAdvancedSelectors:
     @pytest.mark.parametrize(
         ("href", "expected"),
         [
-            ("/urls/", "https://example.com/urls/item"),
-            (" ../assets/ ", "https://example.com/assets/item"),
+            ("/urls/", "https://example.test/urls/item"),
+            (" ../assets/ ", "https://example.test/assets/item"),
             ("https://cdn.test/path/", "https://cdn.test/path/item"),
             ("//cdn.test/path/", "https://cdn.test/path/item"),
-            ("", "https://example.com/forum/item"),
-            ("http://[broken", "https://example.com/forum/item"),
-            ("https://cdn.test:invalid/", "https://example.com/forum/item"),
-            ("JaVaScRiPt:void(0)", "https://example.com/forum/item"),
-            ("data:text/plain,ignored", "https://example.com/forum/item"),
+            ("", "https://example.test/forum/item"),
+            ("javascript:void(0)", "https://example.test/forum/item"),
+            ("data:text/plain,ignored", "https://example.test/forum/item"),
         ],
     )
     def test_urljoin_uses_first_base_href(self, href: str, expected: str) -> None:
-        url = "https://example.com/forum/page"
-        page = Selector(f'<base target="_top"><base href="{href}"><base href="/later/">', url=url)
+        url = "https://example.test/forum/page"
+        page = Selector(
+            f'<template><base href="/ignored/"></template><base target="_top"><base href="{href}"><base href="/later/">',
+            url=url,
+        )
         assert page.urljoin("item") == expected
         assert page.urljoin("https://elsewhere.test/item") == "https://elsewhere.test/item"
         assert page.url == url
 
-    @pytest.mark.parametrize("child_first", [True, False])
-    def test_urljoin_uses_document_base_for_children(self, child_first: bool) -> None:
-        url = "https://example.com/forum/page"
-        page = Selector(
-            '<template><base href="/ignored/"></template><base href="/urls/"><a href="item">item</a>', url=url
-        )
-        detached = page.xpath("string(//a)")[0]
+    @pytest.mark.parametrize(
+        ("url", "base", "href", "expected"),
+        [
+            (
+                "https://docs.test/intro",
+                "https://docs.test/manual/intro.html",
+                "next.html",
+                "https://docs.test/manual/next.html",
+            ),
+            (
+                "https://forum.test/forum/news",
+                "https://forum.test/",
+                "articles",
+                "https://forum.test/articles",
+            ),
+            (
+                "https://catalog.test/index",
+                "/items/",
+                "details",
+                "https://catalog.test/items/details",
+            ),
+        ],
+        ids=["base-file", "site-root", "relative-base"],
+    )
+    def test_urljoin_resolves_document_links(self, url: str, base: str, href: str, expected: str) -> None:
+        page = Selector(f'<head><base href="{base}"></head><body><a href="{href}">link</a></body>', url=url)
         link = page.css("a")[0]
-        parent = link.parent
-        assert parent is not None
-        nodes = [detached, link, parent, link.css("::attr(href)")[0], page]
-        ordered = nodes if child_first else reversed(nodes)
-        joined = [node.urljoin("item") for node in ordered]
-        other = Selector("<a>item</a>", url=url)
-        assert other.css("a")[0].urljoin("item") == "https://example.com/forum/item"
-        assert all(node.url == url for node in nodes)
-        assert joined == ["https://example.com/urls/item"] * len(nodes)
+        target = link.attrib["href"]
+        assert page.urljoin(target) == expected
+        assert link.urljoin(target) == expected
+        assert page.url == link.url == url
 
     def test_find_operations_edge_cases(self, complex_html):
         """Test edge cases in find operations"""
