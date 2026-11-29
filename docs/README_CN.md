@@ -236,7 +236,7 @@ result.items.to_json("quotes.json")
 
 <!-- /sponsors -->
 
-<i><sub>想在这里投放广告？点击[这里](https://github.com/sponsors/D4Vinci)，选择合适的方案！</sub></i>
+<i><sub>想在这里投放广告？请选择 [Gold 方案](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422)。</sub></i>
 
 ---
 

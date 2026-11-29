@@ -236,7 +236,7 @@ result.items.to_json("quotes.json")
 
 <!-- /sponsors -->
 
-<i><sub>여기에 광고를 게재하고 싶으신가요? [여기](https://github.com/sponsors/D4Vinci)를 클릭하고 원하는 요금제를 선택하세요!</sub></i>
+<i><sub>여기에 광고를 게재하려면 [Gold 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422)를 선택하세요.</sub></i>
 
 ---
 

@@ -236,7 +236,7 @@ Imprime `10` y guarda las citas y sus autores en `quotes.json`.
 
 <!-- /sponsors -->
 
-<i><sub>¿Quieres mostrar tu anuncio aquí? ¡Haz clic [aquí](https://github.com/sponsors/D4Vinci) y elige el nivel que te convenga!</sub></i>
+<i><sub>¿Quieres mostrar tu anuncio aquí? Elige el [plan Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
 
 ---
 
