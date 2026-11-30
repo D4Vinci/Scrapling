@@ -208,6 +208,16 @@ Cet exemple affiche `10` et enregistre les citations et leurs auteurs dans `quot
   </tr>
   <tr>
     <td width="200">
+      <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
+      </a>
+    </td>
+    <td>
+    <a href="https://www.goproxies.com/" target="_blank">GoProxies</a> propulse vos projets avec plus de 80 millions d’IP résidentielles dans plus de 200 localisations, en proposant des connexions rapides et fiables, un ciblage géographique précis et des forfaits flexibles pour les entreprises de toutes tailles.
+    </td>
+  </tr>
+  <tr>
+    <td width="200">
       <a href="https://dataimpulse.com/?utm_source=website&utm_medium=github_readme&utm_campaign=scrapling_platinum" target="_blank" title="Buy Pay-as-you-go proxies from $1/GB">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/DataImpulse_Platinum.png">
       </a>

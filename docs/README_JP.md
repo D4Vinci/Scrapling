@@ -208,6 +208,16 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
+      <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
+      </a>
+    </td>
+    <td>
+    <a href="https://www.goproxies.com/" target="_blank">GoProxies</a> は 200 以上のロケーションにわたる 8,000 万以上のレジデンシャル IP でお客様のプロジェクトを支援し、高速で信頼性の高い接続、正確な地域指定、あらゆる規模の企業に対応する柔軟なプランを提供します。
+    </td>
+  </tr>
+  <tr>
+    <td width="200">
       <a href="https://dataimpulse.com/?utm_source=website&utm_medium=github_readme&utm_campaign=scrapling_platinum" target="_blank" title="Buy Pay-as-you-go proxies from $1/GB">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/DataImpulse_Platinum.png">
       </a>
