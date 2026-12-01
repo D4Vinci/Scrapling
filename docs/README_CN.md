@@ -198,16 +198,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank" title="hCaptcha solver as an API.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/Nonecap.png">
-      </a>
-    </td>
-    <td>
-    运行 Scrapling 时遇到 hCaptcha？<a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank">NoneCap</a> 通过一个 API 返回有效的 hCaptcha 令牌，支持 Enterprise 站点密钥。注册即可获得 1,300 点免费额度。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
       </a>

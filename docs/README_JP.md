@@ -198,16 +198,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank" title="hCaptcha solver as an API.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/Nonecap.png">
-      </a>
-    </td>
-    <td>
-    Scrapling の実行中に hCaptcha が表示されますか？<a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank">NoneCap</a> は単一の API を通じて有効な hCaptcha トークンを返し、Enterprise のサイトキーにも対応します。登録時に 1,300 クレジットを無料で受け取れます。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
       </a>
