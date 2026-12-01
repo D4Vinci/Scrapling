@@ -218,7 +218,7 @@ Cet exemple affiche `10` et enregistre les citations et leurs auteurs dans `quot
   </tr>
 </table>
 
-<i><sub>Vous souhaitez afficher votre publicité ici ? Cliquez [ici](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Vous souhaitez afficher votre publicité ici ? Cliquez [ici](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Sponsors
 
 <!-- sponsors -->
@@ -235,7 +235,7 @@ Cet exemple affiche `10` et enregistre les citations et leurs auteurs dans `quot
 
 <!-- /sponsors -->
 
-<i><sub>Vous souhaitez afficher votre publicité ici ? Choisissez [l’offre Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>Vous souhaitez afficher votre publicité ici ? Cliquez [ici](https://github.com/sponsors/D4Vinci) et choisissez le niveau qui vous convient !</sub></i>
 
 ---
 

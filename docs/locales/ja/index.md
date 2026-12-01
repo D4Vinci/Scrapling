@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>ここに広告を掲載するには、[Platinum プラン](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)を選んでください。</sub></i>
+<i><sub>ここに広告を掲載しませんか？[こちら](https://github.com/sponsors/D4Vinci)からプランを選んで、ほかの特典もご利用ください！</sub></i>
 
 ## 主な機能 {#key-features}
 

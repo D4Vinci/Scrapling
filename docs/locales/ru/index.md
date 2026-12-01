@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>Хотите разместить здесь рекламу? Выберите [план Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
+<i><sub>Хотите разместить здесь рекламу? Перейдите [по ссылке](https://github.com/sponsors/D4Vinci), выберите план и воспользуйтесь остальными преимуществами!</sub></i>
 
 ## Основные возможности {#key-features}
 

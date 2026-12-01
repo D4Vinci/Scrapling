@@ -14,13 +14,20 @@ Thank you, stay curious, and hack the planet! ❤️
 ## Advertisement
 If you are looking to **advertise** your business to our target audience, check out the [available tiers](https://github.com/sponsors/D4Vinci):
 
-### 1. [The Gold tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) ($200/month)
+### 1. [The Silver tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) ($200/month)
 Perks:
 
 1. Your logo will be featured at [the top of Scrapling's project page](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
 2. The same logo will be featured at [the top of Scrapling's PyPI page](https://pypi.org/project/scrapling/) and [the top of Docker's image page](https://hub.docker.com/r/pyd4vinci/scrapling), the same way it was placed on the project's page.
 
-### 2. [The Platinum tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) ($300/month)
+### 2. [The Gold tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) ($300/month)
+Perks:
+
+1. Your logo will be featured at [the top of Scrapling's project page](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
+2. The same logo will be featured at [the top of Scrapling's PyPI page](https://pypi.org/project/scrapling/) and [the top of Docker's image page](https://hub.docker.com/r/pyd4vinci/scrapling), the same way it was placed on the project's page.
+3. Your logo will be featured as a top sponsor on [Scrapling's website](https://scrapling.readthedocs.io/en/latest/) main page.
+
+### 3. [The Platinum tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180) ($500/month)
 Perks:
 
 1. Your logo will have a special placement at [the very top of Scrapling's project page](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#platinum-sponsors) with a 25-word paragraph or less.

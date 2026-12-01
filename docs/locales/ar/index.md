@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>هل تريد عرض إعلانك هنا؟ اختر [الباقة البلاتينية](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
+<i><sub>هل تريد عرض إعلانك هنا؟ اضغط [هنا](https://github.com/sponsors/D4Vinci)، واختر خطة، واستفد من بقية المزايا!</sub></i>
 
 ## الميزات الأساسية {#key-features}
 

@@ -14,13 +14,20 @@ Puedes apoyarme mediante [GitHub Sponsors](https://github.com/sponsors/D4Vinci) 
 ## Publicidad {#advertisement}
 Si quieres **anunciar** tu empresa a nuestra comunidad, consulta los [planes disponibles](https://github.com/sponsors/D4Vinci):
 
-### 1. [Plan Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) ($200/mes) {#1-the-gold-tier-200month}
+### 1. [Plan Silver](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) ($200/mes) {#1-the-silver-tier-200month}
 Ventajas:
 
 1. Tu logotipo aparecerá en [la parte superior de la página de Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
 2. El mismo logotipo aparecerá en [la parte superior de la página de PyPI](https://pypi.org/project/scrapling/) y en [la página de la imagen Docker](https://hub.docker.com/r/pyd4vinci/scrapling), igual que en la página del proyecto.
 
-### 2. [Plan Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) ($300/mes) {#2-the-platinum-tier-300month}
+### 2. [Plan Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) ($300/mes) {#2-the-gold-tier-300month}
+Ventajas:
+
+1. Tu logotipo aparecerá en [la parte superior de la página de Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
+2. El mismo logotipo aparecerá en [la parte superior de la página de PyPI](https://pypi.org/project/scrapling/) y en [la página de la imagen Docker](https://hub.docker.com/r/pyd4vinci/scrapling), igual que en la página del proyecto.
+3. Tu logotipo aparecerá entre los patrocinadores principales de [la web de Scrapling](https://scrapling.readthedocs.io/es/latest/).
+
+### 3. [Plan Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180) ($500/mes) {#3-the-platinum-tier-500month}
 Ventajas:
 
 1. Tu logotipo tendrá un espacio destacado en [la parte más alta de la página de Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#platinum-sponsors), con un párrafo de hasta 25 palabras.

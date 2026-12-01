@@ -218,7 +218,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
 </table>
 
-<i><sub>Möchten Sie Ihre Anzeige hier zeigen? Klicken Sie [hier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Möchten Sie Ihre Anzeige hier zeigen? Klicken Sie [hier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Sponsoren
 
 <!-- sponsors -->
@@ -235,7 +235,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 
 <!-- /sponsors -->
 
-<i><sub>Möchten Sie hier werben? Wählen Sie das [Gold-Angebot](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>Möchten Sie Ihre Anzeige hier zeigen? Klicken Sie [hier](https://github.com/sponsors/D4Vinci) und wählen Sie die Stufe, die zu Ihnen passt!</sub></i>
 
 ---
 
