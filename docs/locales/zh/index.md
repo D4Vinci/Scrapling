@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>想在这里投放广告？请选择 [Platinum 方案](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)。</sub></i>
+<i><sub>想在这里投放广告吗？点击[这里](https://github.com/sponsors/D4Vinci)，选择一个方案，即可享受其他权益！</sub></i>
 
 ## 主要功能 {#key-features}
 

@@ -71,7 +71,7 @@ This prints `10` and saves the quotes and authors to `quotes.json`.
 
 --8<-- "sponsors.html"
 
-<i><sub>Do you want to show your ad here? Choose the [Platinum tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
+<i><sub>Do you want to show your ad here? Click [here](https://github.com/sponsors/D4Vinci), choose a plan, and enjoy the rest of the perks!</sub></i>
 
 ## Key Features
 

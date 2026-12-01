@@ -218,7 +218,7 @@ result.items.to_json("quotes.json")
   </tr>
 </table>
 
-<i><sub>ここに広告を掲載するには、[こちら](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)をご覧ください。</sub></i>
+<i><sub>ここに広告を掲載するには、[こちら](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)をご覧ください。</sub></i>
 # スポンサー
 
 <!-- sponsors -->
@@ -235,7 +235,7 @@ result.items.to_json("quotes.json")
 
 <!-- /sponsors -->
 
-<i><sub>ここに広告を掲載するには、[Gold プラン](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422)を選んでください。</sub></i>
+<i><sub>ここに広告を掲載するには、[こちら](https://github.com/sponsors/D4Vinci)からプランを選んでください。</sub></i>
 
 ---
 

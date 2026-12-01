@@ -14,13 +14,20 @@ description: "GitHub Sponsors나 Buy Me a Coffee로 Scrapling을 지원하세요
 ## 광고 {#advertisement}
 이 커뮤니티에 회사를 **홍보**하고 싶다면 [광고 요금제](https://github.com/sponsors/D4Vinci)를 확인하세요:
 
-### 1. [Gold 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) (월 $200) {#1-the-gold-tier-200month}
+### 1. [Silver 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) (월 $200) {#1-the-silver-tier-200month}
 혜택:
 
 1. [Scrapling 프로젝트 페이지 상단](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors)에 로고를 표시합니다.
 2. [PyPI 페이지 상단](https://pypi.org/project/scrapling/)과 [Docker 이미지 페이지 상단](https://hub.docker.com/r/pyd4vinci/scrapling)에도 프로젝트 페이지와 같은 방식으로 로고를 표시합니다.
 
-### 2. [Platinum 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) (월 $300) {#2-the-platinum-tier-300month}
+### 2. [Gold 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) (월 $300) {#2-the-gold-tier-300month}
+혜택:
+
+1. [Scrapling 프로젝트 페이지 상단](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors)에 로고를 표시합니다.
+2. [PyPI 페이지 상단](https://pypi.org/project/scrapling/)과 [Docker 이미지 페이지 상단](https://hub.docker.com/r/pyd4vinci/scrapling)에도 프로젝트 페이지와 같은 방식으로 로고를 표시합니다.
+3. [Scrapling 사이트](https://scrapling.readthedocs.io/ko/latest/)의 주요 후원사 목록에 로고를 표시합니다.
+
+### 3. [Platinum 요금제](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180) (월 $500) {#3-the-platinum-tier-500month}
 혜택:
 
 1. [Scrapling 프로젝트 페이지 맨 위](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#platinum-sponsors)의 눈에 띄는 자리에 로고와 25단어 이하의 소개를 표시합니다.

@@ -71,7 +71,7 @@ Este ejemplo imprime `10` y guarda las citas y sus autores en `quotes.json`.
 
 --8<-- "sponsors.html"
 
-<i><sub>¿Quieres mostrar tu anuncio aquí? Elige el [plan Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
+<i><sub>¿Quieres mostrar tu anuncio aquí? Haz clic [aquí](https://github.com/sponsors/D4Vinci), elige un plan y disfruta de sus demás ventajas.</sub></i>
 
 ## Funciones principales {#key-features}
 

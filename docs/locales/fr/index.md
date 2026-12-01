@@ -71,7 +71,7 @@ Cet exemple affiche `10` et enregistre les citations et leurs auteurs dans `quot
 
 --8<-- "sponsors.html"
 
-<i><sub>Vous souhaitez afficher votre publicité ici ? Choisissez [l’offre Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646).</sub></i>
+<i><sub>Vous souhaitez afficher votre publicité ici ? Cliquez [ici](https://github.com/sponsors/D4Vinci), choisissez une offre et profitez de ses autres avantages.</sub></i>
 
 ## Fonctions principales {#key-features}
 

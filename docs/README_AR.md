@@ -218,7 +218,7 @@ result.items.to_json("quotes.json")
   </tr>
 </table>
 
-<i><sub>هل تريد عرض إعلانك هنا؟ اضغط [هنا](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>هل تريد عرض إعلانك هنا؟ اضغط [هنا](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # الرعاة
 
 <!-- sponsors -->
@@ -235,7 +235,7 @@ result.items.to_json("quotes.json")
 
 <!-- /sponsors -->
 
-<i><sub>هل تريد عرض إعلانك هنا؟ اختر [الباقة الذهبية](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>هل تريد عرض إعلانك هنا؟ اضغط [هنا](https://github.com/sponsors/D4Vinci) واختر الخطة التي تناسبك!</sub></i>
 
 ---
 

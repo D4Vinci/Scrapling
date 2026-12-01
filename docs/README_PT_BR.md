@@ -220,7 +220,7 @@ Este exemplo imprime `10` e salva as citações e seus autores em `quotes.json`.
   </tr>
 </table>
 
-<i><sub>Quer mostrar seu anúncio aqui? Clique [aqui](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Quer mostrar seu anúncio aqui? Clique [aqui](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Patrocinadores
 
 <!-- sponsors -->
@@ -237,7 +237,7 @@ Este exemplo imprime `10` e salva as citações e seus autores em `quotes.json`.
 
 <!-- /sponsors -->
 
-<i><sub>Quer mostrar seu anúncio aqui? Escolha o [plano Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>Quer mostrar seu anúncio aqui? Clique [aqui](https://github.com/sponsors/D4Vinci) e escolha o plano que fizer mais sentido para você!</sub></i>
 
 ---
 

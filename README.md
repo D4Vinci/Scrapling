@@ -231,7 +231,7 @@ This prints `10` and saves the quotes and authors to `quotes.json`.
   </tr>
 </table>
 
-<i><sub>Do you want to show your ad here? Click [here](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Do you want to show your ad here? Click [here](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Sponsors 
 
 <!-- sponsors -->
@@ -248,7 +248,7 @@ This prints `10` and saves the quotes and authors to `quotes.json`.
 
 <!-- /sponsors -->
 
-<i><sub>Do you want to show your ad here? Choose the [Gold tier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>Do you want to show your ad here? Click [here](https://github.com/sponsors/D4Vinci) and choose the tier that suits you!</sub></i>
 
 ---
 

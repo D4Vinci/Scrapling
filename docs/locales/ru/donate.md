@@ -14,13 +14,20 @@ description: "Поддержите Scrapling через GitHub Sponsors или B
 ## Реклама {#advertisement}
 Хотите **рассказать о своей компании** нашей аудитории? Посмотрите [доступные планы](https://github.com/sponsors/D4Vinci):
 
-### 1. [План Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) (200 долларов в месяц) {#1-the-gold-tier-200month}
+### 1. [План Silver](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422) (200 долларов в месяц) {#1-the-silver-tier-200month}
 Что входит:
 
 1. Ваш логотип [в верхней части страницы проекта Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
 2. Такой же логотип [в верхней части страницы PyPI](https://pypi.org/project/scrapling/) и [страницы образа Docker](https://hub.docker.com/r/pyd4vinci/scrapling), с тем же размещением, что и на странице проекта.
 
-### 2. [План Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) (300 долларов в месяц) {#2-the-platinum-tier-300month}
+### 2. [План Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646) (300 долларов в месяц) {#2-the-gold-tier-300month}
+Что входит:
+
+1. Ваш логотип [в верхней части страницы проекта Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#sponsors).
+2. Такой же логотип [в верхней части страницы PyPI](https://pypi.org/project/scrapling/) и [страницы образа Docker](https://hub.docker.com/r/pyd4vinci/scrapling), с тем же размещением, что и на странице проекта.
+3. Ваш логотип в разделе главных спонсоров на [сайте Scrapling](https://scrapling.readthedocs.io/ru/latest/).
+
+### 3. [План Platinum](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180) (500 долларов в месяц) {#3-the-platinum-tier-500month}
 Что входит:
 
 1. Особое место для логотипа [в самом верху страницы проекта Scrapling](https://github.com/D4Vinci/Scrapling?tab=readme-ov-file#platinum-sponsors) с описанием до 25 слов.

@@ -220,7 +220,7 @@ result.items.to_json("quotes.json")
   </tr>
 </table>
 
-<i><sub>Хотите разместить здесь свою рекламу? Нажмите [здесь](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Хотите разместить здесь свою рекламу? Нажмите [здесь](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Спонсоры
 
 <!-- sponsors -->
@@ -237,7 +237,7 @@ result.items.to_json("quotes.json")
 
 <!-- /sponsors -->
 
-<i><sub>Хотите разместить здесь рекламу? Выберите [план Gold](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=591422).</sub></i>
+<i><sub>Хотите разместить здесь свою рекламу? Нажмите [здесь](https://github.com/sponsors/D4Vinci) и выберите подходящий план!</sub></i>
 
 ---
 
