@@ -426,6 +426,69 @@ class TestProcessRequest:
         assert "proxies" not in retry._session_kwargs
 
     @pytest.mark.asyncio
+    async def test_retry_blocked_request_new_instance_propagates_retry_count_and_dont_filter(self):
+        replacement = None
+
+        def build_retry(req: Request, response) -> Request:
+            nonlocal replacement
+            replacement = Request(req.url, callback=req.callback, sid=req.sid)
+            return replacement
+
+        spider = MockSpider(
+            is_blocked_fn=lambda r: True,
+            max_blocked_retries=2,
+            retry_blocked_request_fn=build_retry,
+        )
+        engine = _make_engine(spider=spider)
+
+        request = Request("https://example.com", sid="default")
+        await engine._process_request(request)
+
+        retry = await engine.scheduler.dequeue()
+        assert retry is replacement
+        assert retry._retry_count == 1
+        assert retry.dont_filter is True
+
+    @pytest.mark.asyncio
+    async def test_retry_blocked_request_new_instance_retries_without_being_deduped(self):
+        spider = MockSpider(
+            is_blocked_fn=lambda r: True,
+            max_blocked_retries=2,
+            retry_blocked_request_fn=lambda req, resp: Request(req.url, callback=req.callback, sid=req.sid),
+        )
+        engine = _make_engine(spider=spider)
+
+        stats = await engine.crawl()
+
+        assert stats.requests_count == 3
+        assert stats.blocked_requests_count == 3
+
+    @pytest.mark.asyncio
+    async def test_retry_blocked_request_new_instance_with_dont_filter_respects_max_retries(self):
+        observed_retry_counts: list[int] = []
+
+        def build_retry(req: Request, response) -> Request:
+            observed_retry_counts.append(req._retry_count)
+            new_req = Request(req.url, callback=req.callback, sid=req.sid, dont_filter=True)
+            if len(observed_retry_counts) >= 5:
+                # Break unbounded retry loop cleanly if _retry_count is not propagated.
+                new_req._retry_count = 2
+            return new_req
+
+        spider = MockSpider(
+            is_blocked_fn=lambda r: True,
+            max_blocked_retries=2,
+            retry_blocked_request_fn=build_retry,
+        )
+        engine = _make_engine(spider=spider)
+
+        stats = await engine.crawl()
+
+        assert observed_retry_counts == [1, 2]
+        assert stats.requests_count == 3
+        assert stats.blocked_requests_count == 3
+
+    @pytest.mark.asyncio
     async def test_callback_yielding_dict_increments_items(self):
         spider = MockSpider()
         engine = _make_engine(spider=spider)

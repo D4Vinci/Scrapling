@@ -255,10 +255,13 @@ class CrawlerEngine:
                 retry_request._session_kwargs.pop("proxies", None)
 
                 new_request = await self.spider.retry_blocked_request(retry_request, response)
+                if new_request is not retry_request:
+                    new_request._retry_count = max(new_request._retry_count, retry_request._retry_count)
+                    new_request.dont_filter = True
                 self._normalize_request(new_request)
                 await self.scheduler.enqueue(new_request)
                 log.info(
-                    f"Scheduled blocked request for retry ({retry_request._retry_count}/{self.spider.max_blocked_retries}): {request.url}"
+                    f"Scheduled blocked request for retry ({new_request._retry_count}/{self.spider.max_blocked_retries}): {new_request.url}"
                 )
             else:
                 log.warning(f"Max retries exceeded for blocked request: {request.url}")
