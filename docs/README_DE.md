@@ -143,7 +143,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: Websuche und Seitenabruf für KI-Agenten. 98,6 % Erfolgsquote auf 100 Websites mit Bot-Schutz, Platz 1 unter 17 APIs im eigenen Benchmark von String.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: Websuche und Seitenabruf für KI-Agenten. 99,8 % Erfolgsquote auf 100 Websites mit Bot-Schutz, Platz 1 unter 17 APIs im eigenen Benchmark von String.
     </td>
   </tr>
   <tr>

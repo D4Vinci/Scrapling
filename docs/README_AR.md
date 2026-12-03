@@ -143,7 +143,7 @@ result.items.to_json("quotes.json")
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: البحث في الويب وجلب الصفحات لوكلاء الذكاء الاصطناعي. نسبة نجاح 98.6% على 100 موقع محمي ضد البوتات، والمركز الأول بين 17 واجهة API في اختبار المقارنة الخاص بـ String.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: البحث في الويب وجلب الصفحات لوكلاء الذكاء الاصطناعي. نسبة نجاح 99.8% على 100 موقع محمي ضد البوتات، والمركز الأول بين 17 واجهة API في اختبار المقارنة الخاص بـ String.
     </td>
   </tr>
   <tr>

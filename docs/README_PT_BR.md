@@ -145,7 +145,7 @@ Este exemplo imprime `10` e salva as citações e seus autores em `quotes.json`.
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: busca na web e obtenção de páginas para agentes de IA. 98,6% de sucesso em 100 sites com proteção contra bots, primeiro lugar entre 17 APIs no benchmark realizado pela própria String.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: busca na web e obtenção de páginas para agentes de IA. 99,8% de sucesso em 100 sites com proteção contra bots, primeiro lugar entre 17 APIs no benchmark realizado pela própria String.
     </td>
   </tr>
   <tr>
