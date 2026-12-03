@@ -1,7 +1,12 @@
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from curl_cffi.requests.cookies import Cookies
+from curl_cffi.requests.exceptions import CookieConflict
 
+from scrapling.fetchers import Fetcher
 from scrapling.parser import Selector
 from scrapling.engines._browsers._base import AsyncSession, SyncSession
 from scrapling.engines.toolbelt.convertor import ResponseFactory, Response
@@ -128,6 +133,63 @@ class TestResponseFactory:
         assert response.status == 200
         assert response.url == "https://example.com"
         assert isinstance(response, Response)
+
+    def test_response_from_curl_handles_conflicting_cookie_domains(self):
+        """Test same-named cookies across distinct domains do not raise CookieConflict."""
+        cookies = Cookies()
+        cookies.set("sid", "a", domain="app.example.com", path="/")
+        cookies.set("sid", "b", domain="api.example.com", path="/")
+        with pytest.raises(CookieConflict):
+            dict(cookies)
+
+        mock_curl_response = Mock(
+            url="https://app.example.com",
+            content=b"<html><body>Test</body></html>",
+            status_code=200,
+            reason="OK",
+            encoding="utf-8",
+            cookies=cookies,
+            headers={"Content-Type": "text/html"},
+            history=[],
+        )
+        mock_curl_response.request = Mock(headers={"User-Agent": "Test"}, method="GET")
+
+        response = ResponseFactory.from_http_request(mock_curl_response, {"adaptive": False})
+
+        assert response.status == 200
+        assert "sid" in response.cookies
+
+    def test_fetcher_does_not_retry_or_fail_on_conflicting_cookie_domains(self):
+        """Test Fetcher.get() succeeds in one request when two domains set the same cookie name."""
+        hits = 0
+
+        class _CookieHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                nonlocal hits
+                hits += 1
+                self.send_response(200)
+                self.send_header("Set-Cookie", "sid=a; Domain=app.example.com; Path=/")
+                self.send_header("Set-Cookie", "sid=b; Domain=api.example.com; Path=/")
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                self.wfile.write(b"<html><body>OK</body></html>")
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _CookieHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        try:
+            response = Fetcher.get(f"{base}/dup", retries=2, retry_delay=0)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+        assert hits == 1
+        assert response.status == 200
+        assert "sid" in response.cookies
 
     def test_playwright_page_content_uses_utf8_encoding(self):
         """page.content() returns Unicode, so its encoded bytes are UTF-8."""
