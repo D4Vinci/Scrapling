@@ -136,6 +136,8 @@ STYLED_BUT_VISIBLE_HTML = """
     <p style="display:none;display:-webkit-box">Later prefixed display note.</p>
     <p style="width:0;width:-webkit-fill-available">Later fill available note.</p>
     <p style="display:none;display:block flow">Later flow display note.</p>
+    <p style="opacity:1;opacity:0.">Malformed zero decimal note.</p>
+    <p style="opacity:1;opacity:٠">Arabic digit opacity note.</p>
     <slot style="color:red">Styled slot note.</slot>
   </body>
 </html>
@@ -194,6 +196,17 @@ HIDDEN_HTML = """
     <p style="width:0;width:10furlongs">Hidden after an unknown unit</p>
     <p style="font-size:0;font-size:-1px">Hidden after a negative font size</p>
     <p style="opacity:0;opacity:-0.5">Hidden by a negative opacity</p>
+    <p style="display:none;display:none block">Hidden after a none with a keyword</p>
+    <p style="display:none;display:inline&nbsp;flex">Hidden after a non-breaking space keyword</p>
+    <p style="width:0;width:0.px">Hidden after a malformed width</p>
+    <p style="opacity:0;opacity:1.">Hidden after a malformed opacity</p>
+    <p style="width:-0px">Hidden by a negative zero width</p>
+    <p style="width:10px;width:-0px">Hidden by a later negative zero width</p>
+    <p style="width:0;width:1e-400">Hidden after an underflowing width</p>
+    <p style="width:0;width:1e-400px">Hidden after an underflowing width with a unit</p>
+    <p style="width:0;width:fill-available">Hidden after an unprefixed fill-available</p>
+    <p style="width:0;width:١٠px">Hidden after an Arabic digit width</p>
+    <p style="opacity:0;opacity:١">Hidden after an Arabic digit opacity</p>
     <slot hidden>Hidden by slot</slot>
     <template><p>Hidden by template</p></template>
   </body>
@@ -233,6 +246,8 @@ class TestResponseMarkdownSanitizerPrecision:
             "Later prefixed display note.",
             "Later fill available note.",
             "Later flow display note.",
+            "Malformed zero decimal note.",
+            "Arabic digit opacity note.",
             "Styled slot note.",
         ):
             assert expected in md
@@ -290,6 +305,17 @@ class TestResponseMarkdownSanitizerPrecision:
             "Hidden after an unknown unit",
             "Hidden after a negative font size",
             "Hidden by a negative opacity",
+            "Hidden after a none with a keyword",
+            "Hidden after a non-breaking space keyword",
+            "Hidden after a malformed width",
+            "Hidden after a malformed opacity",
+            "Hidden by a negative zero width",
+            "Hidden by a later negative zero width",
+            "Hidden after an underflowing width",
+            "Hidden after an underflowing width with a unit",
+            "Hidden after an unprefixed fill-available",
+            "Hidden after an Arabic digit width",
+            "Hidden after an Arabic digit opacity",
             "Hidden by slot",
             "Hidden by template",
         ):

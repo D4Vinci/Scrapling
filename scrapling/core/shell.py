@@ -110,19 +110,14 @@ _DISPLAY_KEYWORDS = frozenset(
     }
 )
 _VISIBILITY_KEYWORDS = frozenset({"visible", "hidden", "collapse"})
+# `display` takes one keyword, or an outside keyword and/or `list-item` plus an inside keyword
+_DISPLAY_OUTSIDE_KEYWORDS = frozenset({"block", "inline"})
+_DISPLAY_INSIDE_KEYWORDS = frozenset({"flow", "flow-root", "table", "flex", "grid", "ruby", "math"})
 _SIZE_KEYWORDS = {
-    "height": frozenset(
-        {"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available", "fill-available"}
-    ),
-    "width": frozenset(
-        {"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available", "fill-available"}
-    ),
-    "max-height": frozenset(
-        {"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available", "fill-available"}
-    ),
-    "max-width": frozenset(
-        {"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available", "fill-available"}
-    ),
+    "height": frozenset({"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "width": frozenset({"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "max-height": frozenset({"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "max-width": frozenset({"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
     "font-size": frozenset(
         {"xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large", "larger", "smaller"}
     ),
@@ -181,11 +176,14 @@ _LENGTH_UNITS = frozenset(
         "cqmax",
     }
 )
-_NUMBER_VALUE_PATTERN = re_compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%?)")
+# CSS numbers and lengths only use ASCII digits: `١٠px` and `0.px` are invalid, not zero
+_NUMBER_VALUE_PATTERN = re_compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?%?")
 # Sizes reject negative and unitless non-zero values, which the browser drops instead of applying
-_LENGTH_VALUE_PATTERN = re_compile(r"\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?([a-z]+|%)?")
+_LENGTH_VALUE_PATTERN = re_compile(r"([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?)([a-z]+|%)?")
 # CSS reads CRLF, CR and FF as a single LF, which ends an unfinished string
 _CSS_NEWLINE_PATTERN = re_compile(r"\r\n?|\f")
+# The separators between keywords; a non-breaking space is part of a token, not between two
+_CSS_WHITESPACE_PATTERN = re_compile(r"[ \t\n]+")
 # Escapes, strings and unquoted `url()` tokens are matched first so a `/*`, a quote or a `;` inside them is never
 # read as CSS. An unquoted `url(` runs to the first unescaped `)` even when malformed, as browsers skip a bad url
 _STYLE_TOKEN_PATTERN = re_compile(
@@ -193,7 +191,6 @@ _STYLE_TOKEN_PATTERN = re_compile(
     r"""|(?<![\w-])url\((?![ \t\n]*["'])(?:[^)\\]|\\.?)*\)?|(/\*.*?(?:\*/|\Z))""",
     DOTALL | IGNORECASE,
 )
-_ZERO_VALUE_PATTERN = re_compile(r"[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?[0-9]+)?[a-z%]*")
 _IMPORTANT_SUFFIX_PATTERN = re_compile(r"![ \t\n]*important$")
 _ZWC_PATTERN = re_compile(r"[\u200b\u200c\u200d\ufeff\u2060\u180e]")
 _CONTROL_CHARS_PATTERN = re_compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
@@ -210,6 +207,25 @@ def _blank_style_token(match: Match[str]) -> str:
     return " " if match.group(2) else '""'
 
 
+def _display_value_is_valid(value: str) -> bool:
+    """Whether `display` accepts this value, so a browser applies it over an earlier one.
+
+    `none` and `contents` stand alone, while any other value is an outside keyword, an inside
+    keyword and/or `list-item`, each at most once (`inline flex`, `block flow-root list-item`).
+    """
+    words = _CSS_WHITESPACE_PATTERN.split(value)
+    if len(words) == 1:
+        return words[0] in _DISPLAY_KEYWORDS
+    if len(set(words)) != len(words) or len(words) > 3:
+        return False
+    if "none" in words or "contents" in words:
+        return False
+    outside = sum(word in _DISPLAY_OUTSIDE_KEYWORDS for word in words)
+    inside = sum(word in _DISPLAY_INSIDE_KEYWORDS for word in words)
+    list_item = sum(word == "list-item" for word in words)
+    return outside <= 1 and inside <= 1 and list_item <= 1 and outside + inside + list_item == len(words)
+
+
 def _is_effective_declaration(prop: str, value: str) -> bool:
     """Whether the browser can resolve this value on its own, so it overrides an earlier declaration.
 
@@ -219,8 +235,7 @@ def _is_effective_declaration(prop: str, value: str) -> bool:
     if not value:
         return False
     if prop == "display":
-        # Multi-keyword values (`inline flex`) are valid when every word is a known keyword
-        return all(word in _DISPLAY_KEYWORDS for word in value.split())
+        return _display_value_is_valid(value)
     if prop == "visibility":
         return value in _VISIBILITY_KEYWORDS
     if prop == "opacity":
@@ -231,11 +246,21 @@ def _is_effective_declaration(prop: str, value: str) -> bool:
         match = _LENGTH_VALUE_PATTERN.fullmatch(value)
         if match is None:
             return False
-        unit = match.group(1)
+        number, unit = float(match.group(1)), match.group(2)
+        if number < 0:
+            # A negative size is invalid; negative zero is not negative and still renders as zero
+            return False
         if unit is None:
-            return float(value) == 0
+            # A bare number is only a valid size when it is zero
+            return number == 0
         return unit == "%" or unit in _LENGTH_UNITS
     return False
+
+
+def _size_is_zero(value: str) -> bool:
+    """A size renders as zero when its number is zero, whatever unit it carries (`0`, `-0px`, `1e-400px`)."""
+    match = _LENGTH_VALUE_PATTERN.fullmatch(value)
+    return match is not None and float(match.group(1)) == 0
 
 
 def _opacity_is_zero(value: str) -> bool:
@@ -286,7 +311,7 @@ def _is_hidden_element(element: Any) -> bool:
         if prop == "opacity":
             if _opacity_is_zero(value):
                 return True
-        elif prop in _ZERO_HIDING_PROPERTIES and _ZERO_VALUE_PATTERN.fullmatch(value):
+        elif prop in _ZERO_HIDING_PROPERTIES and _size_is_zero(value):
             return True
 
     return False
