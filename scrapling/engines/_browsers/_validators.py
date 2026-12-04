@@ -121,14 +121,6 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
             if validation_msg:
                 raise ValueError(validation_msg)
 
-        if self.block_ads:
-            from scrapling.engines.toolbelt.ad_domains import AD_DOMAINS
-
-            if self.blocked_domains:
-                self.blocked_domains = self.blocked_domains | set(AD_DOMAINS)
-            else:
-                self.blocked_domains = set(AD_DOMAINS)
-
 
 class StealthConfig(PlaywrightConfig, kw_only=True, frozen=False, weakref=True):
     allow_webgl: bool = True

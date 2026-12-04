@@ -4,6 +4,7 @@ from pathlib import Path
 from asyncio import sleep as asyncio_sleep, Lock
 from contextlib import contextmanager, asynccontextmanager, suppress
 
+from playwright_blocker import inject, inject_async
 from patchright.sync_api import Page
 from patchright.sync_api import (
     Frame,
@@ -22,11 +23,7 @@ from scrapling.engines._browsers._page import PageInfo, PagePool
 from scrapling.engines._browsers._network import NetworkRecorder
 from scrapling.engines._browsers._validators import validate, PlaywrightConfig, StealthConfig, _is_invalid_file_path
 from scrapling.engines._browsers._config_tools import __default_chrome_useragent__, __default_useragent__
-from scrapling.engines.toolbelt.navigation import (
-    construct_proxy_dict,
-    create_intercept_handler,
-    create_async_intercept_handler,
-)
+from scrapling.engines.toolbelt.navigation import construct_proxy_dict
 from scrapling.core._types import (
     Any,
     Awaitable,
@@ -139,6 +136,7 @@ class SyncSession:
         disable_resources: bool,
         blocked_domains: Optional[Set[str]] = None,
         context: Optional[BrowserContext] = None,
+        block_ads: bool = False,
     ) -> PageInfo[Page]:  # pragma: no cover
         """Get a ready page from the pool, or open a new one"""
         page_info = self.page_pool.get_ready_page() if context is None else None
@@ -152,8 +150,7 @@ class SyncSession:
         page.set_default_timeout(timeout)
         page.set_extra_http_headers(extra_headers or {})
         page.unroute_all(behavior="ignoreErrors")
-        if disable_resources or blocked_domains:
-            page.route("**/*", create_intercept_handler(disable_resources, blocked_domains))
+        inject(page, block_ads=block_ads, disable_resources=disable_resources, blocked_domains=blocked_domains)
         return cast(PageInfo[Page], page_info)
 
     def get_pool_stats(self) -> Dict[str, int]:
@@ -222,6 +219,7 @@ class SyncSession:
         disable_resources: bool,
         proxy: Optional[ProxyType] = None,
         blocked_domains: Optional[Set[str]] = None,
+        block_ads: bool = False,
     ) -> Generator["PageInfo[Page]", None, None]:
         """Acquire a page - either from persistent context or fresh context with proxy."""
         if proxy:
@@ -234,7 +232,9 @@ class SyncSession:
             page_info = None
             try:
                 context = self._initialize_context(self._config, context)
-                page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains, context=context)
+                page_info = self._get_page(
+                    timeout, extra_headers, disable_resources, blocked_domains, context=context, block_ads=block_ads
+                )
                 yield page_info
             finally:
                 if page_info is not None:
@@ -243,7 +243,7 @@ class SyncSession:
                 context.close()
         else:
             # Standard mode: use PagePool with persistent context
-            page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains)
+            page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains, block_ads=block_ads)
             try:
                 yield page_info
             finally:
@@ -351,6 +351,7 @@ class AsyncSession:
         disable_resources: bool,
         blocked_domains: Optional[Set[str]] = None,
         context: Optional[AsyncBrowserContext] = None,
+        block_ads: bool = False,
     ) -> PageInfo[AsyncPage]:  # pragma: no cover
         """Get a ready page from the pool, or open a new one"""
         ctx = context if context is not None else self.context
@@ -380,8 +381,9 @@ class AsyncSession:
             page.set_default_timeout(timeout)
             await page.set_extra_http_headers(extra_headers or {})
             await page.unroute_all(behavior="ignoreErrors")
-            if disable_resources or blocked_domains:
-                await page.route("**/*", create_async_intercept_handler(disable_resources, blocked_domains))
+            await inject_async(
+                page, block_ads=block_ads, disable_resources=disable_resources, blocked_domains=blocked_domains
+            )
             return cast(PageInfo[AsyncPage], page_info)
 
     def get_pool_stats(self) -> Dict[str, int]:
@@ -452,6 +454,7 @@ class AsyncSession:
         disable_resources: bool,
         proxy: Optional[ProxyType] = None,
         blocked_domains: Optional[Set[str]] = None,
+        block_ads: bool = False,
     ) -> AsyncGenerator["PageInfo[AsyncPage]", None]:
         """Acquire a page - either from persistent context or fresh context with proxy."""
         if proxy:
@@ -465,7 +468,7 @@ class AsyncSession:
             try:
                 context = await self._initialize_context(self._config, context)
                 page_info = await self._get_page(
-                    timeout, extra_headers, disable_resources, blocked_domains, context=context
+                    timeout, extra_headers, disable_resources, blocked_domains, context=context, block_ads=block_ads
                 )
                 yield page_info
             finally:
@@ -475,7 +478,9 @@ class AsyncSession:
                 await context.close()
         else:
             # Standard mode: use PagePool with persistent context
-            page_info = await self._get_page(timeout, extra_headers, disable_resources, blocked_domains)
+            page_info = await self._get_page(
+                timeout, extra_headers, disable_resources, blocked_domains, block_ads=block_ads
+            )
             try:
                 yield page_info
             finally:
