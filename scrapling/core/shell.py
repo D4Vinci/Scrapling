@@ -192,21 +192,51 @@ class CurlParser:
     # with a quote or newline; shlex only knows POSIX quoting. Quoted strings and
     # escapes are matched too, so a $' inside them stays plain text
     _ANSI_C_QUOTED = re_compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|\$'((?:[^'\\]|\\.)*)'""", DOTALL)
-    _ANSI_C_ESCAPE = re_compile(r"\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|.)", DOTALL)
-    _ANSI_C_CHARS = {"n": "\n", "r": "\r", "t": "\t", "e": "\x1b", "a": "\a", "b": "\b", "f": "\f", "v": "\v"}
+    _ANSI_C_ESCAPE = re_compile(r"\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|.)", DOTALL)
+    _ANSI_C_CHARS = {
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        "e": "\x1b",
+        "E": "\x1b",
+        "a": "\a",
+        "b": "\b",
+        "f": "\f",
+        "v": "\v",
+        "\\": "\\",
+        "'": "'",
+        '"': '"',
+        "?": "?",
+    }
+
+    @classmethod
+    def _decode_ansi_c(cls, text: str) -> str:
+        # Escapes are collected as bytes, so \xHH runs decode as UTF-8 like bash does
+        result = bytearray()
+        position = 0
+        for match in cls._ANSI_C_ESCAPE.finditer(text):
+            result += text[position : match.start()].encode()
+            position = match.end()
+            code: str = match.group(1)
+            if code[0] == "x" and len(code) > 1:
+                result.append(int(code[1:], 16))
+            elif code[0] in "01234567":
+                result.append(int(code, 8) & 0xFF)
+            elif code[0] in "uU" and len(code) > 1:
+                point = int(code[1:], 16)
+                valid = point <= 0x10FFFF and not 0xD800 <= point <= 0xDFFF
+                result += (chr(point) if valid else match.group(0)).encode()
+            else:  # Unknown escapes keep their backslash
+                result += cls._ANSI_C_CHARS.get(code, match.group(0)).encode()
+        result += text[position:].encode()
+        return result.decode(errors="replace")
 
     @classmethod
     def _expand_ansi_c_quotes(cls, command: str) -> str:
-        def unescape(match) -> str:
-            code: str = match.group(1)
-            if code[0] in "xu" and len(code) > 1:
-                return chr(int(code[1:], 16))
-            return cls._ANSI_C_CHARS.get(code, code)
-
         def expand(match) -> str:
             if match.group(1) is None:
                 return match.group(0)
-            return shlex_quote(cls._ANSI_C_ESCAPE.sub(unescape, match.group(1)))
+            return shlex_quote(cls._decode_ansi_c(match.group(1)))
 
         return cls._ANSI_C_QUOTED.sub(expand, command)
 

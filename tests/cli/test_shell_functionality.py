@@ -72,6 +72,24 @@ class TestCurlParser:
 
         assert request.data == "say $'hello' again"
 
+    def test_curl_ansi_c_hex_bytes_decode_as_utf8(self, parser):
+        """\\xHH bytes in $'...' form UTF-8 characters, as in bash"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'caf\\xc3\\xa9'""")
+
+        assert request.data == "caf\xe9"
+
+    def test_curl_ansi_c_octal_and_unicode_escapes(self, parser):
+        """Octal, \\E and \\U escapes in $'...'"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'it\\047s \\E[0m \\U0001F600'""")
+
+        assert request.data == "it's \x1b[0m \U0001f600"
+
+    def test_curl_ansi_c_unknown_escape_keeps_backslash(self, parser):
+        """bash keeps the backslash of an unknown escape in $'...'"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'\\d+ \\q'""")
+
+        assert request.data == "\\d+ \\q"
+
     def test_curl_with_cookies(self, parser):
         """Test parsing curl with cookies"""
         curl_cmd = '''curl https://example.com \
