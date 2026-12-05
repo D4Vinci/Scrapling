@@ -1,11 +1,14 @@
 ---
 title: "Eine kostenlose Alternative zu KI für zuverlässiges Web Scraping"
 description: "Scrapling hilft bei geänderten Seiten, instabilen Selektoren, Bot-Schutz und Seitennavigation, ohne für jede Seite ein LLM aufzurufen."
+date: 2025-04-12
 ---
 
 # Scrapling: Eine kostenlose Alternative zu KI für zuverlässiges Web Scraping {#scrapling-a-free-alternative-to-ai-for-robust-web-scraping}
 
 Web Scraping wird seit Langem genutzt, um Daten zu sammeln, Inhalte zu indexieren und Datensätze vorzubereiten. Erfahrene Nutzer stoßen dabei oft auf Probleme, die ihre Arbeit erschweren. In letzter Zeit wächst das Interesse an Web Scraping mit KI, weil sie einen Teil dieser Probleme lösen kann.
+
+<!-- more -->
 
 In diesem Artikel sehen wir uns die häufigsten Probleme an. Wir erklären, warum Unternehmen KI einsetzen, welche Grenzen dieser Ansatz hat und wie Scrapling ohne die Kosten von KI helfen kann.
 
@@ -43,13 +46,13 @@ Scrapling kann fast alle Probleme bewältigen, die Ihnen beim Web Scraping begeg
 
 ### Problem T1 lösen: Häufige Änderungen an der Seitenstruktur {#solving-issue-t1-rapidly-changing-website-structures}
 
-Dafür wurde die Funktion [adaptive](../parsing/adaptive.md) entwickelt. Sie wussten, dass ich darauf zurückkommen würde, und jetzt ist es so weit :)
+Dafür wurde die Funktion [adaptive](../../parsing/adaptive.md) entwickelt. Sie wussten, dass ich darauf zurückkommen würde, und jetzt ist es so weit :)
 
 Wenn `adaptive` aktiviert ist, können Sie die besonderen Eigenschaften eines Elements speichern. So finden Sie es später wieder, auch wenn sich die Struktur der Website ändert. Das Schwierige ist, dass sich jeder Teil eines Elements ändern kann. Es gibt also nicht immer eine feste Eigenschaft, auf die Sie sich verlassen können.
 
 Die Funktion speichert alles, was das Element auszeichnet. Wenn die Website ihre Struktur ändert, gibt sie das Element zurück, das dem früheren Element am ähnlichsten ist.
 
-Ich habe das bereits mit mehreren Beispielen ausführlich erklärt. Lesen Sie [hier](../parsing/adaptive.md#how-the-adaptive-scraping-feature-works) mehr dazu.
+Ich habe das bereits mit mehreren Beispielen ausführlich erklärt. Lesen Sie [hier](../../parsing/adaptive.md#how-the-adaptive-scraping-feature-works) mehr dazu.
 
 ### Problem T2 lösen: Instabile Selektoren {#solving-issue-t2-unstable-selectors}
 
@@ -57,15 +60,15 @@ Wenn Sie schon lange Daten von Websites extrahieren, ist Ihnen das wahrscheinlic
 
 In solchen Fällen sind klassische CSS- oder XPath-Selektoren nicht immer die beste Wahl. Deshalb bietet Scrapling drei weitere Möglichkeiten zur Auswahl von Elementen:
 
-1. [Nach Inhalt auswählen](../parsing/selection.md#text-content-selection): Suchen Sie nach Text mit `find_by_text` oder nach einer passenden Regex mit `find_by_regex`.
-2. [Ähnliche Elemente auswählen](../parsing/selection.md#finding-similar-elements): Sie finden ein Element, und wir suchen die anderen.
-3. [Mit Filtern auswählen](../parsing/selection.md#filters-based-searching): Sie geben die Bedingungen an, die ein Element erfüllen muss, und wir finden es.
+1. [Nach Inhalt auswählen](../../parsing/selection.md#text-content-selection): Suchen Sie nach Text mit `find_by_text` oder nach einer passenden Regex mit `find_by_regex`.
+2. [Ähnliche Elemente auswählen](../../parsing/selection.md#finding-similar-elements): Sie finden ein Element, und wir suchen die anderen.
+3. [Mit Filtern auswählen](../../parsing/selection.md#filters-based-searching): Sie geben die Bedingungen an, die ein Element erfüllen muss, und wir finden es.
 
 Öffnen Sie die Links, um zu sehen, wie Scrapling die einzelnen Fälle löst.
 
 ### Problem T3 lösen: Immer komplexerer Bot-Schutz {#solving-issue-t3-increasingly-complex-anti-bot-measures}
 
-Proxies und menschenähnliche Aktionen allein reichen bei geschützten Websites nicht immer aus. [StealthyFetcher](../fetching/stealthy.md) verbindet Browser-Automatisierung mit Anpassungen des Fingerprints und Optionen gegen Bot-Schutz. Aktivieren Sie `solve_cloudflare=True` für die Turnstile- und Interstitial-Prüfungen von Cloudflare.
+Proxies und menschenähnliche Aktionen allein reichen bei geschützten Websites nicht immer aus. [StealthyFetcher](../../fetching/stealthy.md) verbindet Browser-Automatisierung mit Anpassungen des Fingerprints und Optionen gegen Bot-Schutz. Aktivieren Sie `solve_cloudflare=True` für die Turnstile- und Interstitial-Prüfungen von Cloudflare.
 
 ### Probleme B1 und B2 lösen: Unterschiedliche Websites und wichtige Daten {#solving-issues-b1-b2-extreme-website-diversity-identifying-relevant-data}
 

@@ -7,6 +7,38 @@ description: "Notes des versions de Scrapling, avec les nouvelles fonctionnalit�
 
 Tous les changements importants de Scrapling, tirés des [versions publiées sur GitHub](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**Une version de maintenance qui apporte son lot de corrections et d’améliorations, avec plusieurs correctifs de sécurité en prime 🚀**
+
+!!! warning "Avertissement"
+
+    **Trois changements incompatibles concernent les spiders, les envois de données par HTTP et le choix du chemin de l’exécutable du navigateur.** Consultez le [guide de migration](migrating-to-v0.5.md#quick-migration-checklist) avant la mise à jour.
+
+### ⚠️ Changements incompatibles {#v0.5.2-breaking-changes}
+
+- **`response.follow()` crée une nouvelle requête.** Transmettez les en-têtes, les cookies, les paramètres de proxy ou les métadonnées propres à la requête dont la page suivante a besoin, même sur le même site. L’identifiant de session, le callback et la priorité sont conservés. Les paramètres partagés de la session et les cookies enregistrés continuent de s’appliquer. Corrige [#558](https://github.com/D4Vinci/Scrapling/issues/558).
+- **Préparez le corps des requêtes avant l’envoi.** Les fetchers HTTP et les requêtes des spiders refusent désormais les flux dans `data` ou `content`, ainsi que les options `files` et `multipart`. Passez les octets encodés dans `content` avec le `Content-Type` correspondant. Si une exploration sauvegardée contient des corps de requête sous forme de flux, lancez une nouvelle exploration. [Guide de migration des envois de données](migrating-to-v0.5.md#prepare-upload-bodies-before-sending).
+- **Le choix d’un exécutable Chromium personnalisé passe désormais uniquement par `SCRAPLING_EXECUTABLE_PATH`.** Affectez son chemin absolu à cette variable d’environnement. Elle remplace l’argument `executable_path` en Python et dans MCP, ainsi que l’option `--executable-path` en ligne de commande. Si vous hébergez le serveur MCP, vous gardez la maîtrise de l’exécutable qu’il lance, sans risquer de laisser ce choix à un client.
+
+### 🐛 Corrections de bugs {#v0.5.2-bug-fixes}
+
+- **Les liens relatifs tiennent désormais compte du `<base href>` de la page.** `urljoin()`, `response.follow()` et `LinkExtractor` résolvent les liens à partir de l’URL de base, même si elle est elle-même relative. Corrige [#563](https://github.com/D4Vinci/Scrapling/issues/563).
+- **Correction de la sauvegarde et de la relocalisation d’éléments dans les pages récupérées.** Vous pouvez passer directement un élément sélectionné à `response.save()` ou à `response.relocate()`. Corrige [#600](https://github.com/D4Vinci/Scrapling/issues/600).
+- **Les spiders distinguent deux requêtes POST même si seul leur corps brut diffère.** La détection des doublons et la recherche dans le cache utilisent désormais l’URL, la méthode et le corps préparés par le client HTTP, y compris les valeurs répétées dans les formulaires.
+- **`LinkExtractor` ignore les liens `file://` trouvés sur les pages web.** Un lien découvert sur une page ne peut donc pas diriger le spider vers un fichier local. Vous pouvez toujours fournir vous-même l’URL d’un flux local. Merci à @sirteggun pour sa contribution dans [#542](https://github.com/D4Vinci/Scrapling/pull/542).
+- **Les spiders ne sautent plus d’entrées de sitemap, de flux XML ou de flux CSV lorsqu’un serveur indique à tort que le contenu est compressé avec gzip.** Ils vérifient désormais les octets de la réponse avant de la décompresser. Merci à @yetval pour [#565](https://github.com/D4Vinci/Scrapling/pull/565).
+- **AutoThrottle interprète désormais en UTC les dates de `Retry-After` écrites dans l’ancien format.** Le fuseau horaire de la machine ne modifie donc plus le délai avant la prochaine tentative. Merci à @mschoi0411 pour [#561](https://github.com/D4Vinci/Scrapling/pull/561).
+- **Correction des URL de proxys IPv6 dans les fetchers de navigateur.** Scrapling conserve les crochets autour de l’adresse IPv6. Les URL de proxy fonctionnent ainsi avec ou sans numéro de port. Merci à @HEOJUNFO pour [#598](https://github.com/D4Vinci/Scrapling/pull/598).
+- **`scrapling install` télécharge désormais la version de Chromium attendue par Patchright**, grâce à @karasakalmt dans [#585](https://github.com/D4Vinci/Scrapling/pull/585). Si l’exécutable du navigateur est introuvable après la mise à jour, lancez `scrapling install --force`.
+- **OpenClaw n’ignore plus l’Agent Skill de Scrapling sur les machines qui utilisent `uv` sans `pip` ni `pip3`**, grâce à @stealthybear dans [#586](https://github.com/D4Vinci/Scrapling/pull/586).
+- Mise à jour de tous les navigateurs et des empreintes. Exécutez `scrapling install --force` après la mise à jour pour les actualiser.
+
+### Documentation {#v0.5.2-docs}
+
+- **Le site de Scrapling a désormais un blog.** Dans le nouvel article, j’explique pourquoi je choisis Scrapling MCP plutôt que Playwright MCP pour le scraping web et l’automatisation, et comment j’enchaîne plusieurs actions du navigateur en un seul appel. [Visiter le blog](blog/index.md) · [Lire l’article](blog/posts/why-scrapling-mcp.md).
+- **Vous pouvez désormais configurer Scrapling avec un seul prompt.** Collez-le dans Codex, Claude Code ou tout agent IA disposant d’un accès au shell. L’agent installe Scrapling avec la prise en charge du navigateur, ajoute l’Agent Skill officiel et connecte le serveur MCP. [Copier le prompt d’installation](index.md#set-up-scrapling-with-your-ai-agent).
+
 ## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
 
 **Petit changement de version, grande avancée pour le navigateur ! Cette version permet aux agents IA de suivre les mouvements et de contrôler le glisser-déposer, ajoute des sessions dédiées aux navigateurs distants et corrige l’analyse, les spiders, les proxys et le shell 🚀**

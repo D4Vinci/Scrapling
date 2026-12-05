@@ -42,6 +42,15 @@ Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交
 
 状态文件存放在运行 MCP 服务器的机器上。它们不包含 `sessionStorage`、打开的标签页或浏览器设置。
 
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+向任一状态工具仅传入文件名，例如 `path="login.json"`。文件名遵循服务器所在操作系统的路径规则。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。相同规则也适用于 Python 会话的 `save_state()` 和 `load_state()` 方法。
+
 #### 🎯 通过会话获取页面 {#fetching-through-a-session}
 
 - **`browser_fetch`**：在已打开的隐身浏览器会话中运行 JavaScript 并抓取一个 URL，支持模拟指纹以及绕过 Cloudflare Turnstile 和 Interstitial。还可以生成包含元素引用、位置和大小的结构化页面快照，帮助 AI 识别控件并规划鼠标操作。
@@ -204,29 +213,26 @@ claude mcp add ScraplingServer "/Users/<MyUsername>/.venv/bin/scrapling-mcp"
 
 `browser_fetch_once` 和 `browser_open` 可以使用兼容 Chromium 的自定义浏览器可执行文件，替代自带的 Chromium。这适用于定制浏览器版本或轻量浏览器引擎。
 
-要为整个 MCP 服务器统一设置，在启动时传入可执行文件路径：
+启动服务器前，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为浏览器可执行文件的绝对路径。
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-在 Claude Desktop 配置中，将该选项加入服务器参数：
+在 Claude Desktop 中，请在服务器配置的 `env` 中设置此变量。
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-也可以在启动前设置环境变量 `SCRAPLING_EXECUTABLE_PATH`。AI 仍可在单次 `browser_fetch_once` 调用中，或使用 `browser_open` 打开会话时，选择另一个浏览器可执行文件。
 
 ### 连接远程浏览器 {#connecting-to-remote-browsers}
 
@@ -244,7 +250,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "说明"
 
-    * 浏览器已经在运行，因此 CDP 会话会忽略仅在启动浏览器时生效的选项：`headless`、`real_chrome` 和 `executable_path`（包括上面提到的服务器默认值）。<br/>
+    * CDP 会话连接到已运行的浏览器，因此 `headless`、`real_chrome` 和 `SCRAPLING_EXECUTABLE_PATH` 均不生效。<br/>
     * AI 智能体可以启动新会话，或复用现有会话来操作你已登录的网站。
     * 任务结束时，Scrapling 会关闭新建的会话。复用会话时，它会让浏览器和你原有的标签页保持打开，仅关闭它创建的标签页。
 

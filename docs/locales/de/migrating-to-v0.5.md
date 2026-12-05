@@ -13,11 +13,13 @@ Diese Anleitung beschreibt die Änderungen, die Sie beim Wechsel von **v0.4.15 a
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` oder `AsyncDynamicSession` | Verwenden Sie die passende Stealth-Klasse. |
 | `cdp_url` in Python-Browseraufrufen | Verwenden Sie `RemoteSession` oder `AsyncRemoteSession`. |
+| `executable_path` in Python oder MCP oder `--executable-path` auf der Kommandozeile | Setzen Sie die Umgebungsvariable auf den absoluten Pfad zur ausführbaren Browserdatei, z. B. mit `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` oder `response.captured_xhr` | Verwenden Sie eine Browsersitzung mit `record_requests=True` und `session.network`. |
 | `keep_cdata` | Entfernen Sie die Option aus den Parser- und Fetcher-Einstellungen. |
 | `scrapling extract stealthy-fetch` oder `stealthy_fetch()` in der Shell | Verwenden Sie stattdessen `fetch`. |
 | MCP-Tools | Aktualisieren Sie die Tool-Namen, Screenshot-Aufrufe und die Verarbeitung der Antwort beim Erstellen einer Sitzung. |
-| `response.follow()` nach einer POST-Anfrage oder einer Anfrage mit Abfrageparametern | Übergeben Sie Methode, Abfrageparameter und Body erneut, wenn Sie diese benötigen. |
+| `response.follow()` mit geerbten Anfrageoptionen oder Metadaten | Übergeben Sie die benötigten Optionen und ausgewählten Metadaten ausdrücklich. |
+| Streams in `data` oder `content` oder `multipart`-Objekte | Bereiten Sie den Body als Bytes vor und übergeben Sie diese über `content` mit `Content-Type`. |
 | Gespeicherte Crawl-Checkpoints oder Antwort-Caches | Starten Sie einen neuen Crawl, wenn Ihre Anfragen die geänderten Fingerprint-Eingaben verwenden. |
 | `robots_txt_obey=True` | Behandeln Sie Fehler beim Abrufen von robots.txt. Diese blockieren jetzt das Crawling für die betroffene Domain. |
 
@@ -256,13 +258,13 @@ Die vollständigen Schemas finden Sie in der [MCP-Anleitung](ai/mcp-server.md) u
 
 ## Spider und HTTP-Anfragen {#spiders-and-http-requests}
 
-### Übergeben Sie Anfragedaten erneut, wenn Sie einem Link folgen {#pass-request-data-again-when-following-a-link}
+### Übergeben Sie Anfrageoptionen und Metadaten, wenn Sie einem Link folgen {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` kopiert `method`, `params`, `data`, `json`, `files` oder `multipart` nicht mehr aus der vorherigen Anfrage. Außerdem werden geerbte `Content-Length`-Header aus `headers` und `extra_headers` entfernt.
+`response.follow()` erstellt jetzt einen neuen `Request`. Die Methode kopiert keine Abrufoptionen der vorherigen Anfrage mehr und führt `response.meta` nicht mehr zusammen. Dazu gehören Header, Cookies, Authentifizierung, Proxy-Einstellungen, Zeitlimits, Browseroptionen, Methode, Abfrageparameter und Body. Die Regel gilt für Links innerhalb derselben Website und zu anderen Websites.
 
-Ein verfolgter Link beginnt jetzt als einfache GET-Anfrage, sofern Sie keine Anfragedaten ausdrücklich übergeben. Andere gemeinsame Einstellungen wie Sitzung, Proxy und Callbacks folgen weiterhin den bestehenden Vererbungsregeln.
+Nur `sid`, `callback` und `priority` übernehmen standardmäßig die Werte der zugeordneten Anfrage, wenn sie als `""`, `None` beziehungsweise `None` übergeben werden. Ein ausdrücklich gesetztes `priority=0` überschreibt die Priorität der übergeordneten Anfrage. Die Metadaten sind zunächst leer, und `dont_filter` ist standardmäßig `False`.
 
-Wenn Ihr bisheriger Code auf geerbte POST-Daten angewiesen war, ersetzen Sie:
+Ein verfolgter Link sendet eine GET-Anfrage, sofern Sie keine andere Methode übergeben. Wenn Ihr bisheriger Code auf geerbte Anfrageoptionen oder Metadaten angewiesen war, ersetzen Sie:
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 durch:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-Übergeben Sie auch `params` ausdrücklich, wenn die nächste Anfrage sie benötigt. Lassen Sie den HTTP-Client den neuen `Content-Length` berechnen.
+Übergeben Sie nur die Optionen und Metadaten, die die nächste Anfrage benötigt. Übergeben Sie bei Bedarf auch `params` ausdrücklich und lassen Sie den HTTP-Client `Content-Length` berechnen. Gemeinsame Sitzungseinstellungen und gespeicherte Cookies gelten weiterhin.
+
+Die Referer-Weitergabe bleibt aktiviert: Die Methode setzt die URL der aktuellen Antwort als `Referer` und setzt `google_search=False`. Verwenden Sie `referer_flow=False`, damit sie diese Werte nicht hinzufügt. Die Standardwerte der Sitzung gelten weiterhin.
+
+Weitere Beispiele finden Sie unter [Anfragen und Antworten](spiders/requests-responses.md).
+
+### Bereiten Sie Upload-Bodys vor dem Senden vor {#prepare-upload-bodies-before-sending}
+
+Dateiobjekte, `BytesIO` und Iteratoren lösen jetzt einen `TypeError` aus, wenn Sie diese über `data` oder `content` übergeben. `multipart`-Objekte und die Option `files` werden ebenfalls abgelehnt. Das gilt für `Fetcher`, `AsyncFetcher`, beide Modi von `FetcherSession` und Spider-Anfragen. Normale Formulare und `json` funktionieren weiterhin.
+
+Lesen oder kodieren Sie den Body zuerst. Übergeben Sie dann seine Bytes über `content` mit dem passenden `Content-Type`:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Der gesamte Body wird im Arbeitsspeicher gehalten. Bereiten Sie ihn einmal vor und verwenden Sie ihn für wiederholte Anfragen erneut, damit die Duplikatfilterung und der Cache denselben Fingerprint verwenden. Alte Checkpoints mit Streams als Anfrage-Body lösen beim Laden ebenfalls einen `TypeError` aus. Starten Sie einen neuen Crawl mit vorbereiteten Bodys.
+
+Siehe [Datei-Uploads](fetching/static.md#file-uploads).
 
 ### Prüfen Sie Anfrage-Fingerprints und den gespeicherten Crawl-Zustand {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ Das Ergebnis wird für den gesamten Crawl zwischengespeichert. Beheben Sie das Z
 
 Bei Formulardaten in Dictionaries werden Listen- und Tupelwerte jetzt als wiederholte Schlüssel gesendet. Zum Beispiel sendet `data={"tag": ["a", "b"]}` die Daten `tag=a&tag=b`. Eine leere Liste sendet keinen Eintrag für diesen Schlüssel. Wenn Sie keinen eigenen Content-Type-Header angegeben haben, wird standardmäßig `Content-Type: application/x-www-form-urlencoded` hinzugefügt.
 
-Wenn Sie ein anderes Übertragungsformat benötigen, übergeben Sie eine ausdrücklich kodierte Zeichenfolge oder Bytes. `json`, rohe `content`-Daten und Multipart-Uploads behalten ihre eigene Body-Verarbeitung. `None`-Werte werden **nicht entfernt**, weder aus Formulardaten noch aus Abfrageparametern. Sie bleiben als Zeichenfolge `None` erhalten.
+Wenn Sie ein anderes Übertragungsformat benötigen, übergeben Sie eine ausdrücklich kodierte Zeichenfolge oder Bytes. `json` und rohe `content`-Daten behalten ihre eigene Body-Verarbeitung. `None`-Werte werden **nicht entfernt**, weder aus Formulardaten noch aus Abfrageparametern. Sie bleiben als Zeichenfolge `None` erhalten.
 
 HTTP-Header einzelner Anfragen überschreiben jetzt Sitzungs-Header unabhängig von der Groß- und Kleinschreibung. Ein Anfrage-Header namens `authorization` ersetzt den `Authorization`-Header der Sitzung, statt beide zu senden. Entfernen Sie Code, der doppelte Headernamen umgangen hat.
 

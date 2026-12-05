@@ -139,9 +139,10 @@ Esta herramienta y sus clases de sesión ofrecen muchas opciones. Antes de pasar
 |      retry_delay      | Segundos de espera entre intentos. Por defecto, 1. |    ✔️    |
 |    record_requests    | Conserva solicitudes completadas y respuestas guardadas en `session.network`. Solo para sesiones. Por defecto es `False`. |    ✔️    |
 | max_recorded_requests | Número máximo de solicitudes guardadas por sesión. Por defecto, 1000. El contenido guardado también tiene límites de tamaño fijos. |    ✔️    |
-|    executable_path    | Ruta absoluta de un ejecutable de navegador propio para usarlo en vez del Chromium incluido. Útil para instalaciones o versiones especiales. |    ✔️    |
 
 En las clases de sesión puedes definir estos argumentos para toda la sesión. También puedes cambiar por solicitud los ajustes que pertenecen a la pestaña: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` y `selector_config`.
+
+Para usar un navegador personalizado compatible con Chromium, asigna la ruta absoluta de su ejecutable a la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 
 !!! note "Notas"
 
@@ -210,6 +211,14 @@ Las versiones de 0.3.2 a 0.4.14 cerraban cada pestaña al terminar porque reutil
 
 Usa `save_state(path)` para guardar cookies, almacenamiento local e IndexedDB en un archivo JSON. Usa `load_state(path)` para restaurarlo en otra sesión o reemplazar el estado de la sesión actual. Ambos aceptan una cadena o `pathlib.Path` y devuelven `None`. El formato es compatible con los archivos de estado de Playwright.
 
+`SCRAPLING_STATE_DIR` se lee una vez al importar los fetchers de navegador. Defínela antes de importarlos o de iniciar el servidor MCP. Si no está definida o está vacía, se usa `.scrapling_sessions/` dentro del directorio de trabajo en el momento de la importación. Los cambios posteriores del entorno o del directorio de trabajo no tienen efecto. Al guardar o cargar se crean la carpeta elegida y las carpetas superiores que falten. Para elegir otra carpeta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Pasa solo un nombre de archivo, como `"state.json"` o `pathlib.Path("state.json")`, sin una ruta de directorios. Tanto el nombre indicado como el nombre resuelto deben terminar en `.json`, sin distinguir mayúsculas y minúsculas. Se rechazan los enlaces cuyo destino quede fuera de la carpeta de estado. Estas reglas se aplican a las sesiones de navegador síncronas y asíncronas, incluidas las remotas, y a las herramientas de estado de MCP.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +248,7 @@ async def restore_session():
 
 Estos métodos solo guardan y restauran el contexto compartido del navegador. No afectan a los contextos temporales de proxy por solicitud. Las sesiones con `proxy_rotator` no tienen un contexto compartido, por lo que estos métodos lanzan `RuntimeError`. Un `proxy` fijo para la sesión funciona con normalidad.
 
-El archivo no incluye `sessionStorage`, pestañas abiertas ni ajustes del navegador. Guardarlo reemplaza el archivo anterior y requiere que su carpeta ya exista. Los errores de archivo o JSON se pasan al código que llama al método.
+El archivo no incluye `sessionStorage`, pestañas abiertas ni ajustes del navegador. Guardarlo reemplaza el archivo en la carpeta de estado configurada. Los errores de archivo o JSON se pasan al código que llama al método.
 
 ### Ventajas de las sesiones {#session-benefits}
 

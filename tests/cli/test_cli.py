@@ -55,23 +55,16 @@ class TestCLI:
 
             result = runner.invoke(mcp)
             assert result.exit_code == 0
-            mock_server.assert_called_once_with(executable_path=None, auth_token=None)
+            mock_server.assert_called_once_with(auth_token=None)
             mock_instance.serve.assert_called_once_with(
                 False, "127.0.0.1", 8000, allowed_hosts=(), allow_unauthenticated=False
             )
 
-    def test_mcp_command_with_executable_path(self, runner):
-        """Test MCP command with a custom browser executable"""
-        with patch("scrapling.core.ai.ScraplingMCPServer") as mock_server:
-            mock_instance = MagicMock()
-            mock_server.return_value = mock_instance
-
-            result = runner.invoke(mcp, ["--executable-path", "/opt/custom-chromium"])
-            assert result.exit_code == 0
-            mock_server.assert_called_once_with(executable_path="/opt/custom-chromium", auth_token=None)
-            mock_instance.serve.assert_called_once_with(
-                False, "127.0.0.1", 8000, allowed_hosts=(), allow_unauthenticated=False
-            )
+    @pytest.mark.parametrize("command", [mcp, fetch])
+    def test_browser_commands_reject_executable_path(self, runner, command):
+        result = runner.invoke(command, ["--executable-path", "/opt/custom-chromium"])
+        assert result.exit_code == 2
+        assert "No such option" in result.output and "--executable-path" in result.output
 
     def test_mcp_command_with_auth_token(self, runner):
         """Test MCP command with a shared authentication token"""
@@ -82,7 +75,7 @@ class TestCLI:
 
             result = runner.invoke(mcp, ["--http", "--auth-token", shared_key])
             assert result.exit_code == 0
-            mock_server.assert_called_once_with(executable_path=None, auth_token=shared_key)
+            mock_server.assert_called_once_with(auth_token=shared_key)
             mock_instance.serve.assert_called_once_with(
                 True, "127.0.0.1", 8000, allowed_hosts=(), allow_unauthenticated=False
             )
@@ -261,42 +254,6 @@ class TestCLI:
 
             result = runner.invoke(fetch, [html_url, str(output_file), "--headless", "--timeout", "60000"])
             assert result.exit_code == 0
-
-    def test_extract_fetch_with_executable_path(self, runner, tmp_path, html_url, monkeypatch):
-        """Test that --executable-path is passed through to StealthyFetcher and wins over the environment variable"""
-        output_file = tmp_path / "output.html"
-        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/opt/env-chromium")
-
-        with patch("scrapling.fetchers.StealthyFetcher.fetch") as mock_fetch:
-            mock_fetch.return_value = configure_selector_mock()
-
-            result = runner.invoke(fetch, [html_url, str(output_file), "--executable-path", "/opt/custom-chromium"])
-            assert result.exit_code == 0
-            assert mock_fetch.call_args.kwargs["executable_path"] == "/opt/custom-chromium"
-
-    def test_extract_fetch_executable_path_env_fallback(self, runner, tmp_path, html_url, monkeypatch):
-        """Test that SCRAPLING_EXECUTABLE_PATH is used when --executable-path is not passed"""
-        output_file = tmp_path / "output.html"
-        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/opt/env-chromium")
-
-        with patch("scrapling.fetchers.StealthyFetcher.fetch") as mock_fetch:
-            mock_fetch.return_value = configure_selector_mock()
-
-            result = runner.invoke(fetch, [html_url, str(output_file)])
-            assert result.exit_code == 0
-            assert mock_fetch.call_args.kwargs["executable_path"] == "/opt/env-chromium"
-
-    def test_extract_fetch_without_executable_path(self, runner, tmp_path, html_url, monkeypatch):
-        """Test that executable_path is not passed to the fetcher when neither source is set"""
-        output_file = tmp_path / "output.html"
-        monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
-
-        with patch("scrapling.fetchers.StealthyFetcher.fetch") as mock_fetch:
-            mock_fetch.return_value = configure_selector_mock()
-
-            result = runner.invoke(fetch, [html_url, str(output_file)])
-            assert result.exit_code == 0
-            assert "executable_path" not in mock_fetch.call_args.kwargs
 
     def test_invalid_arguments(self, runner, html_url):
         """Test invalid arguments handling"""

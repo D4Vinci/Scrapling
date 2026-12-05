@@ -258,6 +258,8 @@ Commands:
 
 JavaScript 페이지, 브라우저 자동화, 보호된 사이트에는 `fetch`를 사용하세요. `StealthyFetcher`를 실행하며 모든 스텔스 옵션을 사용할 수 있습니다.
 
+기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
+
 ```bash
 scrapling extract fetch "https://scrapling.requestcatcher.com/" content.md --network-idle
 scrapling extract fetch "https://scrapling.requestcatcher.com/" data.txt --wait-selector ".content-loaded"
@@ -298,7 +300,6 @@ Options:
   -H, --extra-headers TEXT                    Extra headers in format "Key: Value" (can be used multiple times)
   --dns-over-https / --no-dns-over-https   Route DNS through Cloudflare's DoH to prevent DNS leaks when using proxies (default: False)
   --block-ads / --no-block-ads               Block requests to known ad and tracker domains (default: False)
-  --executable-path TEXT                      Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.
   --ai-targeted                              Extract only main content and sanitize hidden elements for AI consumption (default: False)
   --help                                      Show this message and exit.
 ```

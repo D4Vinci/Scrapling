@@ -41,7 +41,6 @@ async def test_expected_tool_errors_keep_their_message(error: Exception) -> None
 @pytest.mark.parametrize(
     "arguments, message",
     [
-        ({"executable_path": "/missing/scrapling-browser-binary"}, "Browser executable path not found"),
         ({"cdp_url": "invalid://localhost:9222"}, "CDP URL must use"),
         ({"cdp_url": ""}, "CDP URL must use"),
         ({"proxy": {"username": "test"}}, "server"),
@@ -55,6 +54,19 @@ async def test_browser_configuration_errors_reach_client(arguments: dict[str, An
     assert result.content and isinstance(result.content[0], TextContent)
     assert message in result.content[0].text
     assert await server.list_sessions() == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tool, arguments", [("browser_open", {}), ("browser_fetch_once", {"url": "https://example.com"})]
+)
+async def test_browser_tools_use_executable_path_from_environment(monkeypatch, tool, arguments) -> None:
+    monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/missing/scrapling-browser-binary")
+    async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
+        result = await client.call_tool(tool, arguments)
+    assert result.is_error
+    assert result.content and isinstance(result.content[0], TextContent)
+    assert "Browser executable path not found: /missing/scrapling-browser-binary" in result.content[0].text
 
 
 @pytest.mark.asyncio

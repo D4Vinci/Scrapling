@@ -1,11 +1,14 @@
 ---
 title: "안정적인 웹 스크래핑을 위한 무료 AI 대안"
 description: "Scrapling은 페이지 변경, 불안정한 선택자, 봇 차단, 페이지 이동에 대응합니다. 페이지마다 LLM을 호출할 필요가 없습니다."
+date: 2025-04-12
 ---
 
 # Scrapling: 안정적인 웹 스크래핑을 위한 무료 AI 대안 {#scrapling-a-free-alternative-to-ai-for-robust-web-scraping}
 
 웹 스크래핑은 데이터 추출, 인덱싱, 데이터셋 준비 등 다양한 용도로 오랫동안 쓰였습니다. 하지만 숙련된 사용자도 작업을 방해하는 문제를 반복해서 겪습니다. 최근에는 이런 문제를 해결하려고 AI 기반 웹 스크래핑으로 옮겨 가는 움직임이 늘고 있습니다.
+
+<!-- more -->
 
 이 글에서는 자주 겪는 문제, 기업이 AI를 선택하는 이유, 그 방식의 단점, 그리고 Scrapling이 AI 비용 없이 이를 해결하는 방법을 살펴봅니다.
 
@@ -46,27 +49,27 @@ AI는 페이지 소스를 이해하고 필요한 항목을 찾거나 선택자�
 Scrapling은 웹 스크래핑에서 만나는 거의 모든 문제에 대응할 수 있습니다. 나머지 문제도 앞으로의 업데이트에서 차근차근 해결해 나갈 예정입니다.
 
 ### T1 해결: 자주 바뀌는 사이트 구조 {#solving-issue-t1-rapidly-changing-website-structures}
-이를 위해 만든 기능이 [적응형 파싱](../parsing/adaptive.md)입니다. 이 기능이 나올 줄 예상하셨을 수도 있겠네요 :)
+이를 위해 만든 기능이 [적응형 파싱](../../parsing/adaptive.md)입니다. 이 기능이 나올 줄 예상하셨을 수도 있겠네요 :)
 
 스크래핑할 때 `adaptive`를 켜면 요소의 특징을 저장해 두고, 사이트 구조가 바뀐 후에도 다시 찾을 수 있습니다. 어려운 점은 요소의 어떤 부분이든 바뀔 수 있어 고정된 정보에 의존할 수 없다는 것입니다.
 
 적응형 기능은 요소를 구별하는 정보를 저장합니다. 사이트 구조가 바뀌면 이전 요소와 가장 비슷한 요소를 반환합니다.
 
-자세한 설명과 여러 예제는 [여기](../parsing/adaptive.md#how-the-adaptive-scraping-feature-works)에 있습니다.
+자세한 설명과 여러 예제는 [여기](../../parsing/adaptive.md#how-the-adaptive-scraping-feature-works)에 있습니다.
 
 ### T2 해결: 불안정한 선택자 {#solving-issue-t2-unstable-selectors}
 웹 스크래핑을 오래 했다면 한 번쯤은 겪었을 것입니다. ID나 클래스가 없는 HTML, 무작위 클래스 이름처럼 믿고 쓸 정보가 없는, 다루기 어려운 사이트입니다.
 
 이럴 때는 일반적인 CSS/XPath 선택자가 최선이 아닐 수 있습니다. 그래서 Scrapling은 세 가지 선택 방법을 더 제공합니다.
 
-1. [요소 내용으로 선택](../parsing/selection.md#text-content-selection): `find_by_text`로 텍스트를 찾거나, `find_by_regex`로 텍스트에 정규식을 적용합니다.
-2. [다른 요소와 비슷한 요소 선택](../parsing/selection.md#finding-similar-elements): 요소 하나를 찾으면 나머지는 Scrapling이 찾습니다.
-3. [필터로 요소 선택](../parsing/selection.md#filters-based-searching): 요소가 만족해야 할 조건을 지정하면 Scrapling이 찾습니다.
+1. [요소 내용으로 선택](../../parsing/selection.md#text-content-selection): `find_by_text`로 텍스트를 찾거나, `find_by_regex`로 텍스트에 정규식을 적용합니다.
+2. [다른 요소와 비슷한 요소 선택](../../parsing/selection.md#finding-similar-elements): 요소 하나를 찾으면 나머지는 Scrapling이 찾습니다.
+3. [필터로 요소 선택](../../parsing/selection.md#filters-based-searching): 요소가 만족해야 할 조건을 지정하면 Scrapling이 찾습니다.
 
 각 링크에서 사용법을 확인할 수 있으므로 여기서는 설명을 반복하지 않겠습니다.
 
 ### T3 해결: 복잡해지는 봇 차단 {#solving-issue-t3-increasingly-complex-anti-bot-measures}
-보호된 사이트에서는 프록시와 사람처럼 보이는 동작만으로 부족할 수 있습니다. [StealthyFetcher](../fetching/stealthy.md)는 브라우저 자동화에 지문 보정과 봇 차단 대응 옵션을 결합합니다. Cloudflare Turnstile과 Interstitial 검증에는 `solve_cloudflare=True`를 사용하세요.
+보호된 사이트에서는 프록시와 사람처럼 보이는 동작만으로 부족할 수 있습니다. [StealthyFetcher](../../fetching/stealthy.md)는 브라우저 자동화에 지문 보정과 봇 차단 대응 옵션을 결합합니다. Cloudflare Turnstile과 Interstitial 검증에는 `solve_cloudflare=True`를 사용하세요.
 
 ### B1과 B2 해결: 다양한 사이트와 필요한 데이터 찾기 {#solving-issues-b1-b2-extreme-website-diversity-identifying-relevant-data}
 

@@ -9,7 +9,7 @@ from scrapling import cli
 from scrapling.core.shell import CustomShell
 from scrapling.core._shell_signatures import Signatures_map
 from scrapling.engines._browsers._types import StealthSession
-from scrapling.fetchers import StealthyFetcher
+from scrapling.fetchers import AsyncRemoteSession, RemoteSession, StealthyFetcher
 from scrapling.parser import Selector
 
 
@@ -47,8 +47,7 @@ def test_fetch_ai_targeted_enables_ad_blocking(tmp_path: Path, flags: list[str])
     assert fetch.call_args.kwargs["block_ads"] is True
 
 
-def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
+def test_fetch_common_options(tmp_path: Path) -> None:
     output = tmp_path / "page.txt"
     with patch.object(StealthyFetcher, "fetch", return_value=Selector("<p>Content</p><b>Other</b>")) as fetch:
         result = CliRunner().invoke(
@@ -77,8 +76,6 @@ def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
                 "http://localhost:8080",
                 "--extra-headers",
                 "X-Test: value",
-                "--executable-path",
-                "/opt/chromium",
                 "--dns-over-https",
                 "--block-ads",
             ],
@@ -97,7 +94,6 @@ def test_fetch_common_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         real_chrome=True,
         proxy="http://localhost:8080",
         extra_headers={"X-Test": "value"},
-        executable_path="/opt/chromium",
         dns_over_https=True,
         block_ads=True,
         block_webrtc=False,
@@ -113,7 +109,13 @@ def test_browser_command_help_and_removed_command() -> None:
     result = runner.invoke(cli.main, ["extract", "fetch", "--help"])
     assert result.exit_code == 0
     assert "StealthyFetcher" in result.output
-    for option in ("--block-webrtc", "--solve-cloudflare", "--allow-webgl", "--hide-canvas"):
+    for option in (
+        "--block-webrtc",
+        "--solve-cloudflare",
+        "--allow-webgl",
+        "--hide-canvas",
+        "--pierce-shadow / --no-pierce-shadow",
+    ):
         assert option in result.output
     result = runner.invoke(cli.main, ["extract", "stealthy-fetch", "--help"])
     assert result.exit_code == 2
@@ -122,7 +124,7 @@ def test_browser_command_help_and_removed_command() -> None:
 
 
 @pytest.mark.parametrize(("installed", "force"), [(False, False), (True, False), (True, True), (False, True)])
-def test_install_playwright_keeps_marker(
+def test_install_patchright_keeps_marker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, installed: bool, force: bool
 ) -> None:
     marker = tmp_path / ".scrapling_dependencies_installed"
@@ -135,8 +137,8 @@ def test_install_playwright_keeps_marker(
     assert marker.exists()
     if force or not installed:
         assert execute.call_args_list == [
-            call([cli.python_executable, "-m", "playwright", "install", "chromium"], shell=False),
-            call([cli.python_executable, "-m", "playwright", "install-deps", "chromium"], shell=False),
+            call([cli.python_executable, "-m", "patchright", "install", "chromium"], shell=False),
+            call([cli.python_executable, "-m", "patchright", "install-deps", "chromium"], shell=False),
         ]
         update.assert_called_once_with(fail_silently=True)
         assert "Installing browsers" in result.output
@@ -151,11 +153,16 @@ def test_shell_fetch_namespace_and_completion() -> None:
     namespace = shell.get_namespace()
     assert namespace["StealthyFetcher"] is StealthyFetcher
     assert {"StealthySession", "AsyncStealthySession", "fetch"} <= namespace.keys()
+    assert {"get", "post", "Fetcher", "view", "uncurl"} <= namespace.keys()
+    assert namespace["RemoteSession"] is RemoteSession
+    assert namespace["AsyncRemoteSession"] is AsyncRemoteSession
+    assert "RemoteFetcher" not in namespace
     assert (
         not {"DynamicFetcher", "DynamicSession", "AsyncDynamicSession", "PlayWrightFetcher", "stealthy_fetch"}
         & namespace.keys()
     )
     parameters = signature(namespace["fetch"]).parameters
+    assert "cdp_url" not in parameters
     assert set(parameters) == {"url", *StealthSession.__annotations__}
     assert all(parameters[name].kind is Parameter.KEYWORD_ONLY for name in StealthSession.__annotations__)
     assert Signatures_map["fetch"] == StealthSession.__annotations__
