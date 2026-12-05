@@ -13,11 +13,13 @@ description: "انتقل من Scrapling v0.4.15 إلى v0.5. حدّث استير
 |------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
 | `DynamicFetcher` أو `DynamicSession` أو `AsyncDynamicSession`                | استخدم فئة التخفي المقابلة.                                                        |
 | `cdp_url` في استدعاءات المتصفح في Python                                     | استخدم `RemoteSession` أو `AsyncRemoteSession`.                                    |
+| `executable_path` في Python أو MCP، أو `--executable-path` في سطر الأوامر | اضبط متغير البيئة على المسار المطلق لملف تشغيل المتصفح، مثل `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` أو `response.captured_xhr`                                     | استخدم جلسة متصفح مع `record_requests=True` و`session.network`.                    |
 | `keep_cdata`                                                                 | احذفه من إعدادات المحلّل وFetcher.                                                 |
 | `scrapling extract stealthy-fetch` أو `stealthy_fetch()` في البيئة التفاعلية | استخدم `fetch` بدلًا منه.                                                          |
 | أدوات MCP                                                                    | حدّث أسماء الأدوات واستدعاءات لقطات الشاشة وطريقة التعامل مع استجابة إنشاء الجلسة. |
-| `response.follow()` بعد طلب POST أو طلب يحتوي على معاملات استعلام            | مرّر الطريقة والاستعلام والمحتوى من جديد عند الحاجة إليها.                         |
+| `response.follow()` مع خيارات طلب أو بيانات وصفية موروثة                      | مرّر الخيارات المطلوبة والبيانات الوصفية المحددة صراحة.                          |
+| محتوى متدفق في `data` أو `content`، أو كائنات `multipart`                     | جهّز bytes المحتوى ومرّرها عبر `content` مع `Content-Type`.                         |
 | نقاط استئناف الزحف أو ذاكرة الاستجابات المؤقتة المحفوظة                      | ابدأ زحفًا جديدًا إذا كانت طلباتك تستخدم مدخلات بصمة الطلب التي تغيّرت.            |
 | `robots_txt_obey=True`                                                       | تعامل مع فشل جلب robots.txt، فهو يمنع الزحف إلى ذلك النطاق الآن.                   |
 
@@ -256,13 +258,13 @@ scrapling extract fetch "https://example.com" page.md
 
 ## Spiders وطلبات HTTP {#spiders-and-http-requests}
 
-### مرّر بيانات الطلب من جديد عند متابعة رابط {#pass-request-data-again-when-following-a-link}
+### مرّر خيارات الطلب والبيانات الوصفية عند متابعة رابط {#pass-request-data-again-when-following-a-link}
 
-لم تعد `response.follow()` تنسخ `method` أو `params` أو `data` أو `json` أو `files` أو `multipart` من الطلب السابق. وتحذف أيضًا ترويسات `Content-Length` الموروثة من `headers` و`extra_headers`.
+تنشئ `response.follow()` الآن كائن `Request` جديدًا. لم تعد تنسخ خيارات الجلب من الطلب السابق أو تدمج `response.meta`. يشمل ذلك الترويسات وملفات تعريف الارتباط والمصادقة وإعدادات Proxy والمهل وخيارات المتصفح والطريقة ومعاملات الاستعلام والمحتوى. تنطبق القاعدة على روابط الموقع نفسه والروابط إلى مواقع أخرى.
 
-يبدأ الرابط الذي تتابعه الآن بطلب GET عادي ما لم تمرّر بيانات الطلب صراحة. ما زالت الإعدادات المشتركة الأخرى، مثل الجلسة وProxy ودوال callback، تتبع قواعد التوريث الحالية.
+تأخذ `sid` و`callback` و`priority` فقط قيم الطلب المرتبط افتراضيًا عند تمرير `""` و`None` و`None` على الترتيب. تتجاوز القيمة الصريحة `priority=0` أولوية الطلب السابق. تبدأ البيانات الوصفية فارغة، وتكون القيمة الافتراضية لـ`dont_filter` هي `False`.
 
-إذا كان كودك القديم يعتمد على بيانات POST الموروثة، غيّر:
+يرسل الرابط الذي تتابعه طلب GET ما لم تمرّر طريقة أخرى. إذا كان كودك القديم يعتمد على خيارات طلب أو بيانات وصفية موروثة، غيّر:
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 إلى:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-مرّر `params` صراحة أيضًا عندما يحتاج إليها الطلب التالي. اترك عميل HTTP يحسب `Content-Length` الجديد.
+مرّر فقط الخيارات والبيانات الوصفية التي يحتاج إليها الطلب التالي. مرّر `params` صراحة أيضًا عند الحاجة، واترك عميل HTTP يحسب `Content-Length`. ما زالت إعدادات الجلسة المشتركة وملفات تعريف الارتباط المخزنة تُطبّق.
+
+يظل تمرير Referer مفعّلًا: تضبط الدالة عنوان URL للاستجابة الحالية في `Referer` وتضبط `google_search=False`. استخدم `referer_flow=False` لمنعها من إضافة هاتين القيمتين؛ تظل القيم الافتراضية للجلسة مطبّقة.
+
+راجع [الطلبات والاستجابات](spiders/requests-responses.md) لمزيد من الأمثلة.
+
+### جهّز محتوى الرفع قبل الإرسال {#prepare-upload-bodies-before-sending}
+
+يؤدي تمرير كائنات الملفات أو `BytesIO` أو أدوات التكرار عبر `data` أو `content` الآن إلى الخطأ `TypeError`. تُرفض أيضًا كائنات `multipart` والخيار `files`. ينطبق ذلك على `Fetcher` و`AsyncFetcher`، والوضعين المتزامن وغير المتزامن في `FetcherSession`، وطلبات Spider. تظل النماذج العادية و`json` مدعومة.
+
+اقرأ المحتوى أو رمّزه أولًا، ثم مرّر bytes المحتوى عبر `content` مع `Content-Type` المطابق:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+يُحفظ المحتوى كاملًا في الذاكرة. جهّزه مرة واحدة وأعد استخدامه للطلبات المتكررة، حتى تستخدم تصفية الطلبات المكررة والتخزين المؤقت البصمة نفسها. تؤدي نقاط الاستئناف القديمة التي تحتوي على محتوى متدفق أيضًا إلى الخطأ `TypeError` عند تحميلها؛ ابدأ زحفًا جديدًا بمحتوى جاهز.
+
+راجع [رفع الملفات](fetching/static.md#file-uploads).
 
 ### راجع بصمات الطلبات وحالة الزحف المحفوظة {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ yield response.follow("/next", method="POST", json={"page": 2})
 
 توسّع بيانات النماذج في القواميس الآن قيم القوائم وtuples إلى مفاتيح متكررة. مثلًا، ترسل `data={"tag": ["a", "b"]}` القيمة `tag=a&tag=b`. لا يُرسل المفتاح إذا كانت قيمته قائمة فارغة. تُضاف الترويسة الافتراضية `Content-Type: application/x-www-form-urlencoded` إذا لم توفّرها.
 
-إذا كنت تحتاج إلى تنسيق إرسال مختلف، مرّر نصًا أو bytes مرمّزة صراحة. تحتفظ `json` و`content` الخام وعمليات رفع multipart بطريقة معالجة محتواها. قيم `None` **لا تُحذف** من بيانات النماذج أو معاملات الاستعلام؛ وتظل النص `None`.
+إذا كنت تحتاج إلى تنسيق إرسال مختلف، مرّر نصًا أو bytes مرمّزة صراحة. تحتفظ `json` و`content` الخام بطريقة معالجة محتواها. قيم `None` **لا تُحذف** من بيانات النماذج أو معاملات الاستعلام؛ وتظل النص `None`.
 
 تتجاوز ترويسات HTTP لكل طلب الآن ترويسات الجلسة بصرف النظر عن حالة الأحرف. تستبدل ترويسة الطلب المسماة `authorization` ترويسة الجلسة `Authorization` بدلًا من إرسال الاثنتين. احذف الكود الذي كان يعالج تكرار أسماء الترويسات.
 

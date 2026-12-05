@@ -29,6 +29,15 @@ The Scrapling MCP Server provides seventeen tools for web scraping and browser i
 
 State files are stored on the machine running the MCP server. They do not include `sessionStorage`, open tabs or browser settings.
 
+`SCRAPLING_STATE_DIR` is read once when browser fetchers are imported. Set it before importing fetchers or starting the MCP server. If unset or empty, the folder is `.scrapling_sessions/` under the working directory at import. Later environment or working-directory changes have no effect. Saving or loading creates the chosen folder and missing parents. For a custom folder:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Pass a file name only, such as `path="login.json"`, to either state tool. File names follow the server host's path rules. Both the supplied and resolved file names must end in `.json` (case-insensitive). Links that resolve outside the state folder are rejected. The same rules apply to the Python session methods `save_state()` and `load_state()`.
+
 #### 🎯 Fetching Through a Session
 - **`browser_fetch`**: Render JavaScript and scrape a single URL through an open stealthy browser session, with fingerprint spoofing and Cloudflare Turnstile/Interstitial bypass. It can also capture a structured page snapshot with element references, positions, and sizes, helping the AI identify controls and plan mouse actions.
 - **`session_make_request`**: Make fast HTTP requests with any method (GET, POST, PUT, DELETE), browser fingerprint impersonation, matching browser headers, and HTTP/3 support. Reuse cookies, connections, and the browser fingerprint through a session opened with `open_request_session`.
@@ -186,29 +195,26 @@ Restart the client after adding the server.
 
 The `browser_fetch_once` and `browser_open` tools can use a custom Chromium-compatible browser executable instead of the bundled Chromium. This is useful for custom browser builds or lightweight browser engines.
 
-To configure it once for the whole MCP server, pass the executable path when starting the server:
+Set the `SCRAPLING_EXECUTABLE_PATH` environment variable to the absolute path of the browser executable before starting the server.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-In a Claude Desktop configuration, add the option to the server arguments:
+In Claude Desktop, set the variable in the server's `env` section.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-You can also set the `SCRAPLING_EXECUTABLE_PATH` environment variable before starting the server. The AI can still choose a different browser executable for a single fetch with `browser_fetch_once` or when opening a session with `browser_open`.
 
 ### Connecting to Remote Browsers
 
@@ -226,7 +232,7 @@ That one is reached with `cdp_url="http://localhost:9222"`, or with the host's a
 
 **Notes:**
 
-* The browser is already running, so options that only apply while launching one are ignored for CDP sessions: `headless`, `real_chrome`, and `executable_path` (including the server-wide default above).
+* CDP sessions connect to a running browser, so `headless`, `real_chrome`, and `SCRAPLING_EXECUTABLE_PATH` have no effect.
 * Your AI agent can start a fresh session or reuse an existing one to work with sites where you're already logged in.
 * Scrapling cleans up fresh sessions when the task ends. When reusing a session, it keeps the browser and your existing tabs open and closes only the tabs it created.
 

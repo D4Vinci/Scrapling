@@ -13,11 +13,13 @@ description: "Scrapling v0.4.15 から v0.5 に移行します。ブラウザの
 | --- | --- |
 | `DynamicFetcher`、`DynamicSession`、`AsyncDynamicSession` | 対応するステルスクラスを使います。 |
 | Python のブラウザ呼び出しの `cdp_url` | `RemoteSession` または `AsyncRemoteSession` を使います。 |
+| Python や MCP の `executable_path`、または CLI の `--executable-path` | `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"` のように、ブラウザの実行ファイルの絶対パスを環境変数に設定します。 |
 | `capture_xhr` または `response.captured_xhr` | `record_requests=True` を設定したブラウザセッションと `session.network` を使います。 |
 | `keep_cdata` | パーサーと Fetcher の設定から削除します。 |
 | `scrapling extract stealthy-fetch` またはシェルの `stealthy_fetch()` | 代わりに `fetch` を使います。 |
 | MCP ツール | ツール名、スクリーンショットの呼び出し、セッション作成時のレスポンス処理を更新します。 |
-| POST またはクエリパラメーター付きリクエストの後の `response.follow()` | 必要な場合は、メソッド、クエリ、ボディを再度渡します。 |
+| リクエストオプションやメタデータの継承に依存する `response.follow()` | 必要なオプションと選んだメタデータを明示的に渡します。 |
+| `data` や `content` に渡すストリーム、または `multipart` オブジェクト | ボディのバイト列を用意し、`Content-Type` とともに `content` で渡します。 |
 | 保存済みのクロールチェックポイントやレスポンスキャッシュ | リクエストが変更されたフィンガープリント入力を使う場合は、新しいクロールを始めます。 |
 | `robots_txt_obey=True` | robots.txt の取得失敗に対応します。取得に失敗すると、そのドメインのクロールがブロックされるようになりました。 |
 
@@ -256,13 +258,13 @@ Python の連携コードも、削除された `BrowserSessionType` のインポ
 
 ## Spider と HTTP リクエスト {#spiders-and-http-requests}
 
-### リンクをたどるときにリクエストデータを再度渡す {#pass-request-data-again-when-following-a-link}
+### リンクをたどるときにリクエストオプションとメタデータを渡す {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` は、前のリクエストから `method`、`params`、`data`、`json`、`files`、`multipart` をコピーしなくなりました。また、`headers` と `extra_headers` から継承された `Content-Length` ヘッダーも削除します。
+`response.follow()` は、新しい `Request` を作るようになりました。前のリクエストの取得オプションをコピーせず、`response.meta` もマージしません。対象には、ヘッダー、Cookie、認証、プロキシ設定、タイムアウト、ブラウザオプション、メソッド、クエリパラメーター、ボディが含まれます。この規則は、同じサイト内のリンクと別のサイトへのリンクの両方に適用されます。
 
-リンクをたどるときは、リクエストデータを明示的に渡さない限り、通常の GET リクエストになります。セッション、プロキシ、コールバックなど、ほかの共有設定は既存の継承規則に従います。
+関連付けられたリクエストの値をデフォルトに使うのは `sid`、`callback`、`priority` だけです。それぞれ `""`、`None`、`None` を渡した場合に、その値を使います。`priority=0` を明示すると、親の優先度を上書きします。メタデータは空で始まり、`dont_filter` のデフォルトは `False` です。
 
-古いコードが継承された POST データに依存していた場合は、次のコードを変更してください。
+リンクをたどるときは、別のメソッドを渡さない限り GET を送信します。古いコードがリクエストオプションやメタデータの継承に依存していた場合は、次のコードを変更してください。
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 変更後：
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-次のリクエストで `params` が必要な場合も、明示的に渡してください。新しい `Content-Length` の計算は HTTP クライアントに任せてください。
+次のリクエストに必要なオプションとメタデータだけを渡してください。`params` が必要な場合も明示的に渡し、`Content-Length` の計算は HTTP クライアントに任せてください。共有セッションの設定と保存済み Cookie は引き続き適用されます。
+
+Referer の引き継ぎは引き続き有効です。このヘルパーは現在のレスポンス URL を `Referer` に設定し、`google_search=False` を設定します。これらの値を追加しないようにするには、`referer_flow=False` を使ってください。セッションのデフォルト設定は引き続き適用されます。
+
+ほかの例は[リクエストとレスポンス](spiders/requests-responses.md)を参照してください。
+
+### 送信前にアップロードするボディを用意する {#prepare-upload-bodies-before-sending}
+
+`data` または `content` にファイルオブジェクト、`BytesIO`、イテレーターを渡すと、`TypeError` が発生するようになりました。`multipart` オブジェクトと `files` オプションも拒否されます。これは `Fetcher`、`AsyncFetcher`、`FetcherSession` の同期・非同期モード、Spider のリクエストに適用されます。通常のフォームデータと `json` は引き続き使えます。
+
+先にボディを読み込むかエンコードしてから、そのバイト列を適切な `Content-Type` とともに `content` で渡してください。
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+ボディ全体がメモリに保持されます。同じリクエストを繰り返す場合は、ボディを一度用意して再利用してください。重複除去とキャッシュに同じフィンガープリントを使えます。ストリーム形式のボディを含む古いチェックポイントも、読み込むと `TypeError` が発生します。用意したボディを使って新しいクロールを始めてください。
+
+[ファイルのアップロード](fetching/static.md#file-uploads)を参照してください。
 
 ### リクエストのフィンガープリントと保存済みクロール状態を確認する {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ yield response.follow("/next", method="POST", json={"page": 2})
 
 辞書形式のフォームデータでは、リストとタプルの値が同じキーの繰り返しに展開されるようになりました。たとえば `data={"tag": ["a", "b"]}` は `tag=a&tag=b` を送信します。空のリストでは、そのキーの項目は送信されません。Content-Type を指定していない場合は、デフォルトの `Content-Type: application/x-www-form-urlencoded` が追加されます。
 
-別の送信形式が必要な場合は、明示的にエンコードした文字列またはバイト列を渡してください。`json`、生の `content`、multipart アップロードは、それぞれのボディ処理を維持します。フォームデータやクエリパラメーターの `None` 値は**削除されません**。文字列 `None` のまま残ります。
+別の送信形式が必要な場合は、明示的にエンコードした文字列またはバイト列を渡してください。`json` と生の `content` は、それぞれのボディ処理を維持します。フォームデータやクエリパラメーターの `None` 値は**削除されません**。文字列 `None` のまま残ります。
 
 リクエストごとの HTTP ヘッダーは、大文字と小文字に関係なくセッションのヘッダーを上書きするようになりました。`authorization` というリクエストヘッダーは、セッションの `Authorization` と両方送信されるのではなく、それを置き換えます。ヘッダー名の重複を回避していたコードを削除してください。
 

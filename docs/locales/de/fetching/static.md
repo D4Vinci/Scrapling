@@ -49,7 +49,7 @@ Alle Methoden zum Senden von Anfragen teilen einige Argumente. Diese erklären w
     2. Die verfügbaren Browser und Versionen erscheinen automatisch in der Autovervollständigung des Arguments. Sie werden mit jedem Update von `curl_cffi` aktualisiert.<br/>
     3. Wenn `impersonate` oder `stealthy_headers` aktiviert ist, erzeugen die Fetcher automatisch echte Browser-Header passend zur verwendeten Browserversion.
 
-Für weitere Anpassungen können Sie jeder Methode außerdem die von `curl_cffi` unterstützten Argumente übergeben, die sie nicht bereits selbst anbietet.
+Sie können weitere Anfrageoptionen von `curl_cffi` übergeben, mit Ausnahme von Streams als Anfrage-Body und `multipart`. Unter [Datei-Uploads](#file-uploads) erfahren Sie, wie Sie vorbereitete Bytes senden.
 
 ### Zeichenkodierung {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Datei-Uploads {#file-uploads}
+
+Lesen Sie Dateien vor dem Senden ein. Dateiobjekte, `BytesIO` und Iteratoren lösen einen `TypeError` aus, wenn Sie diese über `data` oder `content` übergeben. Das gilt auch für `multipart`-Objekte. Normale Formulardaten und `json` funktionieren weiterhin.
+
+Für einen Upload einer unverarbeiteten Datei senden Sie die Datei-Bytes mit dem passenden Inhaltstyp.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Dieselben Argumente funktionieren mit `AsyncFetcher`, beiden Modi von `FetcherSession` und Spider-Anfragen.
+
+Der gesamte Upload wird im Arbeitsspeicher gehalten. Bereiten Sie den Body einmal vor und verwenden Sie ihn für wiederholte Anfragen erneut, damit die Duplikatfilterung und der Cache denselben Fingerprint verwenden können.
 
 ## Sitzungen verwalten {#session-management}
 

@@ -126,9 +126,10 @@ Scrapling provides many options with this fetcher and its session classes.
 |      retry_delay      | Seconds to wait between retry attempts. Defaults to 1.                                                                                                                                                                              |    ✔️    |
 |    record_requests    | Keep completed requests and saved responses in `session.network`. Session-only; defaults to `False`.                                                                                                                                |    ✔️    |
 | max_recorded_requests | Maximum retained request entries per session; defaults to 1,000. Saved bodies also have fixed size limits.                                                                                                                          |    ✔️    |
-|    executable_path    | Absolute path to a custom browser executable to use instead of the bundled Chromium. Useful for non-standard installations or custom browser builds.                                                                                |    ✔️    |
 
 In session classes, all these arguments can be set globally for the session. Still, you can configure each request individually by passing some of the arguments here that can be configured on the browser tab level like: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy`, and `selector_config`.
+
+To use a custom Chromium-compatible browser, set the `SCRAPLING_EXECUTABLE_PATH` environment variable to the absolute path of its executable.
 
 **Notes:**
 
@@ -197,6 +198,14 @@ Versions 0.3.2 to 0.4.14 closed every tab after its request because reusing tabs
 
 Use `save_state(path)` to save cookies, local storage and IndexedDB to a JSON file. Use `load_state(path)` to restore that file in another session, or replace the current session's stored state. Both methods accept a string or `pathlib.Path` and return `None`. The format is compatible with Playwright's storage state files.
 
+`SCRAPLING_STATE_DIR` is read once when browser fetchers are imported. Set it before importing fetchers or starting the MCP server. If unset or empty, the folder is `.scrapling_sessions/` under the working directory at import. Later environment or working-directory changes have no effect. Saving or loading creates the chosen folder and missing parents. For a custom folder:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Pass a file name only, such as `"state.json"` or `pathlib.Path("state.json")`, without a directory path. Both the supplied and resolved file names must end in `.json` (case-insensitive). Links that resolve outside the state folder are rejected. These rules apply to sync and async browser sessions, including remote sessions, and to the MCP state tools.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -226,7 +235,7 @@ async def restore_session():
 
 These methods save and restore only the shared browser context. They do not affect temporary per-request proxy contexts. Sessions with `proxy_rotator` have no shared context, so these methods raise `RuntimeError`. A fixed session `proxy` works as usual.
 
-The file does not contain `sessionStorage`, open tabs or browser settings. Saving overwrites the file; its parent directory must exist. File and JSON errors are raised to the caller.
+The file does not contain `sessionStorage`, open tabs or browser settings. Saving overwrites the file in the configured state folder. File and JSON errors are raised to the caller.
 
 ### Session Benefits
 

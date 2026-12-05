@@ -49,7 +49,7 @@ Toutes les méthodes de requête partagent ces arguments :
     2. Les navigateurs et leurs versions apparaissent dans l’autocomplétion de l’argument et sont actualisés à chaque mise à jour de `curl_cffi`.<br/>
     3. Si `impersonate` ou `stealthy_headers` est activé, les fetchers génèrent des en-têtes réels correspondant à la version du navigateur utilisée.
 
-Pour d’autres réglages, vous pouvez passer à chaque méthode les arguments acceptés par `curl_cffi` qu’elle ne gère pas déjà.
+Vous pouvez transmettre les autres options de requête de `curl_cffi`, sauf les corps sous forme de flux et `multipart`. Consultez [Envoi de fichiers](#file-uploads) pour envoyer des octets préparés.
 
 ### Encodage du texte {#text-encoding}
 
@@ -176,6 +176,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Envoi de fichiers {#file-uploads}
+
+Lisez les fichiers avant de les envoyer. Les objets fichiers, `BytesIO` et les itérateurs transmis via `data` ou `content` provoquent une erreur `TypeError`, tout comme les objets `multipart`. Les données de formulaire classiques et `json` fonctionnent toujours.
+
+Pour envoyer un fichier brut, transmettez ses octets avec le type de contenu correspondant.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Les mêmes arguments fonctionnent avec `AsyncFetcher`, les deux modes de `FetcherSession` et les requêtes de spider.
+
+Le contenu envoyé est conservé en entier en mémoire. Préparez le corps une fois et réutilisez-le pour les requêtes répétées afin que le filtrage des doublons et le cache puissent utiliser la même empreinte.
 
 ## Gestion des sessions {#session-management}
 

@@ -42,6 +42,15 @@ Der MCP-Server von Scrapling bietet siebzehn Werkzeuge für Web Scraping und Bro
 
 Die Zustandsdateien liegen auf dem Rechner, auf dem der MCP-Server läuft. Sie enthalten weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen.
 
+`SCRAPLING_STATE_DIR` wird einmal beim Import der Browser-Fetcher gelesen. Setzen Sie die Variable vor diesem Import oder vor dem Start des MCP-Servers. Ist sie nicht gesetzt oder leer, wird `.scrapling_sessions/` im Arbeitsverzeichnis zum Importzeitpunkt verwendet. Spätere Änderungen an der Umgebung oder am Arbeitsverzeichnis haben keine Wirkung. Beim Speichern oder Laden werden der gewählte Ordner und fehlende übergeordnete Ordner erstellt. Für einen eigenen Ordner:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Übergeben Sie nur einen Dateinamen an eines der beiden Zustandswerkzeuge, etwa `path="login.json"`. Für Dateinamen gelten die Pfadregeln des Betriebssystems auf dem Server. Sowohl der angegebene als auch der aufgelöste Dateiname muss auf `.json` enden, unabhängig von der Groß- und Kleinschreibung. Links, die auf ein Ziel außerhalb des Zustandsordners zeigen, werden abgelehnt. Dieselben Regeln gelten für die Python-Sitzungsmethoden `save_state()` und `load_state()`.
+
 #### 🎯 Seiten in einer Sitzung abrufen {#fetching-through-a-session}
 
 - **`browser_fetch`**: Führt JavaScript aus und extrahiert Daten einer URL in einer offenen Stealthy-Browser-Sitzung. Es unterstützt das Nachbilden von Fingerprints und das Umgehen von Cloudflare Turnstile und Interstitial. Es kann auch eine strukturierte Seitenansicht mit Referenzen, Positionen und Größen der Elemente erstellen. Damit kann die KI Bedienelemente erkennen und Mausaktionen planen.
@@ -204,29 +213,26 @@ Beenden Sie die Anwendung nach dem Hinzufügen des Servers vollständig und star
 
 Die Werkzeuge `browser_fetch_once` und `browser_open` können statt des mitgelieferten Chromium eine eigene ausführbare Browser-Datei verwenden, die mit Chromium kompatibel ist. Das eignet sich für angepasste Browser-Versionen oder schlanke Browser-Engines.
 
-Um dies einmal für den gesamten MCP-Server festzulegen, übergeben Sie beim Start den Pfad zur ausführbaren Datei:
+Setzen Sie vor dem Start des Servers die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` auf den absoluten Pfad zur ausführbaren Browserdatei.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Fügen Sie die Option in der Konfiguration von Claude Desktop zu den Server-Argumenten hinzu:
+Setzen Sie die Variable in Claude Desktop im Abschnitt `env` der Serverkonfiguration.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-Sie können vor dem Start auch die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` setzen. Die KI kann weiterhin eine andere Browser-Datei für einen einzelnen Abruf mit `browser_fetch_once` oder beim Öffnen einer Sitzung mit `browser_open` wählen.
 
 ### Mit entfernten Browsern verbinden {#connecting-to-remote-browsers}
 
@@ -244,7 +250,7 @@ Verwenden Sie dafür `cdp_url="http://localhost:9222"` oder die Adresse des ande
 
 !!! note "Hinweise"
 
-    * Da der Browser bereits läuft, ignorieren CDP-Sitzungen Optionen, die nur beim Start gelten: `headless`, `real_chrome` und `executable_path`, einschließlich des oben beschriebenen Server-Standardwerts.<br/>
+    * CDP-Sitzungen verbinden sich mit einem laufenden Browser. Daher haben `headless`, `real_chrome` und `SCRAPLING_EXECUTABLE_PATH` keine Wirkung.<br/>
     * Ihr KI-Agent kann eine neue Sitzung starten oder eine vorhandene wiederverwenden, um auf Websites zu arbeiten, bei denen Sie bereits angemeldet sind.
     * Scrapling schließt neue Sitzungen, wenn die Aufgabe beendet ist. Beim Wiederverwenden einer Sitzung bleiben der Browser und Ihre vorhandenen Tabs offen. Nur die von Scrapling erstellten Tabs werden geschlossen.
 

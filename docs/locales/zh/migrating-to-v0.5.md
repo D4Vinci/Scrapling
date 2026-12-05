@@ -13,11 +13,13 @@ description: "从 Scrapling v0.4.15 升级到 v0.5。更新浏览器导入、网
 | --- | --- |
 | `DynamicFetcher`、`DynamicSession` 或 `AsyncDynamicSession` | 使用对应的隐身类。 |
 | Python 浏览器调用中的 `cdp_url` | 使用 `RemoteSession` 或 `AsyncRemoteSession`。 |
+| Python 或 MCP 中的 `executable_path`，或命令行中的 `--executable-path` | 将环境变量设为浏览器可执行文件的绝对路径，例如 `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`。 |
 | `capture_xhr` 或 `response.captured_xhr` | 使用启用了 `record_requests=True` 的浏览器会话和 `session.network`。 |
 | `keep_cdata` | 从解析器和 Fetcher 设置中移除。 |
 | `scrapling extract stealthy-fetch` 或 Shell 中的 `stealthy_fetch()` | 改用 `fetch`。 |
 | MCP 工具 | 更新工具名称、截图调用，以及会话创建响应的处理方式。 |
-| 在 POST 请求或带查询参数的请求后使用 `response.follow()` | 需要时再次传入方法、查询参数和请求体。 |
+| 依赖继承的请求选项或元数据的 `response.follow()` | 显式传入所需的选项和选定的元数据。 |
+| `data` 或 `content` 中的流对象，或 `multipart` 对象 | 准备请求体字节，通过 `content` 传入，并设置 `Content-Type`。 |
 | 已保存的抓取检查点或响应缓存 | 如果请求使用了已变化的指纹输入，请开始新的抓取。 |
 | `robots_txt_obey=True` | 处理 robots.txt 获取失败的情况。现在这会阻止对该域名的抓取。 |
 
@@ -256,13 +258,13 @@ Python 集成还必须停止导入已被移除的 `BrowserSessionType`。`Sessio
 
 ## 爬虫和 HTTP 请求 {#spiders-and-http-requests}
 
-### 跟随链接时重新传入请求数据 {#pass-request-data-again-when-following-a-link}
+### 跟随链接时传入请求选项和元数据 {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` 不再从上一个请求复制 `method`、`params`、`data`、`json`、`files` 或 `multipart`。它还会从 `headers` 和 `extra_headers` 中移除继承的 `Content-Length` 请求头。
+`response.follow()` 现在会创建一个新的 `Request`。它不再复制上一个请求的抓取选项，也不再合并 `response.meta`。这包括请求头、Cookie、身份验证、代理设置、超时、浏览器选项、方法、查询参数和请求体。此规则同时适用于站内链接和跨站链接。
 
-跟随链接现在默认发起普通 GET 请求，除非显式传入请求数据。会话、代理和回调等其他共享设置仍遵循现有的继承规则。
+只有 `sid`、`callback` 和 `priority` 会默认使用所关联请求的值，条件是分别传入 `""`、`None` 和 `None`。显式传入 `priority=0` 会覆盖父请求的优先级。元数据初始为空，`dont_filter` 默认为 `False`。
 
-如果旧代码依赖继承的 POST 数据，请将：
+跟随链接会发送 GET 请求，除非传入其他方法。如果旧代码依赖继承的请求选项或元数据，请将：
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 改为：
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-如果下一个请求需要 `params`，也要显式传入。让 HTTP 客户端计算新的 `Content-Length`。
+只传入下一个请求所需的选项和元数据。需要 `params` 时也要显式传入，并让 HTTP 客户端计算 `Content-Length`。共享会话设置和已保存的 Cookie 仍然适用。
+
+Referer 传递仍然启用：此辅助方法会将当前响应 URL 设置为 `Referer`，并设置 `google_search=False`。使用 `referer_flow=False` 可阻止它添加这些值；会话默认值仍然适用。
+
+更多示例请参阅[请求和响应](spiders/requests-responses.md)。
+
+### 发送前准备上传请求体 {#prepare-upload-bodies-before-sending}
+
+现在，通过 `data` 或 `content` 传入文件对象、`BytesIO` 或迭代器会引发 `TypeError`。`multipart` 对象和 `files` 选项也会被拒绝。这适用于 `Fetcher`、`AsyncFetcher`、`FetcherSession` 的同步和异步模式，以及爬虫请求。普通表单和 `json` 仍可使用。
+
+请先读取或编码请求体，再通过 `content` 传入字节数据，并设置匹配的 `Content-Type`：
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+整个请求体会保存在内存中。请准备一次请求体，并在重复请求时复用，以便去重和缓存使用相同的指纹。包含流式请求体的旧检查点在加载时也会引发 `TypeError`；请使用准备好的请求体开始新的抓取。
+
+请参阅[文件上传](fetching/static.md#file-uploads)。
 
 ### 检查请求指纹和已保存的抓取状态 {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ yield response.follow("/next", method="POST", json={"page": 2})
 
 字典形式的表单数据现在会将列表和元组值展开为重复的键。例如，`data={"tag": ["a", "b"]}` 会发送 `tag=a&tag=b`。空列表不会为该键发送任何条目。如果未提供 Content-Type，会添加默认值 `Content-Type: application/x-www-form-urlencoded`。
 
-如果需要其他传输格式，请显式传入编码后的字符串或字节。`json`、原始 `content` 和 multipart 上传仍使用各自的请求体处理方式。表单数据或查询参数中的 `None` 值**不会被移除**；它们仍是字符串 `None`。
+如果需要其他传输格式，请显式传入编码后的字符串或字节。`json` 和原始 `content` 仍使用各自的请求体处理方式。表单数据或查询参数中的 `None` 值**不会被移除**；它们仍是字符串 `None`。
 
 单个请求的 HTTP 请求头现在会覆盖会话请求头，不区分大小写。名为 `authorization` 的请求头会替换会话中的 `Authorization`，而不是同时发送两者。请移除用于处理重复请求头名称的代码。
 

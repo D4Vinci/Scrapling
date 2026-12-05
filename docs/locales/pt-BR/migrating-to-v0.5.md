@@ -13,11 +13,13 @@ Este guia cobre as mudanças que você precisa verificar ao passar da **v0.4.15 
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` ou `AsyncDynamicSession` | Use a classe de navegação furtiva correspondente. |
 | `cdp_url` nas chamadas de navegador em Python | Use `RemoteSession` ou `AsyncRemoteSession`. |
+| `executable_path` no Python ou no MCP, ou `--executable-path` na linha de comando | Defina a variável de ambiente com o caminho absoluto do executável do navegador, por exemplo com `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` ou `response.captured_xhr` | Use uma sessão de navegador com `record_requests=True` e `session.network`. |
 | `keep_cdata` | Remova das configurações do parser e do fetcher. |
 | `scrapling extract stealthy-fetch` ou `stealthy_fetch()` do shell | Use `fetch` no lugar. |
 | Ferramentas MCP | Atualize os nomes das ferramentas, as chamadas de captura de tela e o tratamento da resposta de criação de sessão. |
-| `response.follow()` após um POST ou uma solicitação com parâmetros de consulta | Passe o método, a consulta e o corpo novamente quando precisar deles. |
+| `response.follow()` com opções de solicitação ou metadados herdados | Passe explicitamente as opções necessárias e os metadados selecionados. |
+| Fluxos em `data` ou `content`, ou objetos `multipart` | Prepare os bytes do corpo e passe-os por `content` com `Content-Type`. |
 | Checkpoints de rastreamento ou caches de respostas salvos | Inicie um novo rastreamento se suas solicitações usarem os dados de entrada da impressão digital que mudaram. |
 | `robots_txt_obey=True` | Trate as falhas ao obter robots.txt, que agora bloqueiam o rastreamento daquele domínio. |
 
@@ -256,13 +258,13 @@ Veja o [guia MCP](ai/mcp-server.md) e a [referência da API](api-reference/mcp-s
 
 ## Spiders e solicitações HTTP {#spiders-and-http-requests}
 
-### Passe os dados da solicitação novamente ao seguir um link {#pass-request-data-again-when-following-a-link}
+### Passe as opções de solicitação e os metadados ao seguir um link {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` não copia mais `method`, `params`, `data`, `json`, `files` ou `multipart` da solicitação anterior. Também remove os cabeçalhos `Content-Length` herdados de `headers` e `extra_headers`.
+`response.follow()` agora cria um novo `Request`. Ele não copia mais as opções de busca da solicitação anterior nem mescla `response.meta`. Isso inclui cabeçalhos, cookies, autenticação, configurações de proxy, tempos limite, opções do navegador, método, parâmetros de consulta e corpo. A regra se aplica tanto a links do mesmo site quanto de outros sites.
 
-Um link seguido agora começa como uma solicitação GET simples, a menos que você passe os dados da solicitação explicitamente. Outras configurações compartilhadas, como a sessão, o proxy e os callbacks, ainda seguem as regras de herança existentes.
+Somente `sid`, `callback` e `priority` usam por padrão os valores da solicitação anexada quando passados como `""`, `None` e `None`, respectivamente. Um `priority=0` explícito substitui a prioridade da solicitação anterior. Os metadados começam vazios, e `dont_filter` usa `False` por padrão.
 
-Se seu código antigo dependia de dados POST herdados, troque:
+Ao seguir um link, a solicitação usa GET, a menos que você passe outro método. Se seu código antigo dependia de opções de solicitação ou metadados herdados, troque:
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 por:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-Passe `params` explicitamente também quando a próxima solicitação precisar deles. Deixe o cliente HTTP calcular o novo `Content-Length`.
+Passe apenas as opções e os metadados de que a próxima solicitação precisa. Passe `params` explicitamente também quando necessário e deixe o cliente HTTP calcular `Content-Length`. As configurações compartilhadas da sessão e os cookies salvos continuam sendo aplicados.
+
+O fluxo de Referer continua ativado: o método define a URL da resposta atual como `Referer` e define `google_search=False`. Use `referer_flow=False` para impedir a adição desses valores; os padrões da sessão continuam sendo aplicados.
+
+Veja [Solicitações e respostas](spiders/requests-responses.md) para mais exemplos.
+
+### Prepare os corpos dos uploads antes de enviar {#prepare-upload-bodies-before-sending}
+
+Objetos de arquivo, `BytesIO` e iteradores passados por `data` ou `content` agora geram `TypeError`. Objetos `multipart` e a opção `files` também são rejeitados. Isso se aplica a `Fetcher`, `AsyncFetcher`, aos dois modos de `FetcherSession` e às solicitações dos spiders. Formulários comuns e `json` continuam funcionando.
+
+Primeiro leia ou codifique o corpo e depois passe seus bytes por `content` com o `Content-Type` correspondente:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+O corpo inteiro fica na memória. Prepare-o uma vez e reutilize-o nas solicitações repetidas para que o filtro de duplicatas e o cache usem a mesma impressão digital. Checkpoints antigos que contêm corpos em fluxo também geram `TypeError` ao serem carregados; inicie um novo rastreamento com corpos preparados.
+
+Veja [Upload de arquivos](fetching/static.md#file-uploads).
 
 ### Verifique as impressões digitais das solicitações e o estado de rastreamento salvo {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ O resultado fica em cache durante todo o rastreamento. Corrija o problema de ace
 
 Dados de formulários em dicionários agora expandem valores de listas e tuplas em chaves repetidas. Por exemplo, `data={"tag": ["a", "b"]}` envia `tag=a&tag=b`. Uma lista vazia não envia nenhuma entrada para essa chave. O cabeçalho padrão `Content-Type: application/x-www-form-urlencoded` é adicionado quando você não fornece um.
 
-Se precisar de outro formato de envio, passe uma string ou bytes codificados explicitamente. `json`, `content` bruto e uploads multipart mantêm seu próprio tratamento do corpo. Valores `None` **não são removidos** dos dados de formulários ou parâmetros de consulta; eles continuam como a string `None`.
+Se precisar de outro formato de envio, passe uma string ou bytes codificados explicitamente. `json` e `content` bruto mantêm seu próprio tratamento do corpo. Valores `None` **não são removidos** dos dados de formulários ou parâmetros de consulta; eles continuam como a string `None`.
 
 Os cabeçalhos HTTP de cada solicitação agora substituem os cabeçalhos da sessão sem diferenciar maiúsculas de minúsculas. Um cabeçalho de solicitação chamado `authorization` substitui o `Authorization` da sessão em vez de enviar ambos. Remova o código que compensava nomes de cabeçalhos duplicados.
 

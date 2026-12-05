@@ -139,9 +139,10 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | retry_delay | 재시도 사이에 기다리는 초 단위 시간입니다. 기본값은 1입니다. | ✔️ |
 | record_requests | 완료된 요청과 저장된 응답을 `session.network`에 보관합니다. 세션 전용이며 기본값은 `False`입니다. | ✔️ |
 | max_recorded_requests | 세션별로 보관할 요청의 최대 개수입니다. 기본값은 1,000입니다. 저장하는 본문에는 고정된 크기 제한도 있습니다. | ✔️ |
-| executable_path | 함께 제공되는 Chromium 대신 사용할 브라우저 실행 파일의 절대 경로입니다. 일반적이지 않은 설치나 자체 브라우저 빌드에 유용합니다. | ✔️ |
 
 세션 클래스에서는 이 인수들을 세션 전체에 설정할 수 있습니다. 탭 단위로 적용할 수 있는 다음 인수는 요청마다 다르게 전달할 수도 있습니다: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy`, `selector_config`.
+
+기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
 
 !!! note "참고"
 
@@ -210,6 +211,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)`는 쿠키, 로컬 스토리지, IndexedDB를 JSON 파일에 저장합니다. `load_state(path)`는 다른 세션에 복원하거나 현재 세션의 저장 상태를 바꿉니다. 두 메서드는 문자열 또는 `pathlib.Path`를 받고 `None`을 반환합니다. 형식은 Playwright의 스토리지 상태 파일과 호환됩니다.
 
+`SCRAPLING_STATE_DIR`은 브라우저 fetcher를 가져올 때 한 번만 읽습니다. fetcher를 가져오거나 MCP 서버를 시작하기 전에 설정하세요. 설정되지 않았거나 비어 있으면 가져오는 시점의 작업 디렉터리 아래에 있는 `.scrapling_sessions/`를 사용합니다. 이후 환경 변수나 작업 디렉터리를 바꿔도 영향을 주지 않습니다. 저장하거나 불러올 때 선택한 폴더와 없는 상위 폴더를 생성합니다. 다른 폴더를 지정하려면 다음과 같이 설정하세요.
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` 또는 `pathlib.Path("state.json")`처럼 디렉터리 경로 없이 파일 이름만 전달하세요. 입력한 파일 이름과 링크를 해석한 파일 이름은 모두 `.json`으로 끝나야 하며 대소문자는 구분하지 않습니다. 상태 폴더 밖을 가리키는 링크는 거부됩니다. 이 규칙은 원격 세션을 포함한 동기 및 비동기 브라우저 세션과 MCP 상태 도구에 적용됩니다.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +248,7 @@ async def restore_session():
 
 이 메서드들은 공유 브라우저 컨텍스트만 저장하고 복원합니다. 요청별 프록시의 임시 컨텍스트에는 영향을 주지 않습니다. `proxy_rotator`를 사용하는 세션에는 공유 컨텍스트가 없으므로 `RuntimeError`가 발생합니다. 고정된 세션 `proxy`는 평소처럼 사용할 수 있습니다.
 
-파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 파일을 덮어쓰며, 상위 디렉터리는 미리 있어야 합니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
+파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 설정된 상태 폴더 안의 파일을 덮어씁니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
 
 ### 세션의 장점 {#session-benefits}
 
