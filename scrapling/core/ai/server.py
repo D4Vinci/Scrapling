@@ -69,8 +69,6 @@ _MCPImpersonateType = _BrowserProfile | List[_BrowserProfile] | None
 SessionType = Literal["stealthy", "static"]
 SessionExtractionType = Literal[extraction_types, "snapshot"]
 ScreenshotType = Literal["png", "jpeg"]
-MCP_EXECUTABLE_PATH_ENV = "SCRAPLING_EXECUTABLE_PATH"
-MCP_AUTH_TOKEN_ENV = "SCRAPLING_MCP_AUTH_TOKEN"  # nosec B105 - the name of the variable, not a token
 
 
 def _typed_dict_keys(typed_dict: Any) -> frozenset:
@@ -241,7 +239,7 @@ class ScraplingMCPServer:
             to the streamable-http transport.
         """
         self._sessions: Dict[str, _SessionEntry] = {}
-        self._auth_token = auth_token or environ.get(MCP_AUTH_TOKEN_ENV) or None
+        self._auth_token = auth_token or environ.get("SCRAPLING_MCP_AUTH_TOKEN") or None
 
     def _get_session(self, session_id: str, expected_type: List[SessionType]) -> _SessionEntry:
         """Look up an active session by ID and validate its type against the allowed types."""
@@ -1204,7 +1202,7 @@ class ScraplingMCPServer:
             raise ValueError(
                 f"Refusing to serve the MCP server over HTTP without authentication because anyone who can reach "
                 f"{host}:{port} would be able to use every tool, including fetching arbitrary URLs from this machine. "
-                f"Pass `--auth-token` (or set the {MCP_AUTH_TOKEN_ENV} environment variable) to require a bearer "
+                "Pass `--auth-token` (or set the SCRAPLING_MCP_AUTH_TOKEN environment variable) to require a bearer "
                 f"token, or `--no-auth` to serve it unauthenticated anyway."
             )
         else:

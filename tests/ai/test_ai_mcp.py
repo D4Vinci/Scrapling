@@ -18,7 +18,6 @@ from scrapling import __version__ as scrapling_version
 from scrapling.core._types import AsyncGenerator
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core.ai import (
-    MCP_AUTH_TOKEN_ENV,
     ScraplingMCPServer,
     ResponseModel,
     SessionInfo,
@@ -1084,14 +1083,14 @@ class TestMCPServerAuthentication:
     """Test how the authentication token and transport security reach the MCP server"""
 
     def test_no_token_leaves_auth_disabled(self, monkeypatch):
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         assert server._auth_token is None
         assert server._build_server("127.0.0.1", 8000).settings.auth is None
 
     def test_token_enables_auth(self, monkeypatch):
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         built = ScraplingMCPServer(auth_token=SHARED_KEY)._build_server("127.0.0.1", 8000)
 
         assert built.settings.auth is not None
@@ -1100,21 +1099,21 @@ class TestMCPServerAuthentication:
 
     def test_token_read_from_environment(self, monkeypatch):
         env_key, explicit_key = "from-env", "explicit"
-        monkeypatch.setenv(MCP_AUTH_TOKEN_ENV, env_key)
+        monkeypatch.setenv("SCRAPLING_MCP_AUTH_TOKEN", env_key)
 
         assert ScraplingMCPServer()._auth_token == env_key
         assert ScraplingMCPServer(auth_token=explicit_key)._auth_token == explicit_key
 
     def test_all_tools_are_registered_with_auth_enabled(self, monkeypatch):
         """MCPServer raises when `auth` and `token_verifier` are mismatched, so building must stay valid"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         built = ScraplingMCPServer(auth_token=SHARED_KEY)._build_server("0.0.0.0", 8000)
 
         assert {tool.name for tool in built._tool_manager.list_tools()} == MCP_TOOLS
 
     def test_http_without_a_token_refuses_to_serve(self, monkeypatch):
         """The streamable-http transport requires authentication unless the caller explicitly opts out"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with pytest.raises(ValueError, match="without authentication"):
@@ -1122,7 +1121,7 @@ class TestMCPServerAuthentication:
 
     def test_stdio_without_a_token_still_serves(self, monkeypatch):
         """stdio is only reachable by the program that started it, so it stays unauthenticated"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with patch.object(MCPServer, "run") as mocked_run:
@@ -1132,7 +1131,7 @@ class TestMCPServerAuthentication:
 
     def test_http_serves_unauthenticated_when_explicitly_allowed(self, monkeypatch):
         """`--no-auth` is the opt-out, and the server still warns that it's unprotected"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with patch.object(MCPServer, "run") as mocked_run:
@@ -1143,7 +1142,7 @@ class TestMCPServerAuthentication:
 
     def test_token_wins_over_the_opt_out(self, monkeypatch):
         """Passing both keeps authentication on instead of silently dropping the token"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer(auth_token=SHARED_KEY)
 
         with patch.object(MCPServer, "run") as mocked_run:
