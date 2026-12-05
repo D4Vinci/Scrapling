@@ -13,11 +13,13 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 |----------------------------------------------------------------------|------------------------------------------------------------------------------|
 | `DynamicFetcher`, `DynamicSession`, or `AsyncDynamicSession`         | Use the matching stealthy class.                                             |
 | `cdp_url` in Python browser calls                                    | Use `RemoteSession` or `AsyncRemoteSession`.                                 |
+| `executable_path` in Python or MCP, or `--executable-path` on the CLI | Set the environment variable to the absolute path of the browser executable, e.g. `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` or `response.captured_xhr`                             | Use a browser session with `record_requests=True` and `session.network`.     |
 | `keep_cdata`                                                         | Remove it from parser and fetcher settings.                                  |
 | `scrapling extract stealthy-fetch` or the shell's `stealthy_fetch()` | Use `fetch` instead.                                                         |
 | MCP tools                                                            | Update tool names, screenshot calls, and session creation response handling. |
-| `response.follow()` after a POST or a request with query parameters  | Pass the method, query, and body again when you need them.                   |
+| `response.follow()` with inherited request options or metadata       | Pass the needed options and selected metadata explicitly.                    |
+| Streams in `data` or `content`, or `multipart` objects                | Prepare body bytes and pass them through `content` with `Content-Type`.      |
 | Saved crawl checkpoints or response caches                           | Start a fresh crawl when your requests use the changed fingerprint inputs.   |
 | `robots_txt_obey=True`                                               | Handle robots.txt fetch failures, which now block crawling for that domain.  |
 
@@ -256,13 +258,13 @@ See the [MCP guide](ai/mcp-server.md) and [API reference](api-reference/mcp-serv
 
 ## Spiders and HTTP requests {#spiders-and-http-requests}
 
-### Pass request data again when following a link {#pass-request-data-again-when-following-a-link}
+### Pass request options and metadata when following a link {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` no longer copies `method`, `params`, `data`, `json`, `files`, or `multipart` from the previous request. It also removes inherited `Content-Length` headers from `headers` and `extra_headers`.
+`response.follow()` now creates a fresh `Request`. It no longer copies the previous request's fetch options or merges `response.meta`. This includes headers, cookies, authentication, proxy settings, timeouts, browser options, method, query parameters, and body. The rule applies to both same-site and cross-site links.
 
-A followed link now starts as a plain GET unless you pass request data explicitly. Other shared settings, such as the session, proxy, and callbacks, still follow the existing inheritance rules.
+Only `sid`, `callback`, and `priority` default to the attached request's values when passed as `""`, `None`, and `None`, respectively. An explicit `priority=0` overrides the parent priority. Metadata starts empty, and `dont_filter` defaults to `False`.
 
-If your old code relied on inherited POST data, change:
+A followed link sends a GET unless you pass another method. If your old code relied on inherited request options or metadata, change:
 
 ```python
 yield response.follow("/next")
@@ -271,10 +273,38 @@ yield response.follow("/next")
 to:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-Pass `params` explicitly too when the next request needs them. Let the HTTP client calculate the new `Content-Length`.
+Pass only the options and metadata the next request needs. Pass `params` explicitly too when needed, and let the HTTP client calculate `Content-Length`. Shared session settings and stored cookies still apply.
+
+Referer flow remains enabled: the helper sets the current response URL as `Referer` and sets `google_search=False`. Use `referer_flow=False` to stop it from adding those values; session defaults still apply.
+
+See [Requests and responses](spiders/requests-responses.md) for more examples.
+
+### Prepare upload bodies before sending {#prepare-upload-bodies-before-sending}
+
+File objects, `BytesIO`, and iterators passed through `data` or `content` now raise `TypeError`. `multipart` objects and the `files` option are also rejected. This applies to `Fetcher`, `AsyncFetcher`, both modes of `FetcherSession`, and spider requests. Normal forms and `json` still work.
+
+Read or encode the body first, then pass its bytes through `content` with the matching `Content-Type`:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+The full body is held in memory. Prepare it once and reuse it for repeated requests so duplicate filtering and caching use the same fingerprint. Old checkpoints that contain stream bodies also raise `TypeError` when loaded; start a fresh crawl with prepared bodies.
+
+See [File uploads](fetching/static.md#file-uploads).
 
 ### Check request fingerprints and saved crawl state {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -307,7 +337,7 @@ The result is cached for the whole crawl. Fix the robots.txt access problem and 
 
 Dictionary form data now expands list and tuple values into repeated keys. For example, `data={"tag": ["a", "b"]}` sends `tag=a&tag=b`. An empty list sends no entry for that key. A default `Content-Type: application/x-www-form-urlencoded` is added when you have not supplied one.
 
-If you need a different wire format, pass an explicitly encoded string or bytes. `json`, raw `content`, and multipart uploads keep their own body handling. `None` values are **not dropped** from form data or query parameters; they remain the string `None`.
+If you need a different wire format, pass an explicitly encoded string or bytes. `json` and raw `content` keep their own body handling. `None` values are **not dropped** from form data or query parameters; they remain the string `None`.
 
 Per-request HTTP headers now override session headers regardless of letter case. A request header named `authorization` replaces the session's `Authorization` instead of sending both. Remove code that worked around duplicate header names.
 

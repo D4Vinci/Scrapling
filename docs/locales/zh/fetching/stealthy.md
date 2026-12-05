@@ -139,9 +139,10 @@ StealthyFetcher 提供以下反机器人应对功能：
 | retry_delay | 重试之间的等待秒数，默认为 1。 | ✔️ |
 | record_requests | 在 `session.network` 中保留已完成的请求及保存的响应。仅用于会话，默认为 `False`。 | ✔️ |
 | max_recorded_requests | 每个会话保留的最大请求条目数，默认为 1,000。保存的响应体还受固定大小限制。 | ✔️ |
-| executable_path | 自定义浏览器可执行文件的绝对路径，用来替代自带的 Chromium。适用于特殊安装方式或自定义浏览器构建。 | ✔️ |
 
 在会话类中，可以为整个会话设置这些参数。部分标签页级设置还可以在每次请求中单独覆盖，包括 `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy` 和 `selector_config`。
+
+要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。
 
 !!! note "注意事项："
 
@@ -210,6 +211,14 @@ async def scrape_multiple_sites():
 
 使用 `save_state(path)` 把 Cookie、本地存储和 IndexedDB 保存到 JSON 文件。使用 `load_state(path)` 在另一个会话中恢复，或替换当前会话的已存储状态。两者都接受字符串或 `pathlib.Path`，并返回 `None`。文件格式与 Playwright 的存储状态文件兼容。
 
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+仅传入文件名，例如 `"state.json"` 或 `pathlib.Path("state.json")`，不要包含目录路径。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。这些规则适用于同步和异步浏览器会话，包括远程会话，也适用于 MCP 状态工具。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +248,7 @@ async def restore_session():
 
 这些方法只保存和恢复共享浏览器上下文，不影响单次代理请求的临时上下文。使用 `proxy_rotator` 的会话没有共享上下文，因此会抛出 `RuntimeError`。固定的会话 `proxy` 可以正常使用。
 
-文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖文件，其父目录必须已存在。文件和 JSON 错误会直接抛给调用方。
+文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖所配置状态目录中的文件。文件和 JSON 错误会直接抛给调用方。
 
 ### 会话的优点 {#session-benefits}
 

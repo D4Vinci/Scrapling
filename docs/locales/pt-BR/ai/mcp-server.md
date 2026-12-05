@@ -42,6 +42,15 @@ O servidor MCP do Scrapling oferece dezessete ferramentas para extrair dados web
 
 Os arquivos de estado ficam no computador que executa o servidor MCP. Eles não incluem `sessionStorage`, abas abertas nem configurações do navegador.
 
+`SCRAPLING_STATE_DIR` é lida uma vez ao importar os fetchers de navegador. Defina a variável antes de importá-los ou de iniciar o servidor MCP. Se não estiver definida ou estiver vazia, será usada `.scrapling_sessions/` no diretório de trabalho no momento da importação. Mudanças posteriores no ambiente ou no diretório de trabalho não têm efeito. Ao salvar ou carregar, a pasta escolhida e as pastas superiores que faltarem são criadas. Para escolher outra pasta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Passe apenas um nome de arquivo para qualquer uma das duas ferramentas de estado, como `path="login.json"`. Os nomes de arquivo seguem as regras de caminhos do sistema em que o servidor é executado. Tanto o nome informado quanto o nome resolvido devem terminar em `.json`, sem diferenciar maiúsculas de minúsculas. Links cujo destino fique fora da pasta de estado são rejeitados. As mesmas regras se aplicam aos métodos de sessão Python `save_state()` e `load_state()`.
+
 #### 🎯 Obter páginas por uma sessão {#fetching-through-a-session}
 
 - **`browser_fetch`**: Executa JavaScript e extrai dados de uma URL por uma sessão aberta de navegador Stealthy. Permite alterar a impressão digital do navegador e contornar Turnstile e Interstitial do Cloudflare. Também pode gerar um snapshot, uma visão estruturada da página com referências, posições e tamanhos dos elementos, para ajudar a IA a identificar controles e planejar ações do mouse.
@@ -204,29 +213,26 @@ Depois de adicionar o servidor, feche por completo e abra novamente o aplicativo
 
 As ferramentas `browser_fetch_once` e `browser_open` podem usar um executável de navegador compatível com Chromium no lugar do Chromium incluído. Isso é útil para versões próprias do navegador ou mecanismos mais leves.
 
-Para definir o executável uma só vez para todo o servidor MCP, passe o caminho ao iniciar o servidor:
+Antes de iniciar o servidor, defina a variável de ambiente `SCRAPLING_EXECUTABLE_PATH` com o caminho absoluto do executável do navegador.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Na configuração do Claude Desktop, adicione a opção aos argumentos do servidor:
+No Claude Desktop, defina a variável na seção `env` da configuração do servidor.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-Você também pode definir a variável de ambiente `SCRAPLING_EXECUTABLE_PATH` antes de iniciar o servidor. A IA ainda pode escolher outro executável para uma chamada a `browser_fetch_once` ou ao abrir uma sessão com `browser_open`.
 
 ### Conectar a navegadores remotos {#connecting-to-remote-browsers}
 
@@ -244,7 +250,7 @@ Nesse caso, conecte com `cdp_url="http://localhost:9222"`, ou com o endereço do
 
 !!! note "Notas"
 
-    * Como o navegador já está aberto, as sessões CDP ignoram opções que só se aplicam à inicialização: `headless`, `real_chrome` e `executable_path`, incluindo o padrão do servidor descrito acima.<br/>
+    * As sessões CDP se conectam a um navegador em execução, por isso `headless`, `real_chrome` e `SCRAPLING_EXECUTABLE_PATH` não têm efeito.<br/>
     * Seu agente de IA pode iniciar uma sessão nova ou reutilizar uma existente para trabalhar com sites nos quais você já fez login.
     * Scrapling fecha as sessões novas ao terminar a tarefa. Ao reutilizar uma sessão, mantém o navegador e suas abas existentes abertos e fecha apenas as abas que criou.
 

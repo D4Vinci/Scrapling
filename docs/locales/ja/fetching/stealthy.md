@@ -139,9 +139,10 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | retry_delay | 再試行の間に待つ秒数です。既定値は 1 です。 | ✔️ |
 | record_requests | 完了したリクエストと保存済みのレスポンスを `session.network` に保持します。セッション専用で、既定値は `False` です。 | ✔️ |
 | max_recorded_requests | セッションごとに保持するリクエストの最大件数です。既定値は 1,000 です。保存する本文には固定のサイズ制限もあります。 | ✔️ |
-| executable_path | 付属の Chromium の代わりに使うブラウザ実行ファイルの絶対パスです。標準とは異なるインストール先や、独自ビルドのブラウザを使う場合に役立ちます。 | ✔️ |
 
 セッションクラスでは、これらの引数をセッション全体に設定できます。また、タブ単位で設定できる引数を渡すと、リクエストごとに設定を変えられます。対象は `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy`、`selector_config` などです。
+
+独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 !!! note "補足"
 
@@ -210,6 +211,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)` で Cookie、ローカルストレージ、IndexedDB を JSON ファイルに保存します。`load_state(path)` で別のセッションに復元するか、現在のセッションの保存状態を置き換えます。どちらも文字列または `pathlib.Path` を受け取り、`None` を返します。形式は Playwright のストレージ状態ファイルと互換性があります。
 
+`SCRAPLING_STATE_DIR` はブラウザ用 fetcher のインポート時に一度だけ読み取られます。fetcher のインポート前、または MCP サーバーの起動前に設定してください。未設定または空の場合、インポート時の作業ディレクトリ内にある `.scrapling_sessions/` を使います。その後に環境変数や作業ディレクトリを変更しても影響しません。保存や読み込みの際に、選択したフォルダーと存在しない親フォルダーを作成します。別のフォルダーを指定するには、次のように設定します。
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` や `pathlib.Path("state.json")` のように、ディレクトリのパスを含まないファイル名だけを渡してください。指定したファイル名とリンク解決後のファイル名は、どちらも `.json` で終わる必要があります。大文字と小文字は区別しません。状態フォルダー外を指すリンクは拒否されます。この規則は、リモートセッションを含む同期・非同期のブラウザセッションと、MCP の状態ツールに適用されます。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +248,7 @@ async def restore_session():
 
 これらのメソッドは、共有ブラウザコンテキストだけを保存・復元します。リクエストごとの一時的なプロキシコンテキストには影響しません。`proxy_rotator` を使うセッションには共有コンテキストがないため、`RuntimeError` が発生します。セッションに固定の `proxy` を設定した場合は通常どおり動作します。
 
-ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時にはファイルを上書きします。親ディレクトリは事前に作成してください。ファイルや JSON のエラーは呼び出し元に伝わります。
+ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時には、設定した状態フォルダー内のファイルを上書きします。ファイルや JSON のエラーは呼び出し元に伝わります。
 
 ### セッションの利点 {#session-benefits}
 

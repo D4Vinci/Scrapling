@@ -1,4 +1,3 @@
-from os import environ
 from pathlib import Path
 from subprocess import check_output
 from sys import executable as python_executable
@@ -120,14 +119,14 @@ def __BuildRequest(headers: List[str], cookies: str, params: str, json: Optional
 def install(force):  # pragma: no cover
     if force or not __PACKAGE_DIR__.joinpath(".scrapling_dependencies_installed").exists():
         __Execute(
-            [python_executable, "-m", "playwright", "install", "chromium"],
+            [python_executable, "-m", "patchright", "install", "chromium"],
             "Installing browsers",
         )
         __Execute(
             [
                 python_executable,
                 "-m",
-                "playwright",
+                "patchright",
                 "install-deps",
                 "chromium",
             ],
@@ -160,12 +159,6 @@ def install(force):  # pragma: no cover
     "--port", type=int, default=8000, help="The port to use if streamable-http transport is enabled (Default: 8000)"
 )
 @option(
-    "--executable-path",
-    type=str,
-    default=None,
-    help="Path to a custom Chromium-compatible browser executable for browser-based MCP tools",
-)
-@option(
     "--auth-token",
     type=str,
     default=None,
@@ -186,10 +179,10 @@ def install(force):  # pragma: no cover
     help="Serve the streamable-http transport without authentication (not recommended). Without it, `--http` "
     "refuses to start unless a token is given",
 )
-def mcp(http, host, port, executable_path, auth_token, allowed_host, no_auth):
+def mcp(http, host, port, auth_token, allowed_host, no_auth):
     from scrapling.core.ai import ScraplingMCPServer
 
-    server = ScraplingMCPServer(executable_path=executable_path, auth_token=auth_token)
+    server = ScraplingMCPServer(auth_token=auth_token)
     try:
         server.serve(http, host, port, allowed_hosts=allowed_host, allow_unauthenticated=no_auth)
     except ValueError as e:
@@ -298,12 +291,6 @@ def _common_browser_options(f):
             is_flag=True,
             default=False,
             help="Extract only main content and sanitize hidden elements for AI consumption (default: False)",
-        ),
-        option(
-            "--executable-path",
-            type=str,
-            default=None,
-            help="Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.",
         ),
         option(
             "--extra-headers",
@@ -558,7 +545,6 @@ def __build_browser_kwargs(
     parsed_headers,
     dns_over_https,
     block_ads,
-    executable_path,
 ) -> Dict[str, Any]:
     """Build shared kwargs dict for browser-based commands."""
     kwargs: Dict[str, Any] = {
@@ -580,9 +566,6 @@ def __build_browser_kwargs(
         kwargs["proxy"] = proxy
     if parsed_headers:
         kwargs["extra_headers"] = parsed_headers
-    executable_path = executable_path or environ.get("SCRAPLING_EXECUTABLE_PATH") or None
-    if executable_path:
-        kwargs["executable_path"] = executable_path
     return kwargs
 
 
@@ -626,7 +609,6 @@ def fetch(
     allow_webgl,
     hide_canvas,
     ai_targeted,
-    executable_path,
     dns_over_https,
     block_ads,
 ):
@@ -646,7 +628,6 @@ def fetch(
         parsed_headers,
         dns_over_https,
         block_ads,
-        executable_path,
     )
     kwargs.update(
         {

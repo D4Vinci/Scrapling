@@ -42,6 +42,15 @@ El servidor MCP de Scrapling ofrece diecisiete herramientas para extraer datos w
 
 Los archivos de estado se guardan en el equipo donde se ejecuta el servidor MCP. No incluyen `sessionStorage`, las pestañas abiertas ni la configuración del navegador.
 
+`SCRAPLING_STATE_DIR` se lee una vez al importar los fetchers de navegador. Defínela antes de importarlos o de iniciar el servidor MCP. Si no está definida o está vacía, se usa `.scrapling_sessions/` dentro del directorio de trabajo en el momento de la importación. Los cambios posteriores del entorno o del directorio de trabajo no tienen efecto. Al guardar o cargar se crean la carpeta elegida y las carpetas superiores que falten. Para elegir otra carpeta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Pasa solo un nombre de archivo a cualquiera de las dos herramientas de estado, como `path="login.json"`. Los nombres de archivo siguen las reglas de rutas del sistema donde se ejecuta el servidor. Tanto el nombre indicado como el nombre resuelto deben terminar en `.json`, sin distinguir mayúsculas y minúsculas. Se rechazan los enlaces cuyo destino quede fuera de la carpeta de estado. Las mismas reglas se aplican a los métodos de sesión de Python `save_state()` y `load_state()`.
+
 #### 🎯 Obtener páginas mediante una sesión {#fetching-through-a-session}
 
 - **`browser_fetch`**: Ejecuta JavaScript y extrae datos de una URL a través de una sesión abierta de navegador Stealthy. Permite modificar la huella del navegador y superar Turnstile e Interstitial de Cloudflare. También puede obtener una vista estructurada de la página con referencias, posiciones y tamaños de los elementos para ayudar a la IA a identificar controles y planear acciones del ratón.
@@ -204,29 +213,26 @@ Después de añadir el servidor, cierra por completo y vuelve a abrir la aplicac
 
 Las herramientas `browser_fetch_once` y `browser_open` pueden usar un ejecutable de navegador compatible con Chromium en lugar del Chromium incluido. Esto resulta útil si usas versiones propias del navegador o motores ligeros.
 
-Para definirlo una sola vez para todo el servidor MCP, pasa la ruta del ejecutable al iniciar el servidor:
+Antes de iniciar el servidor, asigna la ruta absoluta del ejecutable del navegador a la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-En la configuración de Claude Desktop, añade la opción a los argumentos del servidor:
+En Claude Desktop, define la variable en la sección `env` de la configuración del servidor.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-También puedes definir la variable de entorno `SCRAPLING_EXECUTABLE_PATH` antes de iniciar el servidor. La IA aún puede elegir otro ejecutable para una obtención con `browser_fetch_once` o al abrir una sesión con `browser_open`.
 
 ### Conectar con navegadores remotos {#connecting-to-remote-browsers}
 
@@ -244,7 +250,7 @@ En ese caso, conéctate con `cdp_url="http://localhost:9222"`, o con la direcci�
 
 !!! note "Notas"
 
-    * Como el navegador ya está abierto, las sesiones CDP ignoran las opciones que solo se aplican al iniciarlo: `headless`, `real_chrome` y `executable_path`, incluida la opción predeterminada del servidor descrita antes.<br/>
+    * Las sesiones CDP se conectan a un navegador en ejecución, por lo que `headless`, `real_chrome` y `SCRAPLING_EXECUTABLE_PATH` no tienen efecto.<br/>
     * Tu agente de IA puede iniciar una sesión nueva o reutilizar una existente para trabajar con sitios en los que ya has iniciado sesión.
     * Scrapling cierra las sesiones nuevas al terminar la tarea. Al reutilizar una sesión, mantiene abiertos el navegador y tus pestañas existentes, y solo cierra las pestañas que ha creado.
 

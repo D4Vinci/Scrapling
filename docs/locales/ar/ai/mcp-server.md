@@ -42,6 +42,15 @@ description: "اربط عميل ذكاء اصطناعي بـ Scrapling للجل�
 
 تُحفظ ملفات الحالة على الجهاز الذي يشغّل خادم MCP. ولا تشمل `sessionStorage` أو التبويبات المفتوحة أو إعدادات المتصفح.
 
+تُقرأ `SCRAPLING_STATE_DIR` مرة واحدة عند استيراد وحدات جلب المتصفح. اضبطها قبل استيراد هذه الوحدات أو تشغيل خادم MCP. إذا لم تُضبط أو كانت فارغة، يُستخدم المجلد `.scrapling_sessions/` داخل مجلد العمل وقت الاستيراد. لا تؤثر تغييرات البيئة أو مجلد العمل اللاحقة. تنشئ عملية الحفظ أو التحميل المجلد المختار والمجلدات الأب الناقصة. لاختيار مجلد مخصص:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+مرّر اسم ملف فقط إلى أي من أداتي الحالة، مثل `path="login.json"`. تتبع أسماء الملفات قواعد المسارات في نظام تشغيل جهاز الخادم. يجب أن ينتهي اسم الملف المُدخل والاسم الناتج بعد حل الروابط بالامتداد `.json` دون تمييز بين الحروف الكبيرة والصغيرة. تُرفض الروابط التي تشير إلى خارج مجلد الحالة. تنطبق القواعد نفسها على طريقتي جلسة Python، وهما `save_state()` و`load_state()`.
+
 #### 🎯 الجلب عبر جلسة {#fetching-through-a-session}
 
 - **`browser_fetch`**: يشغّل JavaScript ويستخرج بيانات رابط واحد عبر جلسة متصفح Stealthy مفتوحة، مع تعديل البصمة وتجاوز Cloudflare Turnstile وInterstitial. ويمكنه أيضًا أخذ وصف منظم للصفحة يشمل مراجع العناصر ومواضعها وأحجامها، لمساعدة الذكاء الاصطناعي على تحديد عناصر التحكم وتخطيط حركة الفأرة.
@@ -216,29 +225,26 @@ claude mcp add ScraplingServer "/Users/<MyUsername>/.venv/bin/scrapling-mcp"
 
 تستطيع أداتا `browser_fetch_once` و`browser_open` استخدام ملف تنفيذي لمتصفح متوافق مع Chromium بدلًا من Chromium المرفق. يفيد ذلك مع نسخ المتصفحات المخصصة أو محركات المتصفح الخفيفة.
 
-لإعداده مرة واحدة لخادم MCP كله، مرّر مسار الملف التنفيذي عند بدء الخادم:
+قبل بدء الخادم، اضبط متغير البيئة `SCRAPLING_EXECUTABLE_PATH` على المسار المطلق لملف تشغيل المتصفح.
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-في إعداد Claude Desktop، أضف الخيار إلى معاملات الخادم:
+في Claude Desktop، اضبط المتغير في قسم `env` من إعدادات الخادم.
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-يمكنك أيضًا تعيين متغير البيئة `SCRAPLING_EXECUTABLE_PATH` قبل بدء الخادم. ويستطيع الذكاء الاصطناعي اختيار ملف متصفح مختلف لجلب واحد باستخدام `browser_fetch_once` أو عند فتح جلسة باستخدام `browser_open`.
 
 ### الاتصال بمتصفحات بعيدة {#connecting-to-remote-browsers}
 
@@ -260,7 +266,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "ملاحظات:"
 
-    * المتصفح يعمل بالفعل، لذلك تُتجاهل الخيارات الخاصة بالتشغيل فقط في جلسات CDP: وهي `headless` و`real_chrome` و`executable_path`، بما فيها القيمة الافتراضية للخادم الموضحة أعلاه.<br/>
+    * تتصل جلسات CDP بمتصفح يعمل بالفعل، لذلك لا تؤثر فيها إعدادات `headless` و`real_chrome` و`SCRAPLING_EXECUTABLE_PATH`.<br/>
     * يستطيع وكيل الذكاء الاصطناعي بدء جلسة جديدة أو إعادة استخدام جلسة موجودة للعمل على المواقع التي سجّلت الدخول إليها بالفعل.
     * يغلق Scrapling الجلسات الجديدة عند انتهاء المهمة. عند إعادة استخدام جلسة، يُبقي المتصفح وتبويباتك الموجودة مفتوحة، ويغلق التبويبات التي أنشأها فقط.
 

@@ -39,8 +39,6 @@ nav:
   - 連携と移行:
     - Scrapy との連携: integrations/scrapy.md
     - BeautifulSoup からの移行: tutorials/migrating_from_beautifulsoup.md
-- チュートリアル:
-  - AI データ抽出サービスの無料の代替手段: tutorials/replacing_ai.md
 - 開発:
   - API リファレンス:
     - Selector: api-reference/selector.md
@@ -79,6 +77,7 @@ plugins:
   mkdocstrings:
     locale: ja
 extra:
+  blog_label: ブログ
   analytics:
     feedback:
       title: このページは役に立ちましたか？
