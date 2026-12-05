@@ -42,6 +42,15 @@ Der MCP-Server von Scrapling bietet siebzehn Werkzeuge für Web Scraping und Bro
 
 Die Zustandsdateien liegen auf dem Rechner, auf dem der MCP-Server läuft. Sie enthalten weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen.
 
+`SCRAPLING_STATE_DIR` wird einmal beim Import der Browser-Fetcher gelesen. Setzen Sie die Variable vor diesem Import oder vor dem Start des MCP-Servers. Ist sie nicht gesetzt oder leer, wird `.scrapling_sessions/` im Arbeitsverzeichnis zum Importzeitpunkt verwendet. Spätere Änderungen an der Umgebung oder am Arbeitsverzeichnis haben keine Wirkung. Beim Speichern oder Laden werden der gewählte Ordner und fehlende übergeordnete Ordner erstellt. Für einen eigenen Ordner:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Übergeben Sie nur einen Dateinamen an eines der beiden Zustandswerkzeuge, etwa `path="login.json"`. Für Dateinamen gelten die Pfadregeln des Betriebssystems auf dem Server. Sowohl der angegebene als auch der aufgelöste Dateiname muss auf `.json` enden, unabhängig von der Groß- und Kleinschreibung. Links, die auf ein Ziel außerhalb des Zustandsordners zeigen, werden abgelehnt. Dieselben Regeln gelten für die Python-Sitzungsmethoden `save_state()` und `load_state()`.
+
 #### 🎯 Seiten in einer Sitzung abrufen {#fetching-through-a-session}
 
 - **`browser_fetch`**: Führt JavaScript aus und extrahiert Daten einer URL in einer offenen Stealthy-Browser-Sitzung. Es unterstützt das Nachbilden von Fingerprints und das Umgehen von Cloudflare Turnstile und Interstitial. Es kann auch eine strukturierte Seitenansicht mit Referenzen, Positionen und Größen der Elemente erstellen. Damit kann die KI Bedienelemente erkennen und Mausaktionen planen.

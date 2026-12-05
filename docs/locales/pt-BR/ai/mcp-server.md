@@ -42,6 +42,15 @@ O servidor MCP do Scrapling oferece dezessete ferramentas para extrair dados web
 
 Os arquivos de estado ficam no computador que executa o servidor MCP. Eles não incluem `sessionStorage`, abas abertas nem configurações do navegador.
 
+`SCRAPLING_STATE_DIR` é lida uma vez ao importar os fetchers de navegador. Defina a variável antes de importá-los ou de iniciar o servidor MCP. Se não estiver definida ou estiver vazia, será usada `.scrapling_sessions/` no diretório de trabalho no momento da importação. Mudanças posteriores no ambiente ou no diretório de trabalho não têm efeito. Ao salvar ou carregar, a pasta escolhida e as pastas superiores que faltarem são criadas. Para escolher outra pasta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Passe apenas um nome de arquivo para qualquer uma das duas ferramentas de estado, como `path="login.json"`. Os nomes de arquivo seguem as regras de caminhos do sistema em que o servidor é executado. Tanto o nome informado quanto o nome resolvido devem terminar em `.json`, sem diferenciar maiúsculas de minúsculas. Links cujo destino fique fora da pasta de estado são rejeitados. As mesmas regras se aplicam aos métodos de sessão Python `save_state()` e `load_state()`.
+
 #### 🎯 Obter páginas por uma sessão {#fetching-through-a-session}
 
 - **`browser_fetch`**: Executa JavaScript e extrai dados de uma URL por uma sessão aberta de navegador Stealthy. Permite alterar a impressão digital do navegador e contornar Turnstile e Interstitial do Cloudflare. Também pode gerar um snapshot, uma visão estruturada da página com referências, posições e tamanhos dos elementos, para ajudar a IA a identificar controles e planejar ações do mouse.

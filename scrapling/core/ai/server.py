@@ -348,7 +348,7 @@ class ScraplingMCPServer:
         path: Annotated[
             NonEmptyString,
             Field(
-                description="File on the MCP server host; relative to its working directory. Overwrites the file; parent must exist."
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server. Overwrites the file."
             ),
         ],
     ) -> str:
@@ -360,7 +360,10 @@ class ScraplingMCPServer:
         self,
         session_id: Annotated[str, Field(description="Browser session ID.")],
         path: Annotated[
-            NonEmptyString, Field(description="File on the MCP server host; relative to its working directory.")
+            NonEmptyString,
+            Field(
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server."
+            ),
         ],
     ) -> str:
         """Replace browser cookies, local storage and IndexedDB from a Playwright-compatible JSON file.

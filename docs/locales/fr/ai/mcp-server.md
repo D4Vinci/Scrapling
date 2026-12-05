@@ -42,6 +42,15 @@ Le serveur MCP de Scrapling fournit dix-sept outils pour extraire des données w
 
 Les fichiers d’état se trouvent sur l’ordinateur qui exécute le serveur MCP. Ils ne contiennent pas `sessionStorage`, les onglets ouverts ni les réglages du navigateur.
 
+`SCRAPLING_STATE_DIR` est lue une seule fois lors de l’import des fetchers de navigateur. Définissez-la avant cet import ou avant de démarrer le serveur MCP. Si elle est absente ou vide, le dossier utilisé est `.scrapling_sessions/` dans le répertoire de travail au moment de l’import. Les changements ultérieurs de l’environnement ou du répertoire de travail sont sans effet. L’enregistrement ou le chargement crée le dossier choisi et ses dossiers parents manquants. Pour choisir un dossier :
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Passez uniquement un nom de fichier à l’un des deux outils d’état, par exemple `path="login.json"`. Les noms de fichiers suivent les règles de chemins du système qui héberge le serveur. Le nom fourni et le nom résolu doivent tous deux se terminer par `.json`, sans distinction de majuscules et de minuscules. Les liens dont la cible se trouve hors du dossier d’état sont refusés. Les mêmes règles s’appliquent aux méthodes de session Python `save_state()` et `load_state()`.
+
 #### 🎯 Récupérer des pages dans une session {#fetching-through-a-session}
 
 - **`browser_fetch`** : Exécute JavaScript et extrait les données d’une URL dans une session ouverte de navigateur Stealthy. L’outil permet de modifier l’empreinte du navigateur et de contourner Turnstile et Interstitial de Cloudflare. Il peut aussi créer une vue structurée de la page avec les références, positions et tailles des éléments, pour aider l’IA à repérer les contrôles et à préparer les actions de la souris.

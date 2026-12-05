@@ -39,6 +39,15 @@ Scrapling MCP 서버는 웹 스크래핑과 브라우저 조작을 위한 도구
 
 상태 파일은 MCP 서버가 실행되는 컴퓨터에 저장됩니다. `sessionStorage`, 열린 탭, 브라우저 설정은 포함하지 않습니다.
 
+`SCRAPLING_STATE_DIR`은 브라우저 fetcher를 가져올 때 한 번만 읽습니다. fetcher를 가져오거나 MCP 서버를 시작하기 전에 설정하세요. 설정되지 않았거나 비어 있으면 가져오는 시점의 작업 디렉터리 아래에 있는 `.scrapling_sessions/`를 사용합니다. 이후 환경 변수나 작업 디렉터리를 바꿔도 영향을 주지 않습니다. 저장하거나 불러올 때 선택한 폴더와 없는 상위 폴더를 생성합니다. 다른 폴더를 지정하려면 다음과 같이 설정하세요.
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+두 상태 도구에는 `path="login.json"`처럼 파일 이름만 전달하세요. 파일 이름에는 서버가 실행되는 운영체제의 경로 규칙이 적용됩니다. 입력한 파일 이름과 링크를 해석한 파일 이름은 모두 `.json`으로 끝나야 하며 대소문자는 구분하지 않습니다. 상태 폴더 밖을 가리키는 링크는 거부됩니다. Python 세션의 `save_state()`와 `load_state()` 메서드에도 같은 규칙이 적용됩니다.
+
 #### 🎯 세션으로 가져오기 {#fetching-through-a-session}
 - **`browser_fetch`**: 열려 있는 스텔스 브라우저 세션에서 JavaScript를 실행하고 URL 하나를 스크래핑합니다. 지문 위장과 Cloudflare Turnstile/Interstitial 우회를 지원합니다. 요소 참조, 위치, 크기가 담긴 구조화된 페이지 스냅샷도 만들 수 있습니다. AI가 조작할 대상을 찾고 마우스 동작을 계획하는 데 도움이 됩니다.
 - **`session_make_request`**: 여러 메서드(GET, POST, PUT, DELETE)로 빠르게 HTTP 요청을 보냅니다. 브라우저 지문 모방, 이에 맞는 헤더, HTTP/3를 지원합니다. `open_request_session`으로 연 세션에서 쿠키, 연결, 브라우저 지문을 재사용합니다.

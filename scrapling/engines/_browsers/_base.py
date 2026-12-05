@@ -42,6 +42,21 @@ from scrapling.core._types import (
 )
 from scrapling.engines.constants import STEALTH_ARGS, HARMFUL_ARGS, DEFAULT_ARGS
 
+_STATE_DIR = Path(getenv("SCRAPLING_STATE_DIR") or ".scrapling_sessions/").expanduser().resolve()
+
+
+def _state_path(path: str | Path) -> Path:
+    name = Path(path)
+    if name.name != str(path):
+        raise ValueError("State file must be a file name without a path")
+    target = (_STATE_DIR / name).resolve()
+    if not target.is_relative_to(_STATE_DIR):
+        raise ValueError("State file path must stay inside the configured state directory")
+    if name.suffix.lower() != ".json" or target.suffix.lower() != ".json":
+        raise ValueError("State file must have a .json extension")
+    _STATE_DIR.mkdir(parents=True, exist_ok=True)
+    return target
+
 
 class SyncSession:
     _config: "PlaywrightConfig | StealthConfig"
@@ -64,22 +79,16 @@ class SyncSession:
         pass
 
     def save_state(self, path: str | Path) -> None:
-        """Save cookies, local storage and IndexedDB to a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Does not save sessionStorage.
-        """
+        """Save cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        self.context.storage_state(path=Path(path), indexed_db=True)
+        self.context.storage_state(path=_state_path(path), indexed_db=True)
 
     def load_state(self, path: str | Path) -> None:
-        """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
-        """
+        """Restore cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        self.context.set_storage_state(path)
+        self.context.set_storage_state(_state_path(path))
 
     def close_pages(self) -> None:
         """Close every open tab in the session's pool. The next request opens a fresh tab."""
@@ -277,22 +286,16 @@ class AsyncSession:
         pass
 
     async def save_state(self, path: str | Path) -> None:
-        """Save cookies, local storage and IndexedDB to a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Does not save sessionStorage.
-        """
+        """Save cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        await self.context.storage_state(path=Path(path), indexed_db=True)
+        await self.context.storage_state(path=_state_path(path), indexed_db=True)
 
     async def load_state(self, path: str | Path) -> None:
-        """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
-        """
+        """Restore cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        await self.context.set_storage_state(path)
+        await self.context.set_storage_state(_state_path(path))
 
     async def close_pages(self) -> None:
         """Close every open tab in the session's pool. The next request opens a fresh tab."""

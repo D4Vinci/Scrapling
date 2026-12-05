@@ -42,6 +42,15 @@ Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交
 
 状态文件存放在运行 MCP 服务器的机器上。它们不包含 `sessionStorage`、打开的标签页或浏览器设置。
 
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+向任一状态工具仅传入文件名，例如 `path="login.json"`。文件名遵循服务器所在操作系统的路径规则。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。相同规则也适用于 Python 会话的 `save_state()` 和 `load_state()` 方法。
+
 #### 🎯 通过会话获取页面 {#fetching-through-a-session}
 
 - **`browser_fetch`**：在已打开的隐身浏览器会话中运行 JavaScript 并抓取一个 URL，支持模拟指纹以及绕过 Cloudflare Turnstile 和 Interstitial。还可以生成包含元素引用、位置和大小的结构化页面快照，帮助 AI 识别控件并规划鼠标操作。
