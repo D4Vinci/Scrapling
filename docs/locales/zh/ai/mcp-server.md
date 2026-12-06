@@ -106,6 +106,7 @@ scrapling-mcp
 - **持久会话**：在多次请求中复用浏览器会话，提高性能。
 - **广告拦截**：所有浏览器工具都会自动阻止发往约 3,500 个已知广告和跟踪域名的请求，节省 token 并加快加载。
 - **提示词注入防护**：自动清理可能用于攻击的隐藏内容，包括通过内联样式隐藏的元素、aria-hidden、隐藏的 slot、零宽字符、HTML 注释和 template 标签。
+- **IP 检查**：无论 `SCRAPLING_INTERNAL_REQUESTS` 如何设置，Fetcher 始终启用检查。请参阅[限制](../fetching/choosing.md#internal-ip-checks)。
 
 ## 安装 {#installation}
 

@@ -7,6 +7,8 @@ description: "Chargez des pages, attendez les données, réutilisez l’état de
 
 `StealthyFetcher` charge les pages JavaScript et automatise Chromium ou Google Chrome avec des fonctions contre la détection de bots. Il utilise l’[API de Playwright](https://playwright.dev/python/docs/intro) avec des correctifs pour masquer l’automatisation.
 
+Pour bloquer les IP non publiques, consultez [Vérification des adresses IP internes](choosing.md#internal-ip-checks).
+
 Pour automatiser une page, vous aurez besoin de connaître un peu l’[API Page de Playwright](https://playwright.dev/python/docs/api/class-page), comme nous le verrons plus loin.
 
 !!! success "Avant de commencer"

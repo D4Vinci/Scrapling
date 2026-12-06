@@ -7,6 +7,8 @@ description: "ブラウザの模倣、Cookie、プロキシ、再利用できる
 
 `Fetcher` は、高性能な `curl_cffi` を使い、高速で軽量な HTTP リクエストを提供します。ステルス機能も備えています。
 
+非公開 IP のブロックについては、[内部 IP のチェック](choosing.md#internal-ip-checks)を参照してください。
+
 !!! success "前提条件"
 
     1. [Fetcher の基本](../fetching/choosing.md)を読み、[Response オブジェクト](../fetching/choosing.md#response-object)と Fetcher の選び方を理解していること。

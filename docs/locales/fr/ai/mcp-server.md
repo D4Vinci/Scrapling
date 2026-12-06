@@ -106,6 +106,7 @@ Les sélecteurs du navigateur peuvent aussi cibler des éléments dans un Shadow
 - **Sessions persistantes** : Réutilisez les sessions du navigateur entre les requêtes pour améliorer les performances.
 - **Blocage des publicités** : Tous les outils de navigateur bloquent automatiquement les requêtes vers environ 3 500 domaines connus de publicité et de suivi. Cela économise des tokens et accélère le chargement.
 - **Protection contre l’injection d’instructions** : Supprime automatiquement le contenu caché qui pourrait servir à attaquer le modèle : éléments cachés par des styles en ligne, aria-hidden, slots cachés, caractères de largeur nulle, commentaires HTML et balises template.
+- **Vérifications d’IP** : Toujours actives dans les fetchers, quelle que soit la valeur de `SCRAPLING_INTERNAL_REQUESTS`. Voir les [limites](../fetching/choosing.md#internal-ip-checks).
 
 ## Installation {#installation}
 

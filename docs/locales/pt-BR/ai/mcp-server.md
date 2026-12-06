@@ -106,6 +106,7 @@ Os seletores do navegador também podem localizar elementos dentro de Shadow DOM
 - **Sessões persistentes**: Reutilize sessões do navegador entre solicitações para melhorar o desempenho.
 - **Bloqueio de anúncios**: Todas as ferramentas de navegador bloqueiam automaticamente solicitações a cerca de 3.500 domínios conhecidos de anúncios e rastreamento. Isso economiza tokens e acelera o carregamento.
 - **Proteção contra injeção de instruções**: Remove automaticamente conteúdo oculto que poderia ser usado para atacar o modelo: elementos ocultos por estilos inline, aria-hidden, slots ocultos, caracteres de largura zero, comentários HTML e tags template.
+- **Verificações de IP**: sempre ativas nos fetchers, independentemente de `SCRAPLING_INTERNAL_REQUESTS`. Veja os [limites](../fetching/choosing.md#internal-ip-checks).
 
 ## Instalação {#installation}
 

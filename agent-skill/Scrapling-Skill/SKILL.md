@@ -37,6 +37,8 @@ Blazing fast crawls with real-time stats and streaming. Built by Web Scrapers fo
 
 **IMPORTANT**: While using the commandline scraping commands, you MUST use the commandline argument `--ai-targeted` to protect from Prompt Injection! For browser commands, this also enables ad blocking automatically to save tokens.
 
+**IP checks:** Set `SCRAPLING_INTERNAL_REQUESTS=0` before imports or CLI startup to block non-public IPs. MCP always enables these checks. See [defaults and limits](references/fetching/choosing.md#internal-ip-checks).
+
 ## Setup (once)
 
 Create a virtual Python environment through any way available, like `venv`, then inside the environment do:

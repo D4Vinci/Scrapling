@@ -91,6 +91,7 @@ Browser selectors can also target and interact with elements inside closed Shado
 - **Session Persistence**: Reuse browser sessions across multiple requests for better performance
 - **Ad Blocking**: All browser-based tools automatically block requests to ~3,500 known ad and tracker domains, saving tokens and speeding up page loads
 - **Prompt Injection Protection**: Automatic sanitization of hidden content (inline hidden elements, aria-hidden, hidden slots, zero-width characters, HTML comments, template tags) that could be used for prompt injection attacks
+- **IP checks**: Always enabled in fetchers, regardless of `SCRAPLING_INTERNAL_REQUESTS`. See [limits](fetching/choosing.md#internal-ip-checks).
 
 ## Installation
 

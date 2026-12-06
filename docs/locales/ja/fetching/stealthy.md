@@ -7,6 +7,8 @@ description: "Scrapling のブラウザセッションでページを描画し�
 
 `StealthyFetcher` クラスは JavaScript ページを読み込み、ボット対策への対応機能を使って Chromium や Google Chrome を自動操作します。ステルス用の修正を加えた [Playwright の API](https://playwright.dev/python/docs/intro) を使います。
 
+非公開 IP のブロックについては、[内部 IP のチェック](choosing.md#internal-ip-checks)を参照してください。
+
 後で説明するページの自動操作には、[Playwright の Page API](https://playwright.dev/python/docs/api/class-page) の知識が必要です。
 
 !!! success "前提条件"

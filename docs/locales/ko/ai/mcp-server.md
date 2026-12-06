@@ -101,6 +101,7 @@ scrapling-mcp
 - **세션 유지**: 여러 요청에서 브라우저 세션을 재사용해 성능을 높입니다.
 - **광고 차단**: 모든 브라우저 도구가 알려진 광고·추적 도메인 약 3,500개로 보내는 요청을 자동으로 차단해 토큰을 줄이고 페이지 로드를 빠르게 합니다.
 - **프롬프트 인젝션 방지**: 공격에 쓰일 수 있는 숨겨진 내용을 자동으로 제거합니다. 인라인 스타일로 숨긴 요소, aria-hidden, 숨겨진 슬롯, 너비가 0인 문자, HTML 주석, template 태그가 대상입니다.
+- **IP 검사**: `SCRAPLING_INTERNAL_REQUESTS`와 관계없이 Fetcher에서 항상 켜집니다. [제한 사항](../fetching/choosing.md#internal-ip-checks)을 참고하세요.
 
 ## 설치 {#installation}
 

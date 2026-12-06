@@ -7,6 +7,8 @@ description: "Senden Sie synchrone oder asynchrone HTTP-Anfragen mit Browser-Imi
 
 Die Klasse `Fetcher` sendet schnelle HTTP-Anfragen mit geringem Ressourcenbedarf. Sie nutzt die leistungsfähige Bibliothek `curl_cffi` und bietet viele Funktionen gegen Bot-Erkennung.
 
+Zum Blockieren nicht öffentlicher IPs siehe [Interne IP-Adressen prüfen](choosing.md#internal-ip-checks).
+
 !!! success "Voraussetzungen"
 
     1. Sie haben die Seite [Grundlagen der Fetcher](../fetching/choosing.md) gelesen. Sie wissen, was ein [Response-Objekt](../fetching/choosing.md#response-object) ist und welchen Fetcher Sie verwenden möchten.

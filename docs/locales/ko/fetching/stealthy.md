@@ -7,6 +7,8 @@ description: "Scrapling 브라우저 세션으로 페이지를 렌더링하고 �
 
 `StealthyFetcher`는 JavaScript 페이지를 로드하고 봇 차단 우회 기능으로 Chromium이나 Google Chrome을 자동화합니다. 탐지를 피하도록 수정한 [Playwright API](https://playwright.dev/python/docs/intro)를 사용합니다.
 
+비공인 IP를 차단하려면 [내부 IP 검사](choosing.md#internal-ip-checks)를 참고하세요.
+
 뒤에서 설명할 페이지 자동화에는 [Playwright의 Page API](https://playwright.dev/python/docs/api/class-page)에 대한 기본 지식이 필요합니다.
 
 !!! success "사전 준비"

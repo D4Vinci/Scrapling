@@ -106,6 +106,7 @@ Browser-Selektoren können auch Elemente in geschlossenen Shadow DOMs ansprechen
 - **Dauerhafte Sitzungen**: Verwenden Sie Browser-Sitzungen für mehrere Anfragen erneut, um die Leistung zu verbessern.
 - **Werbeblocker**: Alle Browser-Werkzeuge blockieren automatisch Anfragen an etwa 3.500 bekannte Werbe- und Tracking-Domains. Das spart Tokens und beschleunigt das Laden.
 - **Schutz vor Prompt Injection**: Entfernt automatisch versteckte Inhalte, die für Angriffe auf das Modell verwendet werden könnten: durch Inline-Styles versteckte Elemente, aria-hidden, versteckte Slots, Zeichen mit der Breite null, HTML-Kommentare und template-Tags.
+- **IP-Prüfungen**: In Fetchern immer aktiviert, unabhängig von `SCRAPLING_INTERNAL_REQUESTS`. Siehe [Grenzen](../fetching/choosing.md#internal-ip-checks).
 
 ## Installation {#installation}
 

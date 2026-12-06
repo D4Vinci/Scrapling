@@ -7,6 +7,8 @@ description: "أرسل طلبات HTTP متزامنة أو غير متزامنة
 
 توفر فئة `Fetcher` طلبات HTTP سريعة وخفيفة باستخدام مكتبة `curl_cffi` عالية الأداء، مع كثير من ميزات التخفي.
 
+لحظر عناوين IP غير العامة، راجع [فحص عناوين IP الداخلية](choosing.md#internal-ip-checks).
+
 !!! success "قبل البدء"
 
     1. اقرأ [أساسيات أدوات الجلب](../fetching/choosing.md) لتفهم [كائن Response](../fetching/choosing.md#response-object) وتختار أداة الجلب المناسبة.

@@ -7,6 +7,8 @@ description: "Laden Sie Seiten mit JavaScript, warten Sie auf Daten und nutzen S
 
 Die Klasse `StealthyFetcher` lädt JavaScript-Seiten und automatisiert Chromium oder Google Chrome mit Funktionen gegen Bot-Erkennung. Sie nutzt die [Playwright-API](https://playwright.dev/python/docs/intro) mit Anpassungen zur Tarnung.
 
+Zum Blockieren nicht öffentlicher IPs siehe [Interne IP-Adressen prüfen](choosing.md#internal-ip-checks).
+
 Zum Automatisieren der Seite brauchen Sie einige Kenntnisse der [Page-API von Playwright](https://playwright.dev/python/docs/api/class-page). Darauf kommen wir später zurück.
 
 !!! success "Voraussetzungen"

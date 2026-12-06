@@ -7,6 +7,8 @@ description: "用 Scrapling 浏览器会话渲染页面、等待数据、复用�
 
 `StealthyFetcher` 可以加载 JavaScript 页面，并通过带有反机器人应对功能的 Chromium 或 Google Chrome 执行自动化。它使用经过隐身调整的 [Playwright API](https://playwright.dev/python/docs/intro)。
 
+如需阻止非公网 IP，请参阅[内部 IP 检查](choosing.md#internal-ip-checks)。
+
 要自动操作页面，需要了解一些 [Playwright Page API](https://playwright.dev/python/docs/api/class-page)，后面会说明。
 
 !!! success "前提条件"

@@ -7,6 +7,8 @@ description: "حمّل الصفحات وانتظر البيانات وأعد ا�
 
 تحمّل فئة `StealthyFetcher` صفحات JavaScript وتؤتمت Chromium أو Google Chrome مع ميزات لتجاوز كشف البوتات. تستخدم [واجهة Playwright](https://playwright.dev/python/docs/intro) مع تعديلات للتخفي.
 
+لحظر عناوين IP غير العامة، راجع [فحص عناوين IP الداخلية](choosing.md#internal-ip-checks).
+
 كما سنوضح لاحقًا، تحتاج إلى بعض المعرفة بـ[واجهة Page في Playwright](https://playwright.dev/python/docs/api/class-page) لأتمتة الصفحة.
 
 !!! success "قبل البدء"

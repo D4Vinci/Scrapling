@@ -7,6 +7,8 @@ description: "Загружайте страницы, ждите данные, п
 
 Класс `StealthyFetcher` загружает JavaScript-страницы и управляет Chromium или Google Chrome с функциями обхода защиты от ботов. Он использует [API Playwright](https://playwright.dev/python/docs/intro) с изменениями для скрытной работы.
 
+О блокировке непубличных IP-адресов см. [Проверка внутренних IP-адресов](choosing.md#internal-ip-checks).
+
 Для автоматизации страницы, которую мы рассмотрим позже, нужно немного знать [Page API Playwright](https://playwright.dev/python/docs/api/class-page).
 
 !!! success "Перед началом"

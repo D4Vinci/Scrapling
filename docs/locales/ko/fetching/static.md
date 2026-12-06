@@ -7,6 +7,8 @@ description: "브라우저 모방, 쿠키, 프록시, 재사용 가능한 세션
 
 `Fetcher`는 고성능 라이브러리 `curl_cffi`를 사용해 빠르고 가벼운 HTTP 요청을 보냅니다. 탐지를 피하는 기능도 다양하게 제공합니다.
 
+비공인 IP를 차단하려면 [내부 IP 검사](choosing.md#internal-ip-checks)를 참고하세요.
+
 !!! success "사전 준비"
 
     1. [Fetcher 기초](../fetching/choosing.md)를 읽고 [Response 객체](../fetching/choosing.md#response-object)와 Fetcher를 고르는 방법을 알아두세요.

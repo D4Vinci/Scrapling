@@ -2,6 +2,8 @@
 
 The `StealthyFetcher` class loads JavaScript pages and automates Chromium or Google Chrome with anti-bot features. It uses [Playwright's API](https://playwright.dev/python/docs/intro) with stealth patches.
 
+See [Internal IP checks](choosing.md#internal-ip-checks) to block non-public IPs.
+
 To automate the page, use [Playwright's Page API](https://playwright.dev/python/docs/api/class-page).
 
 ## Basic Usage

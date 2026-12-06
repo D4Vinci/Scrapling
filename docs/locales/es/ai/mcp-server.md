@@ -106,6 +106,7 @@ Los selectores del navegador también permiten localizar elementos dentro de un 
 - **Sesiones persistentes**: Reutiliza sesiones de navegador entre solicitudes para mejorar el rendimiento.
 - **Bloqueo de anuncios**: Todas las herramientas de navegador bloquean automáticamente solicitudes a unos 3.500 dominios conocidos de anuncios y seguimiento. Esto ahorra tokens y acelera la carga.
 - **Protección contra inyección de instrucciones**: Elimina automáticamente contenido oculto que podría usarse para atacar al modelo: elementos ocultos con estilos en línea, aria-hidden, slots ocultos, caracteres de ancho cero, comentarios HTML y etiquetas template.
+- **Comprobaciones de IP**: Siempre activas en los fetchers, sin importar `SCRAPLING_INTERNAL_REQUESTS`. Consulta los [límites](../fetching/choosing.md#internal-ip-checks).
 
 ## Instalación {#installation}
 

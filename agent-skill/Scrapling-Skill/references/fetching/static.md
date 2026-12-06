@@ -2,6 +2,8 @@
 
 The `Fetcher` class provides rapid and lightweight HTTP requests using the high-performance `curl_cffi` library with a lot of stealth capabilities.
 
+See [Internal IP checks](choosing.md#internal-ip-checks) to block non-public IPs.
+
 ## Basic Usage
 You have one primary way to import this Fetcher, which is the same for all fetchers.
 
