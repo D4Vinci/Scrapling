@@ -7,6 +7,32 @@ description: "새 기능, 수정 사항, 호환성에 영향을 주는 변경 �
 
 [GitHub 릴리스](https://github.com/D4Vinci/Scrapling/releases)에서 가져온 Scrapling의 주요 변경 사항을 모두 모았습니다.
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**브라우저 상태 파일의 안전성을 높이고, 선택적 IP 검사와 Python 3.14 지원을 추가하며, 파싱과 크롤링 문제를 수정한 유지보수 릴리스입니다 🚀**
+
+### 🚀 새 기능과 사용 편의 개선 {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- 광고 차단과 요청 라우팅 로직을 새 라이브러리 [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1로 옮기고 다음과 같이 조정했습니다:
+
+    - **허용된 요청에도 기존 라우트 핸들러가 적용되도록 했습니다**. `continue()` 대신 `fallback()`을 사용하므로 브라우징 속도 저하도 막습니다.
+    - **광고 차단이 켜져 있을 때 내장 광고 목록에 있는 사이트를 열지 못하던 문제를 수정했습니다**. 이제 해당 사이트를 직접 방문할 수 있습니다. `blocked_domains`로 직접 차단한 도메인은 계속 차단됩니다.
+    - **요청 URL의 비공개 IP를 확인하는 선택적 검사를 추가했습니다**. 페처를 가져오거나 CLI를 시작하기 전에 `SCRAPLING_INTERNAL_REQUESTS=0`을 설정하세요. Python과 CLI에서는 기본적으로 꺼져 있고, MCP에서는 항상 켜져 있습니다. URL에 직접 쓰인 IP만 검사하며 DNS 조회는 하지 않습니다. 브라우저에서 검사하는 범위에도 제한이 있습니다. ([문서](fetching/choosing.md#internal-ip-checks) 참고)
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **브라우저 상태 파일을 하나의 폴더로 제한했습니다**. Python이나 MCP에서 상태를 저장하거나 불러올 때 `save_state("login.json")`처럼 `.json` 파일 이름을 전달하세요. 기존 파일을 `.scrapling_sessions/`로 옮기거나, 페처를 가져오거나 MCP를 시작하기 전에 `SCRAPLING_STATE_DIR`를 해당 파일이 있는 폴더로 설정하세요. ([문서](fetching/stealthy.md#save-and-load-session-state) 참고)
+
+- **Python 3.14 공식 지원을 선언했습니다**. @therealityreport의 [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 버그 수정 {#v0.5.3-bug-fixes}
+
+- **인라인 요소 뒤에 있는 텍스트의 부모 요소가 잘못 반환되던 문제를 수정했습니다**. `.parent`는 이제 해당 텍스트를 포함하는 요소를 반환합니다. @Zacharon의 [#591](https://github.com/D4Vinci/Scrapling/pull/591). ([#590](https://github.com/D4Vinci/Scrapling/issues/590) 수정)
+- **URL에 이스케이프하지 않은 `&`가 있거나 XML 선언 앞에 공백이 있을 때 사이트맵을 건너뛰던 문제를 수정했습니다**. @leomattos7의 [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **여러 기능을 개선하고 버그와 보안 문제를 수정한 유지보수 릴리스입니다 🚀**
