@@ -337,6 +337,7 @@ class ScraplingMCPServer:
                 **options,
             )
         )
+        session._block_private_ips = True
         await session.start()
         return self._register_session(session_id, session, "stealthy")
 
@@ -388,7 +389,7 @@ class ScraplingMCPServer:
         """Open a reusable HTTP session for `session_make_request`, keeping cookies, connections, and request settings."""
         session_id = self._new_session_id(session_id)
         session = FetcherSession(impersonate=impersonate, proxy=proxy)
-        await session.__aenter__()
+        (await session.__aenter__())._block_private_ips = True
         return self._register_session(session_id, session, "static")
 
     async def close_session(
@@ -779,6 +780,7 @@ class ScraplingMCPServer:
             request_kwargs.update(data=data, json=json)
 
         async with FetcherSession() as session:
+            session._block_private_ips = True
             page = await getattr(session, method.lower())(url, **request_kwargs)
             return _translate_response(page, extraction_type, css_selector, main_content_only)
 
@@ -849,7 +851,7 @@ class ScraplingMCPServer:
         pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
     ) -> ResponseModel:
         """Fetch a page with a stealth browser and JavaScript rendering."""
-        async with AsyncStealthySession(
+        session = AsyncStealthySession(
             wait=wait,
             proxy=proxy,
             locale=locale,
@@ -873,7 +875,9 @@ class ScraplingMCPServer:
             solve_cloudflare=solve_cloudflare,
             disable_resources=disable_resources,
             wait_selector_state=wait_selector_state,
-        ) as session:
+        )
+        session._block_private_ips = True
+        async with session:
             page = await session.fetch(url)
 
         return _translate_response(page, extraction_type, css_selector, main_content_only)

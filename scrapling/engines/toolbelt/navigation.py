@@ -2,11 +2,17 @@
 Functions related to files and URLs
 """
 
+from os import getenv
 from urllib.parse import unquote, urlparse
 
 from msgspec import Struct, structs, convert, ValidationError
 
 from scrapling.core._types import Dict, Tuple
+
+
+_INTERNAL_REQUESTS = getenv("SCRAPLING_INTERNAL_REQUESTS", "1")
+if _INTERNAL_REQUESTS not in ("0", "1"):
+    raise ValueError("SCRAPLING_INTERNAL_REQUESTS must be 0 or 1.")
 
 
 class ProxyDict(Struct):

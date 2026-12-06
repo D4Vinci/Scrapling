@@ -142,6 +142,7 @@ class _FakeRemoteSession(_FakeStealthySession):
 
 class TestOneShotTools:
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_make_request_get_and_post_through_mcp(self, monkeypatch, httpbin):
         sessions: list[FetcherSession] = []
 
@@ -184,6 +185,7 @@ class TestOneShotTools:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_browser_fetch_once_renders_and_closes_through_mcp(self, monkeypatch):
         sessions: list[AsyncStealthySession] = []
 
@@ -300,6 +302,7 @@ class TestRequestProfiles:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("tool", ["make_request", "open_request_session"])
     @pytest.mark.parametrize("impersonate", ["chrome", ["chrome", "firefox"], None])
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_profiles_fetch_through_mcp(self, httpbin, tool, impersonate):
         server = ScraplingMCPServer()
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
@@ -447,6 +450,7 @@ class TestSessionManagement:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_browser_fetch_reuses_the_session(self, server, test_url):
         """Test fetching a page twice through a persistent stealthy session"""
         result = await server.browser_open(headless=True)
@@ -477,6 +481,7 @@ class TestStaticSessionManagement:
     """Test persistent requests (HTTP) session management"""
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_workflow_through_mcp(self, server, httpbin):
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
             opened = await client.call_tool("open_request_session", {"session_id": "http"})
@@ -513,6 +518,7 @@ class TestStaticSessionManagement:
         assert not server._sessions
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_lifecycle(self, server, httpbin):
         """Open a requests session, make GET and POST requests through it, then close it"""
         created = await server.open_request_session(session_id="st")
@@ -539,6 +545,7 @@ class TestStaticSessionManagement:
         assert session._is_alive is False
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_keeps_cookies(self, server, httpbin):
         """Cookies set by one request are sent with the next request of the same session"""
         await server.open_request_session(session_id="jar")
@@ -1003,6 +1010,7 @@ class TestScreenshot:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_screenshot_jpeg_with_quality(self, server, test_url):
         """JPEG screenshot with quality parameter via a stealthy session"""
         opened = await server.browser_open(headless=True)

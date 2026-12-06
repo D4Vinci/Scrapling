@@ -23,7 +23,7 @@ from scrapling.engines._browsers._page import PageInfo, PagePool
 from scrapling.engines._browsers._network import NetworkRecorder
 from scrapling.engines._browsers._validators import validate, PlaywrightConfig, StealthConfig, _is_invalid_file_path
 from scrapling.engines._browsers._config_tools import __default_chrome_useragent__, __default_useragent__
-from scrapling.engines.toolbelt.navigation import construct_proxy_dict
+from scrapling.engines.toolbelt.navigation import construct_proxy_dict, _INTERNAL_REQUESTS
 from scrapling.core._types import (
     Any,
     Awaitable,
@@ -74,6 +74,7 @@ class SyncSession:
         self.browser: Any = None
         self._is_alive = False
         self._owns_context = True
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
 
     def start(self) -> None:
         pass
@@ -159,7 +160,13 @@ class SyncSession:
         page.set_default_timeout(timeout)
         page.set_extra_http_headers(extra_headers or {})
         page.unroute_all(behavior="ignoreErrors")
-        inject(page, block_ads=block_ads, disable_resources=disable_resources, blocked_domains=blocked_domains)
+        inject(
+            page,
+            block_ads=block_ads,
+            disable_resources=disable_resources,
+            blocked_domains=blocked_domains,
+            block_private_ips=self._block_private_ips,
+        )
         return cast(PageInfo[Page], page_info)
 
     def get_pool_stats(self) -> Dict[str, int]:
@@ -280,6 +287,7 @@ class AsyncSession:
         self.browser: Any = None
         self._is_alive = False
         self._owns_context = True
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
         self._lock = Lock()
 
     async def start(self) -> None:
@@ -385,7 +393,11 @@ class AsyncSession:
             await page.set_extra_http_headers(extra_headers or {})
             await page.unroute_all(behavior="ignoreErrors")
             await inject_async(
-                page, block_ads=block_ads, disable_resources=disable_resources, blocked_domains=blocked_domains
+                page,
+                block_ads=block_ads,
+                disable_resources=disable_resources,
+                blocked_domains=blocked_domains,
+                block_private_ips=self._block_private_ips,
             )
             return cast(PageInfo[AsyncPage], page_info)
 
