@@ -12,6 +12,8 @@ description: "将 AI 客户端连接到 Scrapling，进行 HTTP 或浏览器抓�
 
 **Scrapling MCP 服务器**将 Scrapling 的网页抓取能力直接提供给 AI 聊天机器人或智能体。通过 Claude 或其他支持 MCP 的界面，可以在对话中抓取网站、提取数据并绕过反爬保护。
 
+请参阅 [Scrapling MCP 与 Playwright MCP 对比](../blog/posts/why-scrapling-mcp.md)。
+
 ## 功能 {#features}
 
 Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交互。单次调用工具获取一个 URL 后，会关闭自己创建的浏览器或客户端。会话工具则在调用之间保留 Cookie 和设置，让 AI 可以继续操作同一个标签页，并查看网络历史记录。

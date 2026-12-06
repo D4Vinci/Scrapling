@@ -12,6 +12,8 @@ description: "AI 클라이언트를 Scrapling에 연결해 HTTP와 브라우저�
 
 **Scrapling MCP 서버**는 즐겨 쓰는 AI 챗봇이나 AI 에이전트에 Scrapling의 웹 스크래핑 기능을 제공합니다. Claude나 MCP를 지원하는 인터페이스에서 대화하며 웹사이트를 스크래핑하고, 데이터를 추출하고, 봇 차단을 우회할 수 있습니다.
 
+[Scrapling MCP와 Playwright MCP 비교](../blog/posts/why-scrapling-mcp.md)를 참고하세요.
+
 ## 기능 {#features}
 
 Scrapling MCP 서버는 웹 스크래핑과 브라우저 조작을 위한 도구 17개를 제공합니다. 일회성 도구는 URL 하나를 가져온 뒤 사용한 브라우저나 클라이언트를 닫습니다. 세션 도구는 호출 사이에 쿠키와 설정을 유지합니다. 따라서 AI가 같은 탭에서 브라우저 작업을 이어 가고 네트워크 기록을 확인할 수 있습니다.

@@ -107,7 +107,7 @@ result.items.to_json("quotes.json")
 - 🔍 **비슷한 요소 찾기**: 이미 찾은 요소와 비슷한 요소를 자동으로 찾습니다.
 
 ### AI 기능 {#ai-features}
-- 🤖 **MCP 서버**: Claude나 Cursor 같은 AI 챗봇과 에이전트가 Scrapling으로 데이터를 수집합니다. HTTP 요청, 브라우저 조작, 스크린샷, 저장된 로그인 상태, 백그라운드 API 응답을 사용할 수 있습니다. 스텔스 브라우저와 도구를 통해 충분한 능력을 가진 AI 모델이 작업 중 마주치는 모든 CAPTCHA를 처리하도록 돕습니다. Cloudflare 처리 기능도 내장되어 있습니다. 모델에 보내는 내용을 줄이고 광고를 차단하며 프롬프트 인젝션으로부터 모델을 보호합니다. CDP 원격 브라우저와 인증을 지원하는 HTTP 연결도 제공합니다. ([데모 영상](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
+- 🤖 **MCP 서버**: Claude나 Cursor 같은 AI 챗봇과 에이전트가 Scrapling으로 데이터를 수집합니다. HTTP 요청, 브라우저 조작, 스크린샷, 저장된 로그인 상태, 백그라운드 API 응답을 사용할 수 있습니다. 스텔스 브라우저와 도구를 통해 충분한 능력을 가진 AI 모델이 작업 중 마주치는 모든 CAPTCHA를 처리하도록 돕습니다. Cloudflare 처리 기능도 내장되어 있습니다. 모델에 보내는 내용을 줄이고 광고를 차단하며 프롬프트 인젝션으로부터 모델을 보호합니다. SSRF 위험을 줄이기 위해 [IP 검사](fetching/choosing.md#internal-ip-checks)를 항상 켭니다. CDP 원격 브라우저와 인증을 지원하는 HTTP 연결도 제공합니다. ([데모 영상](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
 - 🧠 **Agent Skill**: 설치해서 쓰는 [Agent Skill](ai/agent-skill.md)이 코딩 에이전트에 라이브러리 전체 사용법을 알려 줍니다. 에이전트가 추측 대신 현재 API에 맞는 코드를 작성하도록 돕습니다.
 - 📚 **RAG용 Markdown**: 한 줄(`page.markdown()`)로 페이지를 정리하고 위험한 내용을 제거해 LLM용 Markdown으로 만듭니다. `ContentSpider` 템플릿으로 사이트 전체를 Markdown 파일로 저장할 수도 있습니다. 이 과정에는 LLM이 필요하지 않습니다. ([문서](ai/building-rag-systems.md))
 
@@ -129,52 +129,9 @@ result.items.to_json("quotes.json")
 - 🔋 **바로 쓰는 Docker 이미지**: 새 버전마다 모든 브라우저가 포함된 Docker 이미지를 자동으로 만들고 배포합니다.
 
 
-## GitHub 스타 기록 {#star-history}
-Scrapling의 GitHub 스타 수는 공개 이후 꾸준히 늘고 있습니다. 아래 그래프에서 확인하세요.
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="GitHub 스타 수 변화 그래프" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## 설치 {#installation}
-Scrapling에는 Python 3.10 이상이 필요합니다:
 
-```bash
-pip install scrapling
-```
-
-!!! warning "주의"
-
-    이 명령은 파서와 필요한 패키지만 설치합니다. Fetcher나 명령줄 도구는 포함되지 않습니다. 따라서 위 예제처럼 `scrapling.fetchers`나 `scrapling.spiders`에서 가져오면 `ModuleNotFoundError`가 발생합니다. Fetcher나 스파이더를 사용하려면 먼저 아래 방법으로 Fetcher에 필요한 패키지를 설치하세요.
-
-### AI 에이전트로 Scrapling 설정하기 {#set-up-scrapling-with-your-ai-agent}
+### 방법 1: AI 에이전트로 Scrapling 설정하기 {#set-up-scrapling-with-your-ai-agent}
 
 다음 프롬프트를 Claude Code, Codex, Hermes, Openclaw 또는 셸을 사용할 수 있는 에이전트에 붙여넣으세요.
 
@@ -193,12 +150,24 @@ Scrapling의 list_sessions 도구를 호출해 연결을 확인해 주세요.
 
 에이전트가 Scrapling과 함께 Agent Skill 및 MCP 서버를 설치합니다.
 
-### 추가 패키지 {#optional-dependencies}
+### 방법 2: Python 라이브러리 {#path-2-python-library}
+
+Scrapling에는 Python 3.10 이상이 필요합니다:
+
+```bash
+pip install scrapling
+```
+
+!!! warning "주의"
+
+    이 명령은 파서와 필요한 패키지만 설치합니다. Fetcher나 명령줄 도구는 포함되지 않습니다. 따라서 위 예제처럼 `scrapling.fetchers`나 `scrapling.spiders`에서 가져오면 `ModuleNotFoundError`가 발생합니다. Fetcher나 스파이더를 사용하려면 먼저 아래 방법으로 Fetcher에 필요한 패키지를 설치하세요.
+
+#### 추가 패키지 {#optional-dependencies}
 
 1. Fetcher, 관련 클래스, 아래 추가 기능을 사용하려면 Fetcher와 브라우저에 필요한 패키지를 설치하세요:
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -208,7 +177,7 @@ Scrapling의 list_sessions 도구를 호출해 연결을 확인해 주세요.
     명령어 대신 코드에서 설치할 수도 있습니다:
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -244,6 +213,40 @@ docker pull pyd4vinci/scrapling
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 이 이미지는 저장소의 main 브랜치를 바탕으로 GitHub Actions에서 자동으로 만들고 배포합니다.
+
+## GitHub 스타 기록 {#star-history}
+Scrapling의 GitHub 스타 수는 공개 이후 꾸준히 늘고 있습니다. 아래 그래프에서 확인하세요.
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="GitHub 스타 수 변화 그래프" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## 문서 구성 {#how-the-documentation-is-organized}
 Scrapling에는 많은 문서가 있으므로 [Diátaxis 문서 구성 방식](https://diataxis.fr/)을 따르려고 합니다.

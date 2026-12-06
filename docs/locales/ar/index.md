@@ -107,7 +107,7 @@ result.items.to_json("quotes.json")
 - 🔍 **العثور على العناصر المتشابهة**: ابحث تلقائيًا عن عناصر تشبه العناصر التي وجدتها.
 
 ### ميزات الذكاء الاصطناعي {#ai-features}
-- 🤖 **خادم MCP**: يتيح لوكلاء ومساعدي الذكاء الاصطناعي، مثل Claude وCursor، جمع البيانات عبر Scrapling باستخدام طلبات HTTP، والتفاعل مع المتصفح، ولقطات الشاشة، وحالة تسجيل دخول محفوظة، وردود API في الخلفية. يستخدم متصفحنا الخفي مع أدوات تساعد النماذج المناسبة على تجاوز CAPTCHA أثناء العمل، إلى جانب أداة حل Cloudflare. ويقلل المحتوى المرسل إلى النموذج، ويحظر الإعلانات، ويحميه من حقن التعليمات Prompt Injection. يدعم أيضًا المتصفحات البعيدة عبر CDP والاتصال عبر HTTP مع خيارات المصادقة. ([فيديو توضيحي](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
+- 🤖 **خادم MCP**: يتيح لوكلاء ومساعدي الذكاء الاصطناعي، مثل Claude وCursor، جمع البيانات عبر Scrapling باستخدام طلبات HTTP، والتفاعل مع المتصفح، ولقطات الشاشة، وحالة تسجيل دخول محفوظة، وردود API في الخلفية. يستخدم متصفحنا الخفي مع أدوات تساعد النماذج المناسبة على تجاوز CAPTCHA أثناء العمل، إلى جانب أداة حل Cloudflare. ويقلل المحتوى المرسل إلى النموذج، ويحظر الإعلانات، ويحميه من حقن التعليمات Prompt Injection. يفعّل دائمًا [فحص عناوين IP](fetching/choosing.md#internal-ip-checks) لتقليل مخاطر SSRF. يدعم أيضًا المتصفحات البعيدة عبر CDP والاتصال عبر HTTP مع خيارات المصادقة. ([فيديو توضيحي](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
 - 🧠 **Agent Skill**: [مهارة جاهزة للتثبيت](ai/agent-skill.md) تعرّف وكلاء البرمجة على المكتبة كاملة، ليكتبوا كودًا يطابق واجهتها الحالية بدلًا من التخمين.
 - 📚 **Markdown جاهز لأنظمة RAG**: حوّل أي صفحة إلى Markdown نظيف ومنقّى وجاهز لنماذج اللغة بسطر واحد (`page.markdown()`)، أو اجمع موقعًا كاملًا في مجموعة ملفات Markdown باستخدام قالب `ContentSpider`، دون الحاجة إلى نموذج لغة أثناء العملية. ([التوثيق](ai/building-rag-systems.md))
 
@@ -129,52 +129,9 @@ result.items.to_json("quotes.json")
 - 🔋 **صورة Docker جاهزة**: تُبنى صورة Docker تحتوي كل المتصفحات وتُنشر تلقائيًا مع كل إصدار.
 
 
-## تاريخ النجوم {#star-history}
-زاد عدد نجوم Scrapling على GitHub باستمرار منذ إصداره، كما يوضح الرسم التالي.
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="رسم تاريخ النجوم" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## التثبيت {#installation}
-يتطلب Scrapling إصدار Python 3.10 أو أحدث:
 
-```bash
-pip install scrapling
-```
-
-!!! warning "تنبيه"
-
-    يثبّت هذا الأمر محلّل الصفحات ومتطلباته فقط، دون أدوات الجلب أو متطلبات سطر الأوامر. لذلك فإن استيراد أي شيء من `scrapling.fetchers` أو `scrapling.spiders`، كما في الأمثلة السابقة، سيؤدي إلى `ModuleNotFoundError` إذا اكتفيت بهذا التثبيت. لاستخدام أدوات الجلب أو Spiders، ثبّت متطلبات أدوات الجلب أولًا كما يلي.
-
-### إعداد Scrapling باستخدام وكيل الذكاء الاصطناعي {#set-up-scrapling-with-your-ai-agent}
+### الطريقة 1: إعداد Scrapling باستخدام وكيل الذكاء الاصطناعي {#set-up-scrapling-with-your-ai-agent}
 
 الصق هذه التعليمات في Claude Code أو Codex أو Hermes أو Openclaw أو أي وكيل يمكنه تشغيل أوامر الطرفية:
 
@@ -193,12 +150,24 @@ https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-S
 
 يتولى الوكيل تثبيت Scrapling ومهارته (Agent Skill) وخادم MCP الخاص به.
 
-### المتطلبات الاختيارية {#optional-dependencies}
+### الطريقة 2: مكتبة Python {#path-2-python-library}
+
+يتطلب Scrapling إصدار Python 3.10 أو أحدث:
+
+```bash
+pip install scrapling
+```
+
+!!! warning "تنبيه"
+
+    يثبّت هذا الأمر محلّل الصفحات ومتطلباته فقط، دون أدوات الجلب أو متطلبات سطر الأوامر. لذلك فإن استيراد أي شيء من `scrapling.fetchers` أو `scrapling.spiders`، كما في الأمثلة السابقة، سيؤدي إلى `ModuleNotFoundError` إذا اكتفيت بهذا التثبيت. لاستخدام أدوات الجلب أو Spiders، ثبّت متطلبات أدوات الجلب أولًا كما يلي.
+
+#### المتطلبات الاختيارية {#optional-dependencies}
 
 1. إذا أردت استخدام أي من الميزات الإضافية التالية أو أدوات الجلب أو فئاتها، ثبّت متطلبات أدوات الجلب والمتصفحات كما يلي:
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -208,7 +177,7 @@ https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-S
     ويمكنك تثبيتها من الكود بدلًا من تشغيل أمر:
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -244,6 +213,40 @@ docker pull pyd4vinci/scrapling
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 تُبنى هذه الصورة وتُنشر تلقائيًا باستخدام GitHub Actions والفرع الرئيسي للمستودع.
+
+## تاريخ النجوم {#star-history}
+زاد عدد نجوم Scrapling على GitHub باستمرار منذ إصداره، كما يوضح الرسم التالي.
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="رسم تاريخ النجوم" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## تنظيم التوثيق {#how-the-documentation-is-organized}
 توثيق Scrapling واسع، لذلك نحاول اتباع [إطار Diátaxis للتوثيق](https://diataxis.fr/).

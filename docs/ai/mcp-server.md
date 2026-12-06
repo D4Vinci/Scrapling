@@ -12,6 +12,8 @@ description: "Connect an AI client to Scrapling for HTTP and browser scraping. U
 
 The **Scrapling MCP Server** is a new feature that brings Scrapling's powerful Web Scraping capabilities directly to your favorite AI chatbot or AI agent. This integration allows you to scrape websites, extract data, and bypass anti-bot protections conversationally through Claude's AI interface or any interface that supports MCP.
 
+See [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Features
 
 The Scrapling MCP Server provides seventeen tools for web scraping and browser interaction. One-shot tools fetch a single URL and close their own browser or client. Session tools keep cookies and settings across calls, so the AI can continue browser actions on the same tab and inspect network history.

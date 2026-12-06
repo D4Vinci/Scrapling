@@ -12,6 +12,8 @@ description: "Conecta un cliente de IA a Scrapling para extraer datos por HTTP o
 
 El **servidor MCP de Scrapling** lleva las funciones de extracción de datos web de Scrapling a tu chatbot o agente de IA. Puedes pedirle que visite sitios, extraiga datos y supere protecciones contra bots mediante una conversación en Claude o en cualquier interfaz compatible con MCP.
 
+Consulta [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Funciones {#features}
 
 El servidor MCP de Scrapling ofrece diecisiete herramientas para extraer datos web e interactuar con el navegador. Las herramientas de un solo uso obtienen una URL y cierran su propio navegador o cliente. Las herramientas de sesión conservan las cookies y la configuración entre llamadas, para que la IA pueda seguir trabajando en la misma pestaña y consultar el historial de red.

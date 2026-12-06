@@ -12,6 +12,8 @@ description: "AI クライアントを Scrapling に接続し、HTTP やブラ�
 
 **Scrapling MCP サーバー**は、Scrapling の Web スクレイピング機能を、普段使う AI チャットボットや AI エージェントに直接提供します。Claude や MCP 対応のインターフェースで会話しながら、サイトのスクレイピング、データ抽出、ボット対策の回避を行えます。
 
+[Scrapling MCP と Playwright MCP の比較](../blog/posts/why-scrapling-mcp.md)を参照してください。
+
 ## 機能 {#features}
 
 Scrapling MCP サーバーには、Web スクレイピングとブラウザ操作のための 17 個のツールがあります。単発ツールは 1 つの URL を取得し、使ったブラウザやクライアントを閉じます。セッションツールは呼び出し間で Cookie と設定を保つため、AI は同じタブで操作を続け、ネットワーク履歴を確認できます。

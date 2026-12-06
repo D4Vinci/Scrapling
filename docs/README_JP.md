@@ -300,6 +300,86 @@ result.items.to_json("quotes.json")
 - 📘 **すべてのコードに型ヒント**：エディターでの確認とコード補完を助けます。変更のたびに、すべてのコードを **PyRight** と **MyPy** で自動チェックします。
 - 🔋 **すぐに使える Docker イメージ**：リリースごとに、すべてのブラウザを含む Docker イメージを自動で作成・公開します。
 
+## インストール
+
+Scrapling には Python 3.10 以上が必要です。
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> このコマンドはパーサーとその依存パッケージだけをインストールします。Fetcher やコマンドラインツールは含まれません。この状態で下の例のように `scrapling.fetchers` や `scrapling.spiders` からインポートすると、`ModuleNotFoundError` が発生します。Fetcher や Spider を使う場合は、先に以下の手順で Fetcher の依存パッケージをインストールしてください。
+
+### AI エージェントで Scrapling をセットアップする
+
+次のプロンプトを Claude Code、Codex、Hermes、Openclaw、またはシェルを使えるエージェントに貼り付けてください。
+
+```text
+このプロジェクトの仮想環境に https://pypi.org/project/scrapling/ から
+scrapling[ai] をインストールしてください。
+ブラウザを使えるように `scrapling install` を実行してください。
+
+公式スキルの ZIP ファイルをダウンロードし、このエージェントのスキルディレクトリに展開してください。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+この仮想環境にある scrapling-mcp のフルパスを、このエージェントの MCP 設定に登録してください。
+Scrapling の list_sessions ツールを呼び出して接続を確認してください。
+確認結果を教えてください。アプリの再起動が必要なら、その旨を教えてください。
+```
+
+エージェントが Scrapling とその Agent Skill、MCP サーバーをインストールします。
+
+### 追加の依存パッケージ
+
+1. Fetcher、関連するクラス、以下の追加機能を使う場合は、Fetcher とブラウザに必要なパッケージをインストールします。
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    すべてのブラウザ、必要なシステムパッケージ、フィンガープリントを変更するツールがダウンロードされます。
+
+    コマンドの代わりに、Python のコードからインストールすることもできます。
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. 追加機能：
+   - MCP サーバーをインストール：
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - [RAG システムの構築](https://scrapling.readthedocs.io/ja/latest/ai/building-rag-systems.html)に必要なパッケージをインストール：
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - 対話型シェルと `extract` コマンドをインストール：
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - すべての機能をインストール：
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   ブラウザ Fetcher を使う場合は `scrapling install` を実行してください。HTTP リクエストにはブラウザのインストールは不要です。
+
+### Docker
+すべての追加機能とブラウザを含む Docker イメージを DockerHub から取得することもできます。
+```bash
+docker pull pyd4vinci/scrapling
+```
+GitHub のレジストリからも取得できます。
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+このイメージはリポジトリのメインブランチを使い、GitHub Actions で自動作成・公開されます。
+
 ## はじめに
 
 よく使う機能をいくつか紹介します。
@@ -513,86 +593,6 @@ Scrapling の適応型の要素検索は、他の方法より高速です。
 
 
 > 各結果は、100 回以上の実行の平均です。測定方法は [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py) をご覧ください。
-
-## インストール
-
-Scrapling には Python 3.10 以上が必要です。
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> このコマンドはパーサーとその依存パッケージだけをインストールします。Fetcher やコマンドラインツールは含まれません。この状態で上の例のように `scrapling.fetchers` や `scrapling.spiders` からインポートすると、`ModuleNotFoundError` が発生します。Fetcher や Spider を使う場合は、先に以下の手順で Fetcher の依存パッケージをインストールしてください。
-
-### AI エージェントで Scrapling をセットアップする
-
-次のプロンプトを Claude Code、Codex、Hermes、Openclaw、またはシェルを使えるエージェントに貼り付けてください。
-
-```text
-このプロジェクトの仮想環境に https://pypi.org/project/scrapling/ から
-scrapling[ai] をインストールしてください。
-ブラウザを使えるように `scrapling install` を実行してください。
-
-公式スキルの ZIP ファイルをダウンロードし、このエージェントのスキルディレクトリに展開してください。
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-この仮想環境にある scrapling-mcp のフルパスを、このエージェントの MCP 設定に登録してください。
-Scrapling の list_sessions ツールを呼び出して接続を確認してください。
-確認結果を教えてください。アプリの再起動が必要なら、その旨を教えてください。
-```
-
-エージェントが Scrapling とその Agent Skill、MCP サーバーをインストールします。
-
-### 追加の依存パッケージ
-
-1. Fetcher、関連するクラス、以下の追加機能を使う場合は、Fetcher とブラウザに必要なパッケージをインストールします。
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    すべてのブラウザ、必要なシステムパッケージ、フィンガープリントを変更するツールがダウンロードされます。
-
-    コマンドの代わりに、Python のコードからインストールすることもできます。
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. 追加機能：
-   - MCP サーバーをインストール：
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - [RAG システムの構築](https://scrapling.readthedocs.io/ja/latest/ai/building-rag-systems.html)に必要なパッケージをインストール：
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - 対話型シェルと `extract` コマンドをインストール：
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - すべての機能をインストール：
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   ブラウザ Fetcher を使う場合は `scrapling install` を実行してください。HTTP リクエストにはブラウザのインストールは不要です。
-
-### Docker
-すべての追加機能とブラウザを含む Docker イメージを DockerHub から取得することもできます。
-```bash
-docker pull pyd4vinci/scrapling
-```
-GitHub のレジストリからも取得できます。
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-このイメージはリポジトリのメインブランチを使い、GitHub Actions で自動作成・公開されます。
 
 ## 開発への参加
 

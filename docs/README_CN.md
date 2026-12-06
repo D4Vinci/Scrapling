@@ -300,6 +300,85 @@ result.items.to_json("quotes.json")
 - 📘 **完整的类型注解**：帮助编辑器检查和补全代码。每次修改都会用 **PyRight** 和 **MyPy** 自动检查全部代码。
 - 🔋 **现成的 Docker 镜像**：每次发布新版本时，自动构建并发布包含所有浏览器的 Docker 镜像。
 
+## 安装
+
+Scrapling 需要 Python 3.10 或更高版本：
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> 这个命令只安装解析器及其依赖，不包含 Fetcher 或命令行工具。仅安装这些依赖后，像下面的示例那样从 `scrapling.fetchers` 或 `scrapling.spiders` 导入内容，会出现 `ModuleNotFoundError`。要使用 Fetcher 或 Spider，请先按下文安装 Fetcher 的依赖。
+
+### 使用 AI 智能体配置 Scrapling
+
+将以下提示词粘贴到 Claude Code、Codex、Hermes、Openclaw 或任何可以使用 Shell 的智能体中：
+
+```text
+请从 https://pypi.org/project/scrapling/ 将 scrapling[ai] 安装到当前项目的虚拟环境中。
+运行 `scrapling install` 以启用浏览器支持。
+
+下载官方技能 ZIP 文件，并将其解压到当前智能体的技能目录中。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+在当前智能体的 MCP 设置中填入此虚拟环境中 scrapling-mcp 的完整路径。
+调用 Scrapling 的 list_sessions 工具检查连接。请告诉我检查结果。
+如果需要重启应用，请提醒我。
+```
+
+智能体会安装 Scrapling 及其 Agent Skill 和 MCP 服务器。
+
+### 可选依赖
+
+1. 要使用 Fetcher、相关类或下列扩展功能，请先安装 Fetcher 和浏览器的依赖：
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    这会下载所有浏览器、所需的系统依赖，以及修改浏览器指纹的工具。
+
+    也可以在 Python 代码中安装，无需运行命令：
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. 扩展功能：
+   - 安装 MCP 服务器：
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - 安装[构建 RAG 系统](https://scrapling.readthedocs.io/zh-cn/latest/ai/building-rag-systems.html)所需的依赖：
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - 安装交互式 Shell 和 `extract` 命令：
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - 安装所有功能：
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   如果要使用浏览器 Fetcher，请运行 `scrapling install`。HTTP 请求不需要安装浏览器。
+
+### Docker
+也可以从 DockerHub 下载包含所有扩展功能和浏览器的 Docker 镜像：
+```bash
+docker pull pyd4vinci/scrapling
+```
+或从 GitHub 容器仓库下载：
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+镜像基于仓库的主分支构建，由 GitHub Actions 自动发布。
+
 ## 入门
 
 下面是一些常见用法。
@@ -513,85 +592,6 @@ Scrapling 的自适应元素查找比其他方案更快：
 
 
 > 每项结果都是至少 100 次运行的平均值。测试方法见 [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py)。
-
-## 安装
-
-Scrapling 需要 Python 3.10 或更高版本：
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> 这个命令只安装解析器及其依赖，不包含 Fetcher 或命令行工具。仅安装这些依赖后，像上面的示例那样从 `scrapling.fetchers` 或 `scrapling.spiders` 导入内容，会出现 `ModuleNotFoundError`。要使用 Fetcher 或 Spider，请先按下文安装 Fetcher 的依赖。
-
-### 使用 AI 智能体配置 Scrapling
-
-将以下提示词粘贴到 Claude Code、Codex、Hermes、Openclaw 或任何可以使用 Shell 的智能体中：
-
-```text
-请从 https://pypi.org/project/scrapling/ 将 scrapling[ai] 安装到当前项目的虚拟环境中。
-运行 `scrapling install` 以启用浏览器支持。
-
-下载官方技能 ZIP 文件，并将其解压到当前智能体的技能目录中。
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-在当前智能体的 MCP 设置中填入此虚拟环境中 scrapling-mcp 的完整路径。
-调用 Scrapling 的 list_sessions 工具检查连接。请告诉我检查结果。
-如果需要重启应用，请提醒我。
-```
-
-智能体会安装 Scrapling 及其 Agent Skill 和 MCP 服务器。
-
-### 可选依赖
-
-1. 要使用 Fetcher、相关类或下列扩展功能，请先安装 Fetcher 和浏览器的依赖：
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    这会下载所有浏览器、所需的系统依赖，以及修改浏览器指纹的工具。
-
-    也可以在 Python 代码中安装，无需运行命令：
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. 扩展功能：
-   - 安装 MCP 服务器：
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - 安装[构建 RAG 系统](https://scrapling.readthedocs.io/zh-cn/latest/ai/building-rag-systems.html)所需的依赖：
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - 安装交互式 Shell 和 `extract` 命令：
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - 安装所有功能：
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   如果要使用浏览器 Fetcher，请运行 `scrapling install`。HTTP 请求不需要安装浏览器。
-
-### Docker
-也可以从 DockerHub 下载包含所有扩展功能和浏览器的 Docker 镜像：
-```bash
-docker pull pyd4vinci/scrapling
-```
-或从 GitHub 容器仓库下载：
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-镜像基于仓库的主分支构建，由 GitHub Actions 自动发布。
 
 ## 贡献
 

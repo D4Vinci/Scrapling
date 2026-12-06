@@ -107,7 +107,7 @@ Este exemplo imprime `10` e salva as citações e seus autores em `quotes.json`.
 - 🔍 **Elementos semelhantes**: Encontre automaticamente elementos parecidos com os que você já localizou.
 
 ### Recursos de IA {#ai-features}
-- 🤖 **Servidor MCP**: Permite que assistentes e agentes de IA, como Claude e Cursor, extraiam dados com Scrapling por meio de solicitações HTTP, ações do navegador, capturas de tela, estado de login salvo e respostas de APIs em segundo plano. Usa nosso navegador furtivo e ferramentas que ajudam os modelos adequados a resolver CAPTCHA, além do solucionador de Cloudflare. Reduz o conteúdo enviado ao modelo, bloqueia anúncios e protege contra injeção de instruções (prompt injection). Também permite usar navegadores remotos por CDP e conexões HTTP com opções de autenticação. ([Vídeo de demonstração](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
+- 🤖 **Servidor MCP**: Permite que assistentes e agentes de IA, como Claude e Cursor, extraiam dados com Scrapling por meio de solicitações HTTP, ações do navegador, capturas de tela, estado de login salvo e respostas de APIs em segundo plano. Usa nosso navegador furtivo e ferramentas que ajudam os modelos adequados a resolver CAPTCHA, além do solucionador de Cloudflare. Reduz o conteúdo enviado ao modelo, bloqueia anúncios e protege contra injeção de instruções (prompt injection). Sempre ativa as [verificações de IP](fetching/choosing.md#internal-ip-checks) para reduzir o risco de SSRF. Também permite usar navegadores remotos por CDP e conexões HTTP com opções de autenticação. ([Vídeo de demonstração](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
 - 🧠 **Agent Skill**: Uma [Agent Skill](ai/agent-skill.md) pronta para instalar que ensina a biblioteca aos agentes de programação, para que escrevam código compatível com a API atual.
 - 📚 **Markdown pronto para RAG**: Converta uma página em Markdown limpo e preparado para modelos de linguagem com uma linha (`page.markdown()`), ou salve um site inteiro como arquivos Markdown com o modelo `ContentSpider`. O processo não precisa de um modelo de linguagem. ([Documentação](ai/building-rag-systems.md))
 
@@ -129,52 +129,9 @@ Este exemplo imprime `10` e salva as citações e seus autores em `quotes.json`.
 - 🔋 **Imagem Docker pronta**: Uma imagem Docker com todos os navegadores é criada e publicada automaticamente a cada versão.
 
 
-## Histórico de estrelas {#star-history}
-O número de estrelas do Scrapling no GitHub cresce desde o lançamento, como mostra o gráfico.
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="Histórico de estrelas" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## Instalação {#installation}
-Scrapling requer Python 3.10 ou mais recente:
 
-```bash
-pip install scrapling
-```
-
-!!! warning "Atenção"
-
-    Este comando instala apenas o parser e suas dependências, sem fetchers ou ferramentas de linha de comando. Se você instalar apenas isso, importar de `scrapling.fetchers` ou `scrapling.spiders`, como nos exemplos anteriores, gera `ModuleNotFoundError`. Para usar fetchers ou spiders, instale primeiro as dependências dos fetchers, como mostrado a seguir.
-
-### Configure o Scrapling com seu agente de IA {#set-up-scrapling-with-your-ai-agent}
+### Opção 1: Configure o Scrapling com seu agente de IA {#set-up-scrapling-with-your-ai-agent}
 
 Cole este prompt no Claude Code, Codex, Hermes, Openclaw ou em qualquer outro agente com acesso ao shell:
 
@@ -195,12 +152,24 @@ precisar reiniciar o aplicativo.
 
 O agente instala o Scrapling, sua Agent Skill e seu servidor MCP.
 
-### Dependências opcionais {#optional-dependencies}
+### Opção 2: Biblioteca Python {#path-2-python-library}
+
+Scrapling requer Python 3.10 ou mais recente:
+
+```bash
+pip install scrapling
+```
+
+!!! warning "Atenção"
+
+    Este comando instala apenas o parser e suas dependências, sem fetchers ou ferramentas de linha de comando. Se você instalar apenas isso, importar de `scrapling.fetchers` ou `scrapling.spiders`, como nos exemplos anteriores, gera `ModuleNotFoundError`. Para usar fetchers ou spiders, instale primeiro as dependências dos fetchers, como mostrado a seguir.
+
+#### Dependências opcionais {#optional-dependencies}
 
 1. Para usar os fetchers, suas classes ou os recursos adicionais a seguir, instale as dependências dos fetchers e dos navegadores:
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -210,7 +179,7 @@ O agente instala o Scrapling, sua Agent Skill e seu servidor MCP.
     Você também pode instalar pelo Python, em vez de executar um comando:
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -246,6 +215,40 @@ Ou baixar pelo registro do GitHub:
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 A imagem é criada a partir da branch principal do repositório e publicada automaticamente pelo GitHub Actions.
+
+## Histórico de estrelas {#star-history}
+O número de estrelas do Scrapling no GitHub cresce desde o lançamento, como mostra o gráfico.
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="Histórico de estrelas" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## Organização da documentação {#how-the-documentation-is-organized}
 A documentação do Scrapling é ampla, por isso seguimos o [modelo de documentação Diátaxis](https://diataxis.fr/).

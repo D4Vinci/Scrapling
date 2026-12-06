@@ -302,6 +302,87 @@ result.items.to_json("quotes.json")
 - 📘 **Полные аннотации типов**: удобная работа в редакторе и автодополнение. При каждом изменении весь код автоматически проверяется **PyRight** и **MyPy**.
 - 🔋 **Готовый образ Docker**: с каждым выпуском автоматически собирается и публикуется образ со всеми браузерами.
 
+## Установка
+
+Для Scrapling нужен Python 3.10 или новее:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> Эта команда устанавливает только парсер и его зависимости. Fetcher и инструменты командной строки в неё не входят. Поэтому импорт из `scrapling.fetchers` или `scrapling.spiders`, как в примерах ниже, вызовет `ModuleNotFoundError`. Чтобы использовать Fetcher или Spider, сначала установите зависимости для загрузки страниц, как показано ниже.
+
+### Настройка Scrapling с помощью ИИ-агента
+
+Вставьте этот запрос в чат Claude Code, Codex, Hermes, Openclaw или любого другого агента с доступом к командной оболочке:
+
+```text
+Установи пакет scrapling[ai] со страницы https://pypi.org/project/scrapling/
+в виртуальное окружение этого проекта. Выполни `scrapling install` для
+поддержки браузеров.
+
+Скачай официальный ZIP-архив навыка и распакуй его в каталог навыков
+этого агента.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Укажи в настройках MCP этого агента полный путь к scrapling-mcp из этого
+окружения. Вызови инструмент list_sessions сервера Scrapling, чтобы проверить
+соединение. Сообщи результат или скажи, нужно ли мне перезапустить приложение.
+```
+
+Агент установит Scrapling, его навык (Agent Skill) и MCP-сервер.
+
+### Дополнительные зависимости
+
+1. Для Fetcher, их классов и дополнительных функций ниже установите зависимости для загрузки страниц и браузеров:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    Команда загрузит все браузеры, нужные системные пакеты и средства изменения отпечатков браузера.
+
+    Вместо команды можно запустить установку из кода:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. Дополнительные возможности:
+   - MCP-сервер:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - Зависимости для [создания RAG-систем](https://scrapling.readthedocs.io/ru/latest/ai/building-rag-systems.html):
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - Интерактивная оболочка и команда `extract`:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - Все возможности:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   Выполните `scrapling install`, если нужны браузерные Fetcher. Для HTTP-запросов устанавливать браузер не нужно.
+
+### Docker
+Образ Docker со всеми дополнениями и браузерами можно скачать из DockerHub:
+```bash
+docker pull pyd4vinci/scrapling
+```
+Или из реестра GitHub:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+Образ автоматически собирается и публикуется через GitHub Actions из основной ветки репозитория.
+
 ## Начало работы
 
 Вот несколько примеров того, что умеет Scrapling.
@@ -515,87 +596,6 @@ Scrapling не только мощный, но и очень быстрый. С�
 
 
 > Результаты усреднены по более чем 100 запускам. Методика приведена в [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py).
-
-## Установка
-
-Для Scrapling нужен Python 3.10 или новее:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> Эта команда устанавливает только парсер и его зависимости. Fetcher и инструменты командной строки в неё не входят. Поэтому импорт из `scrapling.fetchers` или `scrapling.spiders`, как в примерах выше, вызовет `ModuleNotFoundError`. Чтобы использовать Fetcher или Spider, сначала установите зависимости для загрузки страниц, как показано ниже.
-
-### Настройка Scrapling с помощью ИИ-агента
-
-Вставьте этот запрос в чат Claude Code, Codex, Hermes, Openclaw или любого другого агента с доступом к командной оболочке:
-
-```text
-Установи пакет scrapling[ai] со страницы https://pypi.org/project/scrapling/
-в виртуальное окружение этого проекта. Выполни `scrapling install` для
-поддержки браузеров.
-
-Скачай официальный ZIP-архив навыка и распакуй его в каталог навыков
-этого агента.
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-Укажи в настройках MCP этого агента полный путь к scrapling-mcp из этого
-окружения. Вызови инструмент list_sessions сервера Scrapling, чтобы проверить
-соединение. Сообщи результат или скажи, нужно ли мне перезапустить приложение.
-```
-
-Агент установит Scrapling, его навык (Agent Skill) и MCP-сервер.
-
-### Дополнительные зависимости
-
-1. Для Fetcher, их классов и дополнительных функций ниже установите зависимости для загрузки страниц и браузеров:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    Команда загрузит все браузеры, нужные системные пакеты и средства изменения отпечатков браузера.
-
-    Вместо команды можно запустить установку из кода:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. Дополнительные возможности:
-   - MCP-сервер:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - Зависимости для [создания RAG-систем](https://scrapling.readthedocs.io/ru/latest/ai/building-rag-systems.html):
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - Интерактивная оболочка и команда `extract`:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - Все возможности:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   Выполните `scrapling install`, если нужны браузерные Fetcher. Для HTTP-запросов устанавливать браузер не нужно.
-
-### Docker
-Образ Docker со всеми дополнениями и браузерами можно скачать из DockerHub:
-```bash
-docker pull pyd4vinci/scrapling
-```
-Или из реестра GitHub:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-Образ автоматически собирается и публикуется через GitHub Actions из основной ветки репозитория.
 
 ## Участие в разработке
 
