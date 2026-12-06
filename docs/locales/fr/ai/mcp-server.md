@@ -12,6 +12,8 @@ description: "Connectez un client IA à Scrapling pour extraire des données par
 
 Le **serveur MCP de Scrapling** met les fonctions d’extraction de données web de Scrapling à la disposition de votre chatbot ou agent IA. Vous pouvez lui demander de visiter des sites, d’extraire des données et de contourner les protections antibot au cours d’une conversation dans Claude ou dans toute interface compatible avec MCP.
 
+Voir [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Fonctions {#features}
 
 Le serveur MCP de Scrapling fournit dix-sept outils pour extraire des données web et interagir avec le navigateur. Les outils à usage unique récupèrent une URL, puis ferment leur navigateur ou client. Les outils de session gardent les cookies et les réglages entre les appels. L’IA peut ainsi poursuivre ses actions dans le même onglet et consulter l’historique réseau.
@@ -41,6 +43,15 @@ Le serveur MCP de Scrapling fournit dix-sept outils pour extraire des données w
 - **`browser_load_state`** : Restaure un fichier enregistré dans une session de navigateur ouverte, même avant le premier chargement de page. Le contenu remplace l’état stocké actuel sans fermer les onglets ni changer de page. Récupérez ou rechargez la page pour utiliser la connexion restaurée.
 
 Les fichiers d’état se trouvent sur l’ordinateur qui exécute le serveur MCP. Ils ne contiennent pas `sessionStorage`, les onglets ouverts ni les réglages du navigateur.
+
+`SCRAPLING_STATE_DIR` est lue une seule fois lors de l’import des fetchers de navigateur. Définissez-la avant cet import ou avant de démarrer le serveur MCP. Si elle est absente ou vide, le dossier utilisé est `.scrapling_sessions/` dans le répertoire de travail au moment de l’import. Les changements ultérieurs de l’environnement ou du répertoire de travail sont sans effet. L’enregistrement ou le chargement crée le dossier choisi et ses dossiers parents manquants. Pour choisir un dossier :
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Passez uniquement un nom de fichier à l’un des deux outils d’état, par exemple `path="login.json"`. Les noms de fichiers suivent les règles de chemins du système qui héberge le serveur. Le nom fourni et le nom résolu doivent tous deux se terminer par `.json`, sans distinction de majuscules et de minuscules. Les liens dont la cible se trouve hors du dossier d’état sont refusés. Les mêmes règles s’appliquent aux méthodes de session Python `save_state()` et `load_state()`.
 
 #### 🎯 Récupérer des pages dans une session {#fetching-through-a-session}
 
@@ -97,6 +108,7 @@ Les sélecteurs du navigateur peuvent aussi cibler des éléments dans un Shadow
 - **Sessions persistantes** : Réutilisez les sessions du navigateur entre les requêtes pour améliorer les performances.
 - **Blocage des publicités** : Tous les outils de navigateur bloquent automatiquement les requêtes vers environ 3 500 domaines connus de publicité et de suivi. Cela économise des tokens et accélère le chargement.
 - **Protection contre l’injection d’instructions** : Supprime automatiquement le contenu caché qui pourrait servir à attaquer le modèle : éléments cachés par des styles en ligne, aria-hidden, slots cachés, caractères de largeur nulle, commentaires HTML et balises template.
+- **Vérifications d’IP** : Toujours actives dans les fetchers, quelle que soit la valeur de `SCRAPLING_INTERNAL_REQUESTS`. Voir les [limites](../fetching/choosing.md#internal-ip-checks).
 
 ## Installation {#installation}
 

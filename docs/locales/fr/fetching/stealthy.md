@@ -7,6 +7,8 @@ description: "Chargez des pages, attendez les données, réutilisez l’état de
 
 `StealthyFetcher` charge les pages JavaScript et automatise Chromium ou Google Chrome avec des fonctions contre la détection de bots. Il utilise l’[API de Playwright](https://playwright.dev/python/docs/intro) avec des correctifs pour masquer l’automatisation.
 
+Pour bloquer les IP non publiques, consultez [Vérification des adresses IP internes](choosing.md#internal-ip-checks).
+
 Pour automatiser une page, vous aurez besoin de connaître un peu l’[API Page de Playwright](https://playwright.dev/python/docs/api/class-page), comme nous le verrons plus loin.
 
 !!! success "Avant de commencer"
@@ -211,6 +213,14 @@ Les versions 0.3.2 à 0.4.14 fermaient chaque onglet à la fin de la requête, c
 
 Utilisez `save_state(path)` pour enregistrer les cookies, le stockage local et IndexedDB dans un fichier JSON. Utilisez `load_state(path)` pour le restaurer dans une autre session ou remplacer l’état de la session actuelle. Les deux méthodes acceptent une chaîne ou un `pathlib.Path` et renvoient `None`. Le format est compatible avec les fichiers d’état de Playwright.
 
+`SCRAPLING_STATE_DIR` est lue une seule fois lors de l’import des fetchers de navigateur. Définissez-la avant cet import ou avant de démarrer le serveur MCP. Si elle est absente ou vide, le dossier utilisé est `.scrapling_sessions/` dans le répertoire de travail au moment de l’import. Les changements ultérieurs de l’environnement ou du répertoire de travail sont sans effet. L’enregistrement ou le chargement crée le dossier choisi et ses dossiers parents manquants. Pour choisir un dossier :
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Passez uniquement un nom de fichier, comme `"state.json"` ou `pathlib.Path("state.json")`, sans chemin de dossier. Le nom fourni et le nom résolu doivent tous deux se terminer par `.json`, sans distinction de majuscules et de minuscules. Les liens dont la cible se trouve hors du dossier d’état sont refusés. Ces règles s’appliquent aux sessions de navigateur synchrones et asynchrones, y compris les sessions distantes, ainsi qu’aux outils d’état MCP.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -240,7 +250,7 @@ async def restore_session():
 
 Ces méthodes enregistrent et restaurent seulement le contexte partagé du navigateur. Elles ne touchent pas les contextes temporaires de proxy par requête. Les sessions avec `proxy_rotator` n’ont pas de contexte partagé : ces méthodes lèvent donc `RuntimeError`. Un `proxy` fixe pour la session fonctionne normalement.
 
-Le fichier ne contient ni `sessionStorage`, ni les onglets ouverts, ni les réglages du navigateur. L’enregistrement remplace le fichier existant et exige que son dossier parent existe. Les erreurs de fichier ou de JSON sont transmises au code appelant.
+Le fichier ne contient ni `sessionStorage`, ni les onglets ouverts, ni les réglages du navigateur. L’enregistrement remplace le fichier dans le dossier d’état configuré. Les erreurs de fichier ou de JSON sont transmises au code appelant.
 
 ### Avantages des sessions {#session-benefits}
 

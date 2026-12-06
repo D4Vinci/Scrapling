@@ -7,6 +7,8 @@ description: "Scrapling 브라우저 세션으로 페이지를 렌더링하고 �
 
 `StealthyFetcher`는 JavaScript 페이지를 로드하고 봇 차단 우회 기능으로 Chromium이나 Google Chrome을 자동화합니다. 탐지를 피하도록 수정한 [Playwright API](https://playwright.dev/python/docs/intro)를 사용합니다.
 
+비공인 IP를 차단하려면 [내부 IP 검사](choosing.md#internal-ip-checks)를 참고하세요.
+
 뒤에서 설명할 페이지 자동화에는 [Playwright의 Page API](https://playwright.dev/python/docs/api/class-page)에 대한 기본 지식이 필요합니다.
 
 !!! success "사전 준비"
@@ -211,6 +213,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)`는 쿠키, 로컬 스토리지, IndexedDB를 JSON 파일에 저장합니다. `load_state(path)`는 다른 세션에 복원하거나 현재 세션의 저장 상태를 바꿉니다. 두 메서드는 문자열 또는 `pathlib.Path`를 받고 `None`을 반환합니다. 형식은 Playwright의 스토리지 상태 파일과 호환됩니다.
 
+`SCRAPLING_STATE_DIR`은 브라우저 fetcher를 가져올 때 한 번만 읽습니다. fetcher를 가져오거나 MCP 서버를 시작하기 전에 설정하세요. 설정되지 않았거나 비어 있으면 가져오는 시점의 작업 디렉터리 아래에 있는 `.scrapling_sessions/`를 사용합니다. 이후 환경 변수나 작업 디렉터리를 바꿔도 영향을 주지 않습니다. 저장하거나 불러올 때 선택한 폴더와 없는 상위 폴더를 생성합니다. 다른 폴더를 지정하려면 다음과 같이 설정하세요.
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` 또는 `pathlib.Path("state.json")`처럼 디렉터리 경로 없이 파일 이름만 전달하세요. 입력한 파일 이름과 링크를 해석한 파일 이름은 모두 `.json`으로 끝나야 하며 대소문자는 구분하지 않습니다. 상태 폴더 밖을 가리키는 링크는 거부됩니다. 이 규칙은 원격 세션을 포함한 동기 및 비동기 브라우저 세션과 MCP 상태 도구에 적용됩니다.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -240,7 +250,7 @@ async def restore_session():
 
 이 메서드들은 공유 브라우저 컨텍스트만 저장하고 복원합니다. 요청별 프록시의 임시 컨텍스트에는 영향을 주지 않습니다. `proxy_rotator`를 사용하는 세션에는 공유 컨텍스트가 없으므로 `RuntimeError`가 발생합니다. 고정된 세션 `proxy`는 평소처럼 사용할 수 있습니다.
 
-파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 파일을 덮어쓰며, 상위 디렉터리는 미리 있어야 합니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
+파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 설정된 상태 폴더 안의 파일을 덮어씁니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
 
 ### 세션의 장점 {#session-benefits}
 

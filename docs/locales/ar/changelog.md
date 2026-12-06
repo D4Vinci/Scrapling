@@ -7,6 +7,32 @@ description: "ملاحظات إصدارات Scrapling، بما فيها المي
 
 كل التغييرات المهمة في Scrapling، نقلًا عن [إصدارات GitHub](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**تحديث صيانة مع ملفات أكثر أمانًا لحالة المتصفح، وفحوصات اختيارية لعناوين IP، ودعم Python 3.14، وإصلاحات للتحليل والزحف 🚀**
+
+### 🚀 ميزات جديدة وتحسينات لتسهيل الاستخدام {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- نُقل منطق حظر الإعلانات وتوجيه الطلبات إلى مكتبة جديدة باسم [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1، مع إجراء التعديلات التالية فيها:
+
+    * **الحفاظ على معالجات توجيه الطلبات الحالية للطلبات المسموح بها** باستخدام `fallback()` بدلًا من `continue()`، مع تجنب إبطاء التصفح أيضًا.
+    * **أُصلح فتح المواقع المدرجة في قائمة الإعلانات المدمجة عند تفعيل حظر الإعلانات.** يمكنك الآن زيارة هذه المواقع مباشرةً. وتظل النطاقات التي تحظرها صراحةً باستخدام `blocked_domains` محظورة.
+    * **أُضيفت فحوصات اختيارية لعناوين IP غير العامة في عناوين URL للطلبات.** عيّن `SCRAPLING_INTERNAL_REQUESTS=0` قبل استيراد أدوات الجلب أو تشغيل واجهة سطر الأوامر. تكون الفحوصات معطّلة افتراضيًا في Python وواجهة سطر الأوامر، بينما يفعّلها MCP دائمًا. تفحص هذه الميزة عناوين IP المكتوبة في عناوين URL دون إجراء بحث DNS، ولتغطيتها في المتصفح حدود. (راجع [التوثيق](fetching/choosing.md#internal-ip-checks))
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **أصبحت ملفات حالة المتصفح محصورة في مجلد واحد.** مرّر اسم ملف بامتداد `.json`، مثل `save_state("login.json")`، عند حفظ الحالة أو تحميلها في Python أو MCP. انقل الملفات الحالية إلى `.scrapling_sessions/`، أو عيّن `SCRAPLING_STATE_DIR` إلى مجلدها قبل استيراد أدوات الجلب أو تشغيل MCP. (راجع [التوثيق](fetching/stealthy.md#save-and-load-session-state))
+
+- **أُعلن الدعم الرسمي لـ Python 3.14**، بمساهمة @therealityreport في [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 إصلاحات الأخطاء {#v0.5.3-bug-fixes}
+
+- **أُصلحت إعادة العنصر الأب غير الصحيح للنص الذي يأتي بعد عنصر مضمن.** تعيد `.parent` الآن العنصر الذي يحتوي على النص، بمساهمة @Zacharon في [#591](https://github.com/D4Vinci/Scrapling/pull/591). (يصلح [#590](https://github.com/D4Vinci/Scrapling/issues/590))
+- **أُصلح تخطّي خرائط المواقع التي تحتوي عناوين URL فيها على محارف `&` غير مهربة، أو التي تسبق تصريح XML فيها مسافات بيضاء**، بمساهمة @leomattos7 في [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **تحديث صيانة يجمع الكثير من الإصلاحات والتحسينات، إلى جانب بعض التحديثات الأمنية 🚀**

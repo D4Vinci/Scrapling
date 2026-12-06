@@ -12,6 +12,8 @@ description: "AI 클라이언트를 Scrapling에 연결해 HTTP와 브라우저�
 
 **Scrapling MCP 서버**는 즐겨 쓰는 AI 챗봇이나 AI 에이전트에 Scrapling의 웹 스크래핑 기능을 제공합니다. Claude나 MCP를 지원하는 인터페이스에서 대화하며 웹사이트를 스크래핑하고, 데이터를 추출하고, 봇 차단을 우회할 수 있습니다.
 
+[Scrapling MCP와 Playwright MCP 비교](../blog/posts/why-scrapling-mcp.md)를 참고하세요.
+
 ## 기능 {#features}
 
 Scrapling MCP 서버는 웹 스크래핑과 브라우저 조작을 위한 도구 17개를 제공합니다. 일회성 도구는 URL 하나를 가져온 뒤 사용한 브라우저나 클라이언트를 닫습니다. 세션 도구는 호출 사이에 쿠키와 설정을 유지합니다. 따라서 AI가 같은 탭에서 브라우저 작업을 이어 가고 네트워크 기록을 확인할 수 있습니다.
@@ -38,6 +40,15 @@ Scrapling MCP 서버는 웹 스크래핑과 브라우저 조작을 위한 도구
 - **`browser_load_state`**: 열려 있는 브라우저 세션에 저장한 파일을 복원합니다. 첫 페이지를 불러오기 전에도 사용할 수 있습니다. 현재 저장 상태를 바꾸지만 기존 탭을 닫거나 이동하지는 않습니다. 복원한 로그인 상태를 사용하려면 페이지를 가져오거나 새로고침하세요.
 
 상태 파일은 MCP 서버가 실행되는 컴퓨터에 저장됩니다. `sessionStorage`, 열린 탭, 브라우저 설정은 포함하지 않습니다.
+
+`SCRAPLING_STATE_DIR`은 브라우저 fetcher를 가져올 때 한 번만 읽습니다. fetcher를 가져오거나 MCP 서버를 시작하기 전에 설정하세요. 설정되지 않았거나 비어 있으면 가져오는 시점의 작업 디렉터리 아래에 있는 `.scrapling_sessions/`를 사용합니다. 이후 환경 변수나 작업 디렉터리를 바꿔도 영향을 주지 않습니다. 저장하거나 불러올 때 선택한 폴더와 없는 상위 폴더를 생성합니다. 다른 폴더를 지정하려면 다음과 같이 설정하세요.
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+두 상태 도구에는 `path="login.json"`처럼 파일 이름만 전달하세요. 파일 이름에는 서버가 실행되는 운영체제의 경로 규칙이 적용됩니다. 입력한 파일 이름과 링크를 해석한 파일 이름은 모두 `.json`으로 끝나야 하며 대소문자는 구분하지 않습니다. 상태 폴더 밖을 가리키는 링크는 거부됩니다. Python 세션의 `save_state()`와 `load_state()` 메서드에도 같은 규칙이 적용됩니다.
 
 #### 🎯 세션으로 가져오기 {#fetching-through-a-session}
 - **`browser_fetch`**: 열려 있는 스텔스 브라우저 세션에서 JavaScript를 실행하고 URL 하나를 스크래핑합니다. 지문 위장과 Cloudflare Turnstile/Interstitial 우회를 지원합니다. 요소 참조, 위치, 크기가 담긴 구조화된 페이지 스냅샷도 만들 수 있습니다. AI가 조작할 대상을 찾고 마우스 동작을 계획하는 데 도움이 됩니다.
@@ -92,6 +103,7 @@ Scrapling MCP 서버는 웹 스크래핑과 브라우저 조작을 위한 도구
 - **세션 유지**: 여러 요청에서 브라우저 세션을 재사용해 성능을 높입니다.
 - **광고 차단**: 모든 브라우저 도구가 알려진 광고·추적 도메인 약 3,500개로 보내는 요청을 자동으로 차단해 토큰을 줄이고 페이지 로드를 빠르게 합니다.
 - **프롬프트 인젝션 방지**: 공격에 쓰일 수 있는 숨겨진 내용을 자동으로 제거합니다. 인라인 스타일로 숨긴 요소, aria-hidden, 숨겨진 슬롯, 너비가 0인 문자, HTML 주석, template 태그가 대상입니다.
+- **IP 검사**: `SCRAPLING_INTERNAL_REQUESTS`와 관계없이 Fetcher에서 항상 켜집니다. [제한 사항](../fetching/choosing.md#internal-ip-checks)을 참고하세요.
 
 ## 설치 {#installation}
 

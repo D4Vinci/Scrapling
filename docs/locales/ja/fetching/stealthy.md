@@ -7,6 +7,8 @@ description: "Scrapling のブラウザセッションでページを描画し�
 
 `StealthyFetcher` クラスは JavaScript ページを読み込み、ボット対策への対応機能を使って Chromium や Google Chrome を自動操作します。ステルス用の修正を加えた [Playwright の API](https://playwright.dev/python/docs/intro) を使います。
 
+非公開 IP のブロックについては、[内部 IP のチェック](choosing.md#internal-ip-checks)を参照してください。
+
 後で説明するページの自動操作には、[Playwright の Page API](https://playwright.dev/python/docs/api/class-page) の知識が必要です。
 
 !!! success "前提条件"
@@ -211,6 +213,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)` で Cookie、ローカルストレージ、IndexedDB を JSON ファイルに保存します。`load_state(path)` で別のセッションに復元するか、現在のセッションの保存状態を置き換えます。どちらも文字列または `pathlib.Path` を受け取り、`None` を返します。形式は Playwright のストレージ状態ファイルと互換性があります。
 
+`SCRAPLING_STATE_DIR` はブラウザ用 fetcher のインポート時に一度だけ読み取られます。fetcher のインポート前、または MCP サーバーの起動前に設定してください。未設定または空の場合、インポート時の作業ディレクトリ内にある `.scrapling_sessions/` を使います。その後に環境変数や作業ディレクトリを変更しても影響しません。保存や読み込みの際に、選択したフォルダーと存在しない親フォルダーを作成します。別のフォルダーを指定するには、次のように設定します。
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` や `pathlib.Path("state.json")` のように、ディレクトリのパスを含まないファイル名だけを渡してください。指定したファイル名とリンク解決後のファイル名は、どちらも `.json` で終わる必要があります。大文字と小文字は区別しません。状態フォルダー外を指すリンクは拒否されます。この規則は、リモートセッションを含む同期・非同期のブラウザセッションと、MCP の状態ツールに適用されます。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -240,7 +250,7 @@ async def restore_session():
 
 これらのメソッドは、共有ブラウザコンテキストだけを保存・復元します。リクエストごとの一時的なプロキシコンテキストには影響しません。`proxy_rotator` を使うセッションには共有コンテキストがないため、`RuntimeError` が発生します。セッションに固定の `proxy` を設定した場合は通常どおり動作します。
 
-ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時にはファイルを上書きします。親ディレクトリは事前に作成してください。ファイルや JSON のエラーは呼び出し元に伝わります。
+ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時には、設定した状態フォルダー内のファイルを上書きします。ファイルや JSON のエラーは呼び出し元に伝わります。
 
 ### セッションの利点 {#session-benefits}
 

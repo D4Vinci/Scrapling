@@ -4,6 +4,7 @@ from time import sleep as time_sleep
 from urllib.parse import urlencode
 from asyncio import sleep as asyncio_sleep
 
+from playwright_blocker import validate_url
 from curl_cffi.curl import CurlError
 from curl_cffi import CurlHttpVersion
 from curl_cffi.requests import (
@@ -27,6 +28,7 @@ from scrapling.core._types import (
 
 from .toolbelt.custom import Response
 from .toolbelt.convertor import ResponseFactory
+from .toolbelt.navigation import _INTERNAL_REQUESTS
 from .toolbelt.proxy_rotation import ProxyRotator, is_proxy_error
 from ._browsers._types import RequestsSession, GetRequestParams, DataRequestParams, ImpersonateType
 from .toolbelt.fingerprints import generate_headers, __default_useragent__
@@ -62,6 +64,7 @@ class _ConfigurationLogic(ABC):
     __slots__ = (
         "_default_impersonate",
         "_stealth",
+        "_block_private_ips",
         "_default_proxies",
         "_default_proxy",
         "_default_proxy_auth",
@@ -82,6 +85,7 @@ class _ConfigurationLogic(ABC):
     def __init__(self, **kwargs: Unpack[RequestsSession]):
         self._default_impersonate = kwargs.get("impersonate", "chrome")
         self._stealth = kwargs.get("stealthy_headers", True)
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
         self._default_proxies = kwargs.get("proxies") or {}
         self._default_proxy = kwargs.get("proxy") or None
         self._default_proxy_auth = kwargs.get("proxy_auth") or None
@@ -252,6 +256,8 @@ class _SyncSessionLogic(_ConfigurationLogic):
         """
         Perform an HTTP request using the configured session.
         """
+        if self._block_private_ips:
+            validate_url(kwargs["url"])
         stealth = self._stealth if stealth is None else stealth
 
         selector_config = self._get_param(kwargs, "selector_config", self.selector_config) or self.selector_config
@@ -468,6 +474,8 @@ class _ASyncSessionLogic(_ConfigurationLogic):
         """
         Perform an HTTP request using the configured session.
         """
+        if self._block_private_ips:
+            validate_url(kwargs["url"])
         stealth = self._stealth if stealth is None else stealth
 
         selector_config = self._get_param(kwargs, "selector_config", self.selector_config) or self.selector_config

@@ -69,8 +69,6 @@ _MCPImpersonateType = _BrowserProfile | List[_BrowserProfile] | None
 SessionType = Literal["stealthy", "static"]
 SessionExtractionType = Literal[extraction_types, "snapshot"]
 ScreenshotType = Literal["png", "jpeg"]
-MCP_EXECUTABLE_PATH_ENV = "SCRAPLING_EXECUTABLE_PATH"
-MCP_AUTH_TOKEN_ENV = "SCRAPLING_MCP_AUTH_TOKEN"  # nosec B105 - the name of the variable, not a token
 
 
 def _typed_dict_keys(typed_dict: Any) -> frozenset:
@@ -241,7 +239,7 @@ class ScraplingMCPServer:
             to the streamable-http transport.
         """
         self._sessions: Dict[str, _SessionEntry] = {}
-        self._auth_token = auth_token or environ.get(MCP_AUTH_TOKEN_ENV) or None
+        self._auth_token = auth_token or environ.get("SCRAPLING_MCP_AUTH_TOKEN") or None
 
     def _get_session(self, session_id: str, expected_type: List[SessionType]) -> _SessionEntry:
         """Look up an active session by ID and validate its type against the allowed types."""
@@ -339,6 +337,7 @@ class ScraplingMCPServer:
                 **options,
             )
         )
+        session._block_private_ips = True
         await session.start()
         return self._register_session(session_id, session, "stealthy")
 
@@ -348,7 +347,7 @@ class ScraplingMCPServer:
         path: Annotated[
             NonEmptyString,
             Field(
-                description="File on the MCP server host; relative to its working directory. Overwrites the file; parent must exist."
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server. Overwrites the file."
             ),
         ],
     ) -> str:
@@ -360,7 +359,10 @@ class ScraplingMCPServer:
         self,
         session_id: Annotated[str, Field(description="Browser session ID.")],
         path: Annotated[
-            NonEmptyString, Field(description="File on the MCP server host; relative to its working directory.")
+            NonEmptyString,
+            Field(
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server."
+            ),
         ],
     ) -> str:
         """Replace browser cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
@@ -387,7 +389,7 @@ class ScraplingMCPServer:
         """Open a reusable HTTP session for `session_make_request`, keeping cookies, connections, and request settings."""
         session_id = self._new_session_id(session_id)
         session = FetcherSession(impersonate=impersonate, proxy=proxy)
-        await session.__aenter__()
+        (await session.__aenter__())._block_private_ips = True
         return self._register_session(session_id, session, "static")
 
     async def close_session(
@@ -778,6 +780,7 @@ class ScraplingMCPServer:
             request_kwargs.update(data=data, json=json)
 
         async with FetcherSession() as session:
+            session._block_private_ips = True
             page = await getattr(session, method.lower())(url, **request_kwargs)
             return _translate_response(page, extraction_type, css_selector, main_content_only)
 
@@ -848,7 +851,7 @@ class ScraplingMCPServer:
         pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
     ) -> ResponseModel:
         """Fetch a page with a stealth browser and JavaScript rendering."""
-        async with AsyncStealthySession(
+        session = AsyncStealthySession(
             wait=wait,
             proxy=proxy,
             locale=locale,
@@ -872,7 +875,9 @@ class ScraplingMCPServer:
             solve_cloudflare=solve_cloudflare,
             disable_resources=disable_resources,
             wait_selector_state=wait_selector_state,
-        ) as session:
+        )
+        session._block_private_ips = True
+        async with session:
             page = await session.fetch(url)
 
         return _translate_response(page, extraction_type, css_selector, main_content_only)
@@ -1201,7 +1206,7 @@ class ScraplingMCPServer:
             raise ValueError(
                 f"Refusing to serve the MCP server over HTTP without authentication because anyone who can reach "
                 f"{host}:{port} would be able to use every tool, including fetching arbitrary URLs from this machine. "
-                f"Pass `--auth-token` (or set the {MCP_AUTH_TOKEN_ENV} environment variable) to require a bearer "
+                "Pass `--auth-token` (or set the SCRAPLING_MCP_AUTH_TOKEN environment variable) to require a bearer "
                 f"token, or `--no-auth` to serve it unauthenticated anyway."
             )
         else:

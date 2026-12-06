@@ -294,6 +294,86 @@ result.items.to_json("quotes.json")
 - 📘 **تلميحات أنواع كاملة**: دعم جيد لمحرر الكود والإكمال التلقائي. يُفحص الكود كله تلقائيًا باستخدام **PyRight** و**MyPy** مع كل تغيير.
 - 🔋 **صورة Docker جاهزة**: تُبنى صورة Docker تحتوي كل المتصفحات وتُنشر تلقائيًا مع كل إصدار.
 
+## التثبيت
+
+يتطلب Scrapling إصدار Python 3.10 أو أحدث:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> يثبّت هذا الأمر محلّل الصفحات ومتطلباته فقط، دون أدوات الجلب أو متطلبات سطر الأوامر. إذا اكتفيت بهذا التثبيت، سيظهر الخطأ `ModuleNotFoundError` عند استيراد أي شيء من `scrapling.fetchers` أو `scrapling.spiders`، كما في الأمثلة التالية. لاستخدام أدوات الجلب أو Spiders، ثبّت متطلبات أدوات الجلب أولًا كما يلي.
+
+### إعداد Scrapling باستخدام وكيل الذكاء الاصطناعي
+
+الصق هذه التعليمات في Claude Code أو Codex أو Hermes أو Openclaw أو أي وكيل يمكنه تشغيل أوامر الطرفية:
+
+```text
+ثبّت scrapling[ai] في البيئة الافتراضية لهذا المشروع من الرابط التالي.
+https://pypi.org/project/scrapling/
+شغّل `scrapling install` لتفعيل دعم المتصفح.
+
+نزّل ملف ZIP الرسمي للمهارة وفكّ ضغطه في مجلد مهارات هذا الوكيل.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+أضف المسار الكامل لملف scrapling-mcp من هذه البيئة إلى إعدادات MCP في هذا الوكيل.
+استدعِ أداة list_sessions من Scrapling للتحقق من الاتصال. أخبرني بالنتيجة،
+أو أخبرني إن كان عليّ إعادة تشغيل التطبيق.
+```
+
+يتولى الوكيل تثبيت Scrapling ومهارته (Agent Skill) وخادم MCP الخاص به.
+
+### المتطلبات الاختيارية
+
+1. لاستخدام أدوات الجلب أو فئاتها أو الميزات الإضافية التالية، ثبّت متطلبات أدوات الجلب والمتصفحات كما يلي:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    ينزّل هذا كل المتصفحات، ومتطلبات النظام، ومتطلبات تعديل بصمات المتصفح.
+
+    ويمكنك تثبيتها من الكود بدلًا من تشغيل أمر:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. ميزات إضافية:
+   - تثبيت خادم MCP:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - تثبيت متطلبات [بناء أنظمة RAG](https://scrapling.readthedocs.io/ar/latest/ai/building-rag-systems.html):
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - تثبيت Shell التفاعلي وأمر `extract`:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - تثبيت كل شيء:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   شغّل `scrapling install` عند استخدام أدوات جلب المتصفح. طلبات HTTP لا تحتاج إلى تثبيت متصفح.
+
+### Docker
+يمكنك تنزيل صورة Docker تحتوي كل الإضافات والمتصفحات من DockerHub:
+```bash
+docker pull pyd4vinci/scrapling
+```
+أو تنزيلها من سجل GitHub:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+تُبنى هذه الصورة من الفرع الرئيسي للمستودع وتُنشر تلقائيًا باستخدام GitHub Actions.
+
 ## البدء
 
 إليك أمثلة سريعة على استخدام Scrapling.
@@ -507,86 +587,6 @@ Scrapling سريع أيضًا. تقارن الاختبارات التالية م
 
 
 > كل نتيجة هي متوسط أكثر من 100 تشغيل. لمعرفة طريقة الاختبار، راجع [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py).
-
-## التثبيت
-
-يتطلب Scrapling إصدار Python 3.10 أو أحدث:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> يثبّت هذا الأمر محلّل الصفحات ومتطلباته فقط، دون أدوات الجلب أو متطلبات سطر الأوامر. إذا اكتفيت بهذا التثبيت، سيظهر الخطأ `ModuleNotFoundError` عند استيراد أي شيء من `scrapling.fetchers` أو `scrapling.spiders`، كما في الأمثلة السابقة. لاستخدام أدوات الجلب أو Spiders، ثبّت متطلبات أدوات الجلب أولًا كما يلي.
-
-### إعداد Scrapling باستخدام وكيل الذكاء الاصطناعي
-
-الصق هذه التعليمات في Claude Code أو Codex أو Hermes أو Openclaw أو أي وكيل يمكنه تشغيل أوامر الطرفية:
-
-```text
-ثبّت scrapling[ai] في البيئة الافتراضية لهذا المشروع من الرابط التالي.
-https://pypi.org/project/scrapling/
-شغّل `scrapling install` لتفعيل دعم المتصفح.
-
-نزّل ملف ZIP الرسمي للمهارة وفكّ ضغطه في مجلد مهارات هذا الوكيل.
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-أضف المسار الكامل لملف scrapling-mcp من هذه البيئة إلى إعدادات MCP في هذا الوكيل.
-استدعِ أداة list_sessions من Scrapling للتحقق من الاتصال. أخبرني بالنتيجة،
-أو أخبرني إن كان عليّ إعادة تشغيل التطبيق.
-```
-
-يتولى الوكيل تثبيت Scrapling ومهارته (Agent Skill) وخادم MCP الخاص به.
-
-### المتطلبات الاختيارية
-
-1. لاستخدام أدوات الجلب أو فئاتها أو الميزات الإضافية التالية، ثبّت متطلبات أدوات الجلب والمتصفحات كما يلي:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    ينزّل هذا كل المتصفحات، ومتطلبات النظام، ومتطلبات تعديل بصمات المتصفح.
-
-    ويمكنك تثبيتها من الكود بدلًا من تشغيل أمر:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. ميزات إضافية:
-   - تثبيت خادم MCP:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - تثبيت متطلبات [بناء أنظمة RAG](https://scrapling.readthedocs.io/ar/latest/ai/building-rag-systems.html):
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - تثبيت Shell التفاعلي وأمر `extract`:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - تثبيت كل شيء:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   شغّل `scrapling install` عند استخدام أدوات جلب المتصفح. طلبات HTTP لا تحتاج إلى تثبيت متصفح.
-
-### Docker
-يمكنك تنزيل صورة Docker تحتوي كل الإضافات والمتصفحات من DockerHub:
-```bash
-docker pull pyd4vinci/scrapling
-```
-أو تنزيلها من سجل GitHub:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-تُبنى هذه الصورة من الفرع الرئيسي للمستودع وتُنشر تلقائيًا باستخدام GitHub Actions.
 
 ## المساهمة
 

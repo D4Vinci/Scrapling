@@ -7,6 +7,8 @@ description: "发送支持浏览器模拟、Cookie、代理和可复用会话的
 
 `Fetcher` 基于高性能的 `curl_cffi`，提供快速、轻量的 HTTP 请求，以及多种隐身功能。
 
+如需阻止非公网 IP，请参阅[内部 IP 检查](choosing.md#internal-ip-checks)。
+
 !!! success "前提条件"
 
     1. 已阅读 [Fetcher 基础](../fetching/choosing.md)，了解 [Response 对象](../fetching/choosing.md#response-object)，并知道如何选择 Fetcher。

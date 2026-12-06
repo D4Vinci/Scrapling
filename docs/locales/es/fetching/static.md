@@ -7,6 +7,8 @@ description: "Envía solicitudes HTTP síncronas o asíncronas con imitación de
 
 `Fetcher` envía solicitudes HTTP rápidas y ligeras mediante `curl_cffi`, una biblioteca de alto rendimiento con muchas opciones para evitar la detección.
 
+Para bloquear las IP no públicas, consulta [Comprobación de direcciones IP internas](choosing.md#internal-ip-checks).
+
 !!! success "Antes de empezar"
 
     1. Lee [Conceptos básicos de las herramientas de descarga](../fetching/choosing.md) para saber qué es [Response](../fetching/choosing.md#response-object) y qué herramienta elegir.

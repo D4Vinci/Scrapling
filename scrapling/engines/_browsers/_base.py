@@ -4,6 +4,7 @@ from pathlib import Path
 from asyncio import sleep as asyncio_sleep, Lock
 from contextlib import contextmanager, asynccontextmanager, suppress
 
+from playwright_blocker import inject, inject_async
 from patchright.sync_api import Page
 from patchright.sync_api import (
     Frame,
@@ -22,11 +23,7 @@ from scrapling.engines._browsers._page import PageInfo, PagePool
 from scrapling.engines._browsers._network import NetworkRecorder
 from scrapling.engines._browsers._validators import validate, PlaywrightConfig, StealthConfig, _is_invalid_file_path
 from scrapling.engines._browsers._config_tools import __default_chrome_useragent__, __default_useragent__
-from scrapling.engines.toolbelt.navigation import (
-    construct_proxy_dict,
-    create_intercept_handler,
-    create_async_intercept_handler,
-)
+from scrapling.engines.toolbelt.navigation import construct_proxy_dict, _INTERNAL_REQUESTS
 from scrapling.core._types import (
     Any,
     Awaitable,
@@ -45,6 +42,21 @@ from scrapling.core._types import (
 )
 from scrapling.engines.constants import STEALTH_ARGS, HARMFUL_ARGS, DEFAULT_ARGS
 
+_STATE_DIR = Path(getenv("SCRAPLING_STATE_DIR") or ".scrapling_sessions/").expanduser().resolve()
+
+
+def _state_path(path: str | Path) -> Path:
+    name = Path(path)
+    if name.name != str(path):
+        raise ValueError("State file must be a file name without a path")
+    target = (_STATE_DIR / name).resolve()
+    if not target.is_relative_to(_STATE_DIR):
+        raise ValueError("State file path must stay inside the configured state directory")
+    if name.suffix.lower() != ".json" or target.suffix.lower() != ".json":
+        raise ValueError("State file must have a .json extension")
+    _STATE_DIR.mkdir(parents=True, exist_ok=True)
+    return target
+
 
 class SyncSession:
     _config: "PlaywrightConfig | StealthConfig"
@@ -62,27 +74,22 @@ class SyncSession:
         self.browser: Any = None
         self._is_alive = False
         self._owns_context = True
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
 
     def start(self) -> None:
         pass
 
     def save_state(self, path: str | Path) -> None:
-        """Save cookies, local storage and IndexedDB to a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Does not save sessionStorage.
-        """
+        """Save cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        self.context.storage_state(path=Path(path), indexed_db=True)
+        self.context.storage_state(path=_state_path(path), indexed_db=True)
 
     def load_state(self, path: str | Path) -> None:
-        """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
-        """
+        """Restore cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        self.context.set_storage_state(path)
+        self.context.set_storage_state(_state_path(path))
 
     def close_pages(self) -> None:
         """Close every open tab in the session's pool. The next request opens a fresh tab."""
@@ -139,6 +146,7 @@ class SyncSession:
         disable_resources: bool,
         blocked_domains: Optional[Set[str]] = None,
         context: Optional[BrowserContext] = None,
+        block_ads: bool = False,
     ) -> PageInfo[Page]:  # pragma: no cover
         """Get a ready page from the pool, or open a new one"""
         page_info = self.page_pool.get_ready_page() if context is None else None
@@ -152,8 +160,13 @@ class SyncSession:
         page.set_default_timeout(timeout)
         page.set_extra_http_headers(extra_headers or {})
         page.unroute_all(behavior="ignoreErrors")
-        if disable_resources or blocked_domains:
-            page.route("**/*", create_intercept_handler(disable_resources, blocked_domains))
+        inject(
+            page,
+            block_ads=block_ads,
+            disable_resources=disable_resources,
+            blocked_domains=blocked_domains,
+            block_private_ips=self._block_private_ips,
+        )
         return cast(PageInfo[Page], page_info)
 
     def get_pool_stats(self) -> Dict[str, int]:
@@ -222,6 +235,7 @@ class SyncSession:
         disable_resources: bool,
         proxy: Optional[ProxyType] = None,
         blocked_domains: Optional[Set[str]] = None,
+        block_ads: bool = False,
     ) -> Generator["PageInfo[Page]", None, None]:
         """Acquire a page - either from persistent context or fresh context with proxy."""
         if proxy:
@@ -234,7 +248,9 @@ class SyncSession:
             page_info = None
             try:
                 context = self._initialize_context(self._config, context)
-                page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains, context=context)
+                page_info = self._get_page(
+                    timeout, extra_headers, disable_resources, blocked_domains, context=context, block_ads=block_ads
+                )
                 yield page_info
             finally:
                 if page_info is not None:
@@ -243,7 +259,7 @@ class SyncSession:
                 context.close()
         else:
             # Standard mode: use PagePool with persistent context
-            page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains)
+            page_info = self._get_page(timeout, extra_headers, disable_resources, blocked_domains, block_ads=block_ads)
             try:
                 yield page_info
             finally:
@@ -271,28 +287,23 @@ class AsyncSession:
         self.browser: Any = None
         self._is_alive = False
         self._owns_context = True
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
         self._lock = Lock()
 
     async def start(self) -> None:
         pass
 
     async def save_state(self, path: str | Path) -> None:
-        """Save cookies, local storage and IndexedDB to a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Does not save sessionStorage.
-        """
+        """Save cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        await self.context.storage_state(path=Path(path), indexed_db=True)
+        await self.context.storage_state(path=_state_path(path), indexed_db=True)
 
     async def load_state(self, path: str | Path) -> None:
-        """Replace cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
-
-        Requires a started session without proxy rotation. Fetch or reload pages to use the restored login.
-        """
+        """Restore cookies, local storage and IndexedDB using a .json file name."""
         if not self._is_alive or self.context is None:
             raise RuntimeError("Session state requires a started browser session without proxy rotation")
-        await self.context.set_storage_state(path)
+        await self.context.set_storage_state(_state_path(path))
 
     async def close_pages(self) -> None:
         """Close every open tab in the session's pool. The next request opens a fresh tab."""
@@ -351,6 +362,7 @@ class AsyncSession:
         disable_resources: bool,
         blocked_domains: Optional[Set[str]] = None,
         context: Optional[AsyncBrowserContext] = None,
+        block_ads: bool = False,
     ) -> PageInfo[AsyncPage]:  # pragma: no cover
         """Get a ready page from the pool, or open a new one"""
         ctx = context if context is not None else self.context
@@ -380,8 +392,13 @@ class AsyncSession:
             page.set_default_timeout(timeout)
             await page.set_extra_http_headers(extra_headers or {})
             await page.unroute_all(behavior="ignoreErrors")
-            if disable_resources or blocked_domains:
-                await page.route("**/*", create_async_intercept_handler(disable_resources, blocked_domains))
+            await inject_async(
+                page,
+                block_ads=block_ads,
+                disable_resources=disable_resources,
+                blocked_domains=blocked_domains,
+                block_private_ips=self._block_private_ips,
+            )
             return cast(PageInfo[AsyncPage], page_info)
 
     def get_pool_stats(self) -> Dict[str, int]:
@@ -452,6 +469,7 @@ class AsyncSession:
         disable_resources: bool,
         proxy: Optional[ProxyType] = None,
         blocked_domains: Optional[Set[str]] = None,
+        block_ads: bool = False,
     ) -> AsyncGenerator["PageInfo[AsyncPage]", None]:
         """Acquire a page - either from persistent context or fresh context with proxy."""
         if proxy:
@@ -465,7 +483,7 @@ class AsyncSession:
             try:
                 context = await self._initialize_context(self._config, context)
                 page_info = await self._get_page(
-                    timeout, extra_headers, disable_resources, blocked_domains, context=context
+                    timeout, extra_headers, disable_resources, blocked_domains, context=context, block_ads=block_ads
                 )
                 yield page_info
             finally:
@@ -475,7 +493,9 @@ class AsyncSession:
                 await context.close()
         else:
             # Standard mode: use PagePool with persistent context
-            page_info = await self._get_page(timeout, extra_headers, disable_resources, blocked_domains)
+            page_info = await self._get_page(
+                timeout, extra_headers, disable_resources, blocked_domains, block_ads=block_ads
+            )
             try:
                 yield page_info
             finally:
