@@ -7,6 +7,8 @@ description: "Laden Sie Seiten mit JavaScript, warten Sie auf Daten und nutzen S
 
 Die Klasse `StealthyFetcher` lädt JavaScript-Seiten und automatisiert Chromium oder Google Chrome mit Funktionen gegen Bot-Erkennung. Sie nutzt die [Playwright-API](https://playwright.dev/python/docs/intro) mit Anpassungen zur Tarnung.
 
+Zum Blockieren nicht öffentlicher IPs siehe [Interne IP-Adressen prüfen](choosing.md#internal-ip-checks).
+
 Zum Automatisieren der Seite brauchen Sie einige Kenntnisse der [Page-API von Playwright](https://playwright.dev/python/docs/api/class-page). Darauf kommen wir später zurück.
 
 !!! success "Voraussetzungen"
@@ -211,6 +213,14 @@ Die Versionen 0.3.2 bis 0.4.14 schlossen jeden Tab nach seiner Anfrage, weil Ein
 
 Mit `save_state(path)` speichern Sie Cookies, lokalen Speicher und IndexedDB in einer JSON-Datei. Mit `load_state(path)` laden Sie die Datei in einer anderen Sitzung oder ersetzen den gespeicherten Zustand der aktuellen Sitzung. Beide Methoden nehmen eine Zeichenkette oder `pathlib.Path` an und geben `None` zurück. Das Format ist mit den Speicherzustandsdateien von Playwright kompatibel.
 
+`SCRAPLING_STATE_DIR` wird einmal beim Import der Browser-Fetcher gelesen. Setzen Sie die Variable vor diesem Import oder vor dem Start des MCP-Servers. Ist sie nicht gesetzt oder leer, wird `.scrapling_sessions/` im Arbeitsverzeichnis zum Importzeitpunkt verwendet. Spätere Änderungen an der Umgebung oder am Arbeitsverzeichnis haben keine Wirkung. Beim Speichern oder Laden werden der gewählte Ordner und fehlende übergeordnete Ordner erstellt. Für einen eigenen Ordner:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Übergeben Sie nur einen Dateinamen ohne Verzeichnispfad, etwa `"state.json"` oder `pathlib.Path("state.json")`. Sowohl der angegebene als auch der aufgelöste Dateiname muss auf `.json` enden, unabhängig von der Groß- und Kleinschreibung. Links, die aus dem Zustandsordner herausführen, werden abgelehnt. Diese Regeln gelten für synchrone und asynchrone Browser-Sitzungen, auch für Remote-Sitzungen, sowie für die MCP-Zustandswerkzeuge.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -240,7 +250,7 @@ async def restore_session():
 
 Diese Methoden speichern und laden nur den gemeinsamen Browser-Kontext. Temporäre Proxy-Kontexte einzelner Anfragen bleiben unberührt. Sitzungen mit `proxy_rotator` haben keinen gemeinsamen Kontext. Daher lösen die Methoden dort `RuntimeError` aus. Ein fester Sitzungs-`proxy` funktioniert wie gewohnt.
 
-Die Datei enthält weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen. Beim Speichern wird sie überschrieben. Ihr übergeordneter Ordner muss vorhanden sein. Datei- und JSON-Fehler werden an den aufrufenden Code weitergegeben.
+Die Datei enthält weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen. Beim Speichern wird die Datei im konfigurierten Zustandsordner überschrieben. Datei- und JSON-Fehler werden an den aufrufenden Code weitergegeben.
 
 ### Vorteile von Sitzungen {#session-benefits}
 

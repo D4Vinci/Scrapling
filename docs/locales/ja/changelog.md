@@ -7,6 +7,32 @@ description: "Scrapling のリリースノートです。新機能、修正、�
 
 Scrapling の主な変更を、[GitHub のリリース](https://github.com/D4Vinci/Scrapling/releases)からまとめています。
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**ブラウザ状態ファイルの安全性向上、任意の IP チェック、Python 3.14 対応、解析とクロールの不具合修正を含むメンテナンスリリースです 🚀**
+
+### 🚀 新機能と使いやすさの改善 {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- 広告ブロックとリクエストルーティングの処理を、新しいライブラリ [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1 に移し、次の調整を行いました：
+
+    - **許可したリクエストでも既存のルートハンドラーを使えるようにしました**。`continue()` の代わりに `fallback()` を使い、ブラウジングの速度低下も防ぎます。
+    - **広告ブロックが有効なときに、組み込みの広告リストにあるサイトを開けない問題を修正しました**。これらのサイトにも直接アクセスできます。`blocked_domains` で明示的に指定したドメインは引き続きブロックされます。
+    - **リクエスト URL に含まれる非公開 IP を任意でチェックできるようにしました**。フェッチャーのインポート前、または CLI の起動前に `SCRAPLING_INTERNAL_REQUESTS=0` を設定してください。Python と CLI ではデフォルトで無効ですが、MCP では常に有効です。URL に直接書かれた IP のみを確認し、DNS の問い合わせは行いません。ブラウザでのチェック対象にも制限があります。（[ドキュメント](fetching/choosing.md#internal-ip-checks)を参照）
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **ブラウザ状態ファイルの保存先と読み込み元を 1 つのフォルダに制限しました**。Python または MCP で状態を保存・読み込みするときは、`save_state("login.json")` のように `.json` のファイル名を渡してください。既存のファイルを `.scrapling_sessions/` に移すか、フェッチャーのインポート前または MCP の起動前に `SCRAPLING_STATE_DIR` をそのファイルがあるフォルダに設定してください。（[ドキュメント](fetching/stealthy.md#save-and-load-session-state)を参照）
+
+- **Python 3.14 の正式対応を表明しました**。@therealityreport による [#593](https://github.com/D4Vinci/Scrapling/pull/593)。
+
+### 🐛 バグ修正 {#v0.5.3-bug-fixes}
+
+- **インライン要素の後にあるテキストの親要素が正しくない問題を修正しました**。`.parent` は、そのテキストを含む要素を返します。@Zacharon による [#591](https://github.com/D4Vinci/Scrapling/pull/591)。（[#590](https://github.com/D4Vinci/Scrapling/issues/590) を修正）
+- **URL にエスケープされていない `&` がある場合や、XML 宣言の前に空白がある場合に、サイトマップがスキップされる問題を修正しました**。@leomattos7 による [#571](https://github.com/D4Vinci/Scrapling/pull/571)。
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **各所の不具合を修正し、使い勝手を改善したメンテナンスリリースです。セキュリティ修正も含まれています 🚀**

@@ -18,7 +18,6 @@ from scrapling import __version__ as scrapling_version
 from scrapling.core._types import AsyncGenerator
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core.ai import (
-    MCP_AUTH_TOKEN_ENV,
     ScraplingMCPServer,
     ResponseModel,
     SessionInfo,
@@ -143,6 +142,7 @@ class _FakeRemoteSession(_FakeStealthySession):
 
 class TestOneShotTools:
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_make_request_get_and_post_through_mcp(self, monkeypatch, httpbin):
         sessions: list[FetcherSession] = []
 
@@ -185,6 +185,7 @@ class TestOneShotTools:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_browser_fetch_once_renders_and_closes_through_mcp(self, monkeypatch):
         sessions: list[AsyncStealthySession] = []
 
@@ -301,6 +302,7 @@ class TestRequestProfiles:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("tool", ["make_request", "open_request_session"])
     @pytest.mark.parametrize("impersonate", ["chrome", ["chrome", "firefox"], None])
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_profiles_fetch_through_mcp(self, httpbin, tool, impersonate):
         server = ScraplingMCPServer()
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
@@ -448,6 +450,7 @@ class TestSessionManagement:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_browser_fetch_reuses_the_session(self, server, test_url):
         """Test fetching a page twice through a persistent stealthy session"""
         result = await server.browser_open(headless=True)
@@ -478,6 +481,7 @@ class TestStaticSessionManagement:
     """Test persistent requests (HTTP) session management"""
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_workflow_through_mcp(self, server, httpbin):
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
             opened = await client.call_tool("open_request_session", {"session_id": "http"})
@@ -514,6 +518,7 @@ class TestStaticSessionManagement:
         assert not server._sessions
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_lifecycle(self, server, httpbin):
         """Open a requests session, make GET and POST requests through it, then close it"""
         created = await server.open_request_session(session_id="st")
@@ -540,6 +545,7 @@ class TestStaticSessionManagement:
         assert session._is_alive is False
 
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_static_session_keeps_cookies(self, server, httpbin):
         """Cookies set by one request are sent with the next request of the same session"""
         await server.open_request_session(session_id="jar")
@@ -1004,6 +1010,7 @@ class TestScreenshot:
 
     @pytest.mark.browser
     @pytest.mark.asyncio
+    @pytest.mark.usefixtures("allow_fixture_urls")
     async def test_screenshot_jpeg_with_quality(self, server, test_url):
         """JPEG screenshot with quality parameter via a stealthy session"""
         opened = await server.browser_open(headless=True)
@@ -1084,14 +1091,14 @@ class TestMCPServerAuthentication:
     """Test how the authentication token and transport security reach the MCP server"""
 
     def test_no_token_leaves_auth_disabled(self, monkeypatch):
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         assert server._auth_token is None
         assert server._build_server("127.0.0.1", 8000).settings.auth is None
 
     def test_token_enables_auth(self, monkeypatch):
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         built = ScraplingMCPServer(auth_token=SHARED_KEY)._build_server("127.0.0.1", 8000)
 
         assert built.settings.auth is not None
@@ -1100,21 +1107,21 @@ class TestMCPServerAuthentication:
 
     def test_token_read_from_environment(self, monkeypatch):
         env_key, explicit_key = "from-env", "explicit"
-        monkeypatch.setenv(MCP_AUTH_TOKEN_ENV, env_key)
+        monkeypatch.setenv("SCRAPLING_MCP_AUTH_TOKEN", env_key)
 
         assert ScraplingMCPServer()._auth_token == env_key
         assert ScraplingMCPServer(auth_token=explicit_key)._auth_token == explicit_key
 
     def test_all_tools_are_registered_with_auth_enabled(self, monkeypatch):
         """MCPServer raises when `auth` and `token_verifier` are mismatched, so building must stay valid"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         built = ScraplingMCPServer(auth_token=SHARED_KEY)._build_server("0.0.0.0", 8000)
 
         assert {tool.name for tool in built._tool_manager.list_tools()} == MCP_TOOLS
 
     def test_http_without_a_token_refuses_to_serve(self, monkeypatch):
         """The streamable-http transport requires authentication unless the caller explicitly opts out"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with pytest.raises(ValueError, match="without authentication"):
@@ -1122,7 +1129,7 @@ class TestMCPServerAuthentication:
 
     def test_stdio_without_a_token_still_serves(self, monkeypatch):
         """stdio is only reachable by the program that started it, so it stays unauthenticated"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with patch.object(MCPServer, "run") as mocked_run:
@@ -1132,7 +1139,7 @@ class TestMCPServerAuthentication:
 
     def test_http_serves_unauthenticated_when_explicitly_allowed(self, monkeypatch):
         """`--no-auth` is the opt-out, and the server still warns that it's unprotected"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer()
 
         with patch.object(MCPServer, "run") as mocked_run:
@@ -1143,7 +1150,7 @@ class TestMCPServerAuthentication:
 
     def test_token_wins_over_the_opt_out(self, monkeypatch):
         """Passing both keeps authentication on instead of silently dropping the token"""
-        monkeypatch.delenv(MCP_AUTH_TOKEN_ENV, raising=False)
+        monkeypatch.delenv("SCRAPLING_MCP_AUTH_TOKEN", raising=False)
         server = ScraplingMCPServer(auth_token=SHARED_KEY)
 
         with patch.object(MCPServer, "run") as mocked_run:

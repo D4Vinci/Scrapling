@@ -12,6 +12,8 @@ description: "Connect an AI client to Scrapling for HTTP and browser scraping. U
 
 The **Scrapling MCP Server** is a new feature that brings Scrapling's powerful Web Scraping capabilities directly to your favorite AI chatbot or AI agent. This integration allows you to scrape websites, extract data, and bypass anti-bot protections conversationally through Claude's AI interface or any interface that supports MCP.
 
+See [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Features
 
 The Scrapling MCP Server provides seventeen tools for web scraping and browser interaction. One-shot tools fetch a single URL and close their own browser or client. Session tools keep cookies and settings across calls, so the AI can continue browser actions on the same tab and inspect network history.
@@ -38,6 +40,15 @@ The Scrapling MCP Server provides seventeen tools for web scraping and browser i
 - **`browser_load_state`**: Restore a saved file into an open browser session, including before its first page load. This replaces the current stored state without closing or navigating existing tabs. Fetch or reload the page to use the restored login.
 
 State files are stored on the machine running the MCP server. They do not include `sessionStorage`, open tabs or browser settings.
+
+`SCRAPLING_STATE_DIR` is read once when browser fetchers are imported. Set it before importing fetchers or starting the MCP server. If unset or empty, the folder is `.scrapling_sessions/` under the working directory at import. Later environment or working-directory changes have no effect. Saving or loading creates the chosen folder and missing parents. For a custom folder:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Pass a file name only, such as `path="login.json"`, to either state tool. File names follow the server host's path rules. Both the supplied and resolved file names must end in `.json` (case-insensitive). Links that resolve outside the state folder are rejected. The same rules apply to the Python session methods `save_state()` and `load_state()`.
 
 #### 🎯 Fetching Through a Session
 - **`browser_fetch`**: Render JavaScript and scrape a single URL through an open stealthy browser session, with fingerprint spoofing and Cloudflare Turnstile/Interstitial bypass. It can also capture a structured page snapshot with element references, positions, and sizes, helping the AI identify controls and plan mouse actions.
@@ -92,6 +103,7 @@ Browser selectors can also target and interact with elements inside closed Shado
 - **Session Persistence**: Reuse browser sessions across multiple requests for better performance
 - **Ad Blocking**: All browser-based tools automatically block requests to ~3,500 known ad and tracker domains, saving tokens and speeding up page loads
 - **Prompt Injection Protection**: Automatic sanitization of hidden content (inline hidden elements, aria-hidden, hidden slots, zero-width characters, HTML comments, template tags) that could be used for prompt injection attacks
+- **IP checks**: Always enabled in fetchers, regardless of `SCRAPLING_INTERNAL_REQUESTS`. See [limits](../fetching/choosing.md#internal-ip-checks).
 
 ## Installation
 

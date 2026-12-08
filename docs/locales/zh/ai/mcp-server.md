@@ -12,6 +12,8 @@ description: "将 AI 客户端连接到 Scrapling，进行 HTTP 或浏览器抓�
 
 **Scrapling MCP 服务器**将 Scrapling 的网页抓取能力直接提供给 AI 聊天机器人或智能体。通过 Claude 或其他支持 MCP 的界面，可以在对话中抓取网站、提取数据并绕过反爬保护。
 
+请参阅 [Scrapling MCP 与 Playwright MCP 对比](../blog/posts/why-scrapling-mcp.md)。
+
 ## 功能 {#features}
 
 Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交互。单次调用工具获取一个 URL 后，会关闭自己创建的浏览器或客户端。会话工具则在调用之间保留 Cookie 和设置，让 AI 可以继续操作同一个标签页，并查看网络历史记录。
@@ -41,6 +43,15 @@ Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交
 - **`browser_load_state`**：将保存的文件恢复到已打开的浏览器会话中，也可以在首次加载页面前使用。它会替换当前存储的状态，但不会关闭已有标签页或切换页面。要使用恢复的登录状态，需要获取或重新加载页面。
 
 状态文件存放在运行 MCP 服务器的机器上。它们不包含 `sessionStorage`、打开的标签页或浏览器设置。
+
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+向任一状态工具仅传入文件名，例如 `path="login.json"`。文件名遵循服务器所在操作系统的路径规则。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。相同规则也适用于 Python 会话的 `save_state()` 和 `load_state()` 方法。
 
 #### 🎯 通过会话获取页面 {#fetching-through-a-session}
 
@@ -97,6 +108,7 @@ Scrapling MCP 服务器提供十七个工具，用于网页抓取和浏览器交
 - **持久会话**：在多次请求中复用浏览器会话，提高性能。
 - **广告拦截**：所有浏览器工具都会自动阻止发往约 3,500 个已知广告和跟踪域名的请求，节省 token 并加快加载。
 - **提示词注入防护**：自动清理可能用于攻击的隐藏内容，包括通过内联样式隐藏的元素、aria-hidden、隐藏的 slot、零宽字符、HTML 注释和 template 标签。
+- **IP 检查**：无论 `SCRAPLING_INTERNAL_REQUESTS` 如何设置，Fetcher 始终启用检查。请参阅[限制](../fetching/choosing.md#internal-ip-checks)。
 
 ## 安装 {#installation}
 

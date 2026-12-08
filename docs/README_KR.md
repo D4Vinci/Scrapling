@@ -143,18 +143,8 @@ result.items.to_json("quotes.json")
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: AI 에이전트를 위한 웹 검색과 페이지 가져오기. 봇 차단 기능이 있는 사이트 100곳에서 성공률 98.6%를 기록했으며, String이 직접 실시한 벤치마크에서 API 17개 중 1위를 차지했습니다.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: AI 에이전트를 위한 웹 검색과 페이지 가져오기. 봇 차단 기능이 있는 사이트 100곳에서 성공률 99.8%를 기록했으며, String이 직접 실시한 벤치마크에서 API 17개 중 1위를 차지했습니다.
     </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=scrapling" target="_blank" title="Bot Protection Bypass API for Akamai, DataDome, Incapsula & Kasada">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/HyperSolutions.png">
-      </a>
-    </td>
-    <td> Scrapling은 Cloudflare Turnstile을 처리합니다. 기업용 보호 기능을 우회해야 한다면, <a href="https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=scrapling">
-        <b>Hyper Solutions</b>
-      </a>가 <b>Akamai</b>, <b>DataDome</b>, <b>Kasada</b>, <b>Incapsula</b>용 유효한 안티봇 토큰을 생성하는 API 엔드포인트를 제공합니다. 간단한 API 호출만으로 사용할 수 있으며 브라우저 자동화는 필요 없습니다. </td>
   </tr>
   <tr>
     <td width="200">
@@ -227,6 +217,7 @@ result.items.to_json("quotes.json")
 
 <br/>
 
+<a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
 <a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
@@ -299,6 +290,86 @@ result.items.to_json("quotes.json")
 - 🤝 **Scrapy 통합**: 콜백에 `scrapling_response` 데코레이터를 붙이면 이미 가져온 응답을 Scrapling 파서로 처리할 수 있습니다. 코드를 새로 작성할 필요가 없습니다.
 - 📘 **전체 타입 힌트**: 편집기 지원과 코드 자동 완성을 돕습니다. 코드가 바뀔 때마다 **PyRight**와 **MyPy**가 전체 코드를 자동으로 검사합니다.
 - 🔋 **바로 쓰는 Docker 이미지**: 새 버전마다 모든 브라우저가 포함된 Docker 이미지를 자동으로 만들고 배포합니다.
+
+## 설치
+
+Scrapling에는 Python 3.10 이상이 필요합니다:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> 이 명령은 파서와 필요한 패키지만 설치합니다. Fetcher나 명령줄 도구는 포함되지 않습니다. 따라서 아래 예제처럼 `scrapling.fetchers`나 `scrapling.spiders`에서 가져오면 `ModuleNotFoundError`가 발생합니다. Fetcher나 스파이더를 사용하려면 먼저 아래 방법으로 Fetcher에 필요한 패키지를 설치하세요.
+
+### AI 에이전트로 Scrapling 설정하기
+
+다음 프롬프트를 Claude Code, Codex, Hermes, Openclaw 또는 셸을 사용할 수 있는 에이전트에 붙여넣으세요.
+
+```text
+다음 주소에서 scrapling[ai]를 이 프로젝트의 가상 환경에 설치해 주세요.
+https://pypi.org/project/scrapling/
+브라우저를 사용할 수 있도록 `scrapling install`을 실행해 주세요.
+
+공식 스킬 ZIP 파일을 다운로드한 뒤 이 에이전트의 스킬 디렉터리에 압축을 풀어 주세요.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+이 가상 환경에 있는 scrapling-mcp의 전체 경로를 이 에이전트의 MCP 설정에 등록해 주세요.
+Scrapling의 list_sessions 도구를 호출해 연결을 확인해 주세요.
+확인 결과와 앱을 다시 시작해야 하는지 알려 주세요.
+```
+
+에이전트가 Scrapling과 함께 Agent Skill 및 MCP 서버를 설치합니다.
+
+### 추가 패키지
+
+1. Fetcher, 관련 클래스, 아래 추가 기능을 사용하려면 Fetcher와 브라우저에 필요한 패키지를 설치하세요:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # 일반 설치
+    scrapling install  --force  # 강제 재설치
+    ```
+
+    모든 브라우저, 필요한 시스템 패키지, 브라우저 지문을 바꾸는 도구를 다운로드합니다.
+
+    명령어 대신 코드에서 설치할 수도 있습니다:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # 일반 설치
+    install(["--force"], standalone_mode=False) # 강제 재설치
+    ```
+
+2. 추가 기능:
+   - MCP 서버 설치:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - [RAG 시스템 만들기](https://scrapling.readthedocs.io/ko/latest/ai/building-rag-systems.html)에 필요한 패키지 설치:
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - 대화형 셸과 `extract` 명령어 설치:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - 모든 기능 설치:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   브라우저 Fetcher를 사용하려면 `scrapling install`을 실행하세요. HTTP 요청에는 브라우저 설치가 필요하지 않습니다.
+
+### Docker
+모든 추가 기능과 브라우저가 포함된 Docker 이미지를 DockerHub에서 받을 수도 있습니다:
+```bash
+docker pull pyd4vinci/scrapling
+```
+또는 GitHub 레지스트리에서 받으세요:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+이 이미지는 저장소의 main 브랜치를 바탕으로 GitHub Actions에서 자동으로 만들고 배포합니다.
 
 ## 시작하기
 
@@ -513,86 +584,6 @@ Scrapling의 적응형 요소 검색은 다른 방법보다 훨씬 빠릅니다:
 
 
 > 각 결과는 100회 이상 실행한 평균입니다. 측정 방법은 [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py)를 확인하세요.
-
-## 설치
-
-Scrapling에는 Python 3.10 이상이 필요합니다:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> 이 명령은 파서와 필요한 패키지만 설치합니다. Fetcher나 명령줄 도구는 포함되지 않습니다. 따라서 위 예제처럼 `scrapling.fetchers`나 `scrapling.spiders`에서 가져오면 `ModuleNotFoundError`가 발생합니다. Fetcher나 스파이더를 사용하려면 먼저 아래 방법으로 Fetcher에 필요한 패키지를 설치하세요.
-
-### AI 에이전트로 Scrapling 설정하기
-
-다음 프롬프트를 Claude Code, Codex, Hermes, Openclaw 또는 셸을 사용할 수 있는 에이전트에 붙여넣으세요.
-
-```text
-다음 주소에서 scrapling[ai]를 이 프로젝트의 가상 환경에 설치해 주세요.
-https://pypi.org/project/scrapling/
-브라우저를 사용할 수 있도록 `scrapling install`을 실행해 주세요.
-
-공식 스킬 ZIP 파일을 다운로드한 뒤 이 에이전트의 스킬 디렉터리에 압축을 풀어 주세요.
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-이 가상 환경에 있는 scrapling-mcp의 전체 경로를 이 에이전트의 MCP 설정에 등록해 주세요.
-Scrapling의 list_sessions 도구를 호출해 연결을 확인해 주세요.
-확인 결과와 앱을 다시 시작해야 하는지 알려 주세요.
-```
-
-에이전트가 Scrapling과 함께 Agent Skill 및 MCP 서버를 설치합니다.
-
-### 추가 패키지
-
-1. Fetcher, 관련 클래스, 아래 추가 기능을 사용하려면 Fetcher와 브라우저에 필요한 패키지를 설치하세요:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # 일반 설치
-    scrapling install  --force  # 강제 재설치
-    ```
-
-    모든 브라우저, 필요한 시스템 패키지, 브라우저 지문을 바꾸는 도구를 다운로드합니다.
-
-    명령어 대신 코드에서 설치할 수도 있습니다:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # 일반 설치
-    install(["--force"], standalone_mode=False) # 강제 재설치
-    ```
-
-2. 추가 기능:
-   - MCP 서버 설치:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - [RAG 시스템 만들기](https://scrapling.readthedocs.io/ko/latest/ai/building-rag-systems.html)에 필요한 패키지 설치:
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - 대화형 셸과 `extract` 명령어 설치:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - 모든 기능 설치:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   브라우저 Fetcher를 사용하려면 `scrapling install`을 실행하세요. HTTP 요청에는 브라우저 설치가 필요하지 않습니다.
-
-### Docker
-모든 추가 기능과 브라우저가 포함된 Docker 이미지를 DockerHub에서 받을 수도 있습니다:
-```bash
-docker pull pyd4vinci/scrapling
-```
-또는 GitHub 레지스트리에서 받으세요:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-이 이미지는 저장소의 main 브랜치를 바탕으로 GitHub Actions에서 자동으로 만들고 배포합니다.
 
 ## 개발에 참여하기
 

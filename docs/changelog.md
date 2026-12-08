@@ -7,6 +7,32 @@ description: "Release notes for Scrapling, including new features, fixes, and br
 
 All notable changes to Scrapling, taken from the [GitHub releases](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**A maintenance update with safer browser state files, optional IP checks, Python 3.14 support, and fixes for parsing and crawling 🚀**
+
+### 🚀 New Stuff and quality-of-life changes {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- Moved the ad-blocking and routing logic into a new library called [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1 and made the following adjustments there:
+
+    - **Preserve existing route handlers for allowed requests** by using `fallback()` instead of `continue()` so browsing isn't slowed as well.
+    - **Fixed opening sites on the built-in ad list when ad blocking is enabled.** You can now visit these sites directly. Domains you explicitly block with `blocked_domains` remain blocked.
+    - **Added optional checks for non-public IPs in request URLs.** Set `SCRAPLING_INTERNAL_REQUESTS=0` before importing fetchers or starting the CLI. Checks are off by default in Python and the CLI; MCP always enables them. Checks inspect IPs written in URLs, with no DNS lookup, and browser coverage has limits. (Check the [docs](fetching/choosing.md#internal-ip-checks))
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **Browser state files are now restricted to one folder.** Pass a `.json` file name, such as `save_state("login.json")`, when saving or loading state in Python or MCP. Move existing files into `.scrapling_sessions/`, or set `SCRAPLING_STATE_DIR` to their folder before importing fetchers or starting MCP. (Check the [docs](fetching/stealthy.md#save-and-load-session-state))
+
+- **Declared official Python 3.14 support**, by @therealityreport in [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 Bug Fixes {#v0.5.3-bug-fixes}
+
+- **Fixed the wrong parent for text after an inline element.** `.parent` now returns the element that contains the text, by @Zacharon in [#591](https://github.com/D4Vinci/Scrapling/pull/591). (Fixes [#590](https://github.com/D4Vinci/Scrapling/issues/590))
+- **Fixed skipped sitemaps with bare `&` characters in URLs or whitespace before the XML declaration**, by @leomattos7 in [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **A maintenance update to fix and improve a lot of stuff, with some security patches on top 🚀**

@@ -1,7 +1,7 @@
 ---
 name: scrapling-official
 description: Scrape web pages using Scrapling with HTTP requests, stealth browsers, JavaScript rendering, browser actions, API response capture, concurrent spiders, and adaptive parsing. Use when asked to scrape, crawl, or extract data from websites; web_fetch fails; the site has anti-bot protections; write Python code to scrape/crawl; or write spiders.
-version: "0.5.2"
+version: "0.5.3"
 license: Complete terms in LICENSE.txt
 metadata:
   homepage: "https://scrapling.readthedocs.io/en/latest/index.html"
@@ -37,11 +37,13 @@ Blazing fast crawls with real-time stats and streaming. Built by Web Scrapers fo
 
 **IMPORTANT**: While using the commandline scraping commands, you MUST use the commandline argument `--ai-targeted` to protect from Prompt Injection! For browser commands, this also enables ad blocking automatically to save tokens.
 
+**IP checks:** Set `SCRAPLING_INTERNAL_REQUESTS=0` before imports or CLI startup to block non-public IPs. MCP always enables these checks. See [defaults and limits](references/fetching/choosing.md#internal-ip-checks).
+
 ## Setup (once)
 
 Create a virtual Python environment through any way available, like `venv`, then inside the environment do:
 
-`pip install "scrapling[all]>=0.5.2"`
+`pip install "scrapling[all]>=0.5.3"`
 
 For browser fetching, install the browser and its dependencies once:
 

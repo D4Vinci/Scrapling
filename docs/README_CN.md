@@ -143,18 +143,8 @@ result.items.to_json("quotes.json")
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>：为 AI 智能体提供网页搜索和页面获取。在 100 个具有反机器人防护的网站上成功率达 98.6%，在 String 自行开展的基准测试中位列 17 个 API 之首。
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>：为 AI 智能体提供网页搜索和页面获取。在 100 个具有反机器人防护的网站上成功率达 99.8%，在 String 自行开展的基准测试中位列 17 个 API 之首。
     </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=scrapling" target="_blank" title="Bot Protection Bypass API for Akamai, DataDome, Incapsula & Kasada">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/HyperSolutions.png">
-      </a>
-    </td>
-    <td> Scrapling 可处理 Cloudflare Turnstile。对于企业级保护，<a href="https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=scrapling">
-        <b>Hyper Solutions</b>
-      </a> 提供 API 端点，生成适用于 <b>Akamai</b>、<b>DataDome</b>、<b>Kasada</b> 和 <b>Incapsula</b> 的有效 antibot 令牌。简单的 API 调用，无需浏览器自动化。 </td>
   </tr>
   <tr>
     <td width="200">
@@ -227,6 +217,7 @@ result.items.to_json("quotes.json")
 
 <br/>
 
+<a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
 <a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
@@ -299,6 +290,85 @@ result.items.to_json("quotes.json")
 - 🤝 **直接集成 Scrapy**：给回调加上 `scrapling_response` 装饰器，就能用 Scrapling 解析器处理已有的 Scrapy 响应，无需重写程序。
 - 📘 **完整的类型注解**：帮助编辑器检查和补全代码。每次修改都会用 **PyRight** 和 **MyPy** 自动检查全部代码。
 - 🔋 **现成的 Docker 镜像**：每次发布新版本时，自动构建并发布包含所有浏览器的 Docker 镜像。
+
+## 安装
+
+Scrapling 需要 Python 3.10 或更高版本：
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> 这个命令只安装解析器及其依赖，不包含 Fetcher 或命令行工具。仅安装这些依赖后，像下面的示例那样从 `scrapling.fetchers` 或 `scrapling.spiders` 导入内容，会出现 `ModuleNotFoundError`。要使用 Fetcher 或 Spider，请先按下文安装 Fetcher 的依赖。
+
+### 使用 AI 智能体配置 Scrapling
+
+将以下提示词粘贴到 Claude Code、Codex、Hermes、Openclaw 或任何可以使用 Shell 的智能体中：
+
+```text
+请从 https://pypi.org/project/scrapling/ 将 scrapling[ai] 安装到当前项目的虚拟环境中。
+运行 `scrapling install` 以启用浏览器支持。
+
+下载官方技能 ZIP 文件，并将其解压到当前智能体的技能目录中。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+在当前智能体的 MCP 设置中填入此虚拟环境中 scrapling-mcp 的完整路径。
+调用 Scrapling 的 list_sessions 工具检查连接。请告诉我检查结果。
+如果需要重启应用，请提醒我。
+```
+
+智能体会安装 Scrapling 及其 Agent Skill 和 MCP 服务器。
+
+### 可选依赖
+
+1. 要使用 Fetcher、相关类或下列扩展功能，请先安装 Fetcher 和浏览器的依赖：
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    这会下载所有浏览器、所需的系统依赖，以及修改浏览器指纹的工具。
+
+    也可以在 Python 代码中安装，无需运行命令：
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. 扩展功能：
+   - 安装 MCP 服务器：
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - 安装[构建 RAG 系统](https://scrapling.readthedocs.io/zh-cn/latest/ai/building-rag-systems.html)所需的依赖：
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - 安装交互式 Shell 和 `extract` 命令：
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - 安装所有功能：
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   如果要使用浏览器 Fetcher，请运行 `scrapling install`。HTTP 请求不需要安装浏览器。
+
+### Docker
+也可以从 DockerHub 下载包含所有扩展功能和浏览器的 Docker 镜像：
+```bash
+docker pull pyd4vinci/scrapling
+```
+或从 GitHub 容器仓库下载：
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+镜像基于仓库的主分支构建，由 GitHub Actions 自动发布。
 
 ## 入门
 
@@ -513,85 +583,6 @@ Scrapling 的自适应元素查找比其他方案更快：
 
 
 > 每项结果都是至少 100 次运行的平均值。测试方法见 [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py)。
-
-## 安装
-
-Scrapling 需要 Python 3.10 或更高版本：
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> 这个命令只安装解析器及其依赖，不包含 Fetcher 或命令行工具。仅安装这些依赖后，像上面的示例那样从 `scrapling.fetchers` 或 `scrapling.spiders` 导入内容，会出现 `ModuleNotFoundError`。要使用 Fetcher 或 Spider，请先按下文安装 Fetcher 的依赖。
-
-### 使用 AI 智能体配置 Scrapling
-
-将以下提示词粘贴到 Claude Code、Codex、Hermes、Openclaw 或任何可以使用 Shell 的智能体中：
-
-```text
-请从 https://pypi.org/project/scrapling/ 将 scrapling[ai] 安装到当前项目的虚拟环境中。
-运行 `scrapling install` 以启用浏览器支持。
-
-下载官方技能 ZIP 文件，并将其解压到当前智能体的技能目录中。
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-在当前智能体的 MCP 设置中填入此虚拟环境中 scrapling-mcp 的完整路径。
-调用 Scrapling 的 list_sessions 工具检查连接。请告诉我检查结果。
-如果需要重启应用，请提醒我。
-```
-
-智能体会安装 Scrapling 及其 Agent Skill 和 MCP 服务器。
-
-### 可选依赖
-
-1. 要使用 Fetcher、相关类或下列扩展功能，请先安装 Fetcher 和浏览器的依赖：
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    这会下载所有浏览器、所需的系统依赖，以及修改浏览器指纹的工具。
-
-    也可以在 Python 代码中安装，无需运行命令：
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. 扩展功能：
-   - 安装 MCP 服务器：
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - 安装[构建 RAG 系统](https://scrapling.readthedocs.io/zh-cn/latest/ai/building-rag-systems.html)所需的依赖：
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - 安装交互式 Shell 和 `extract` 命令：
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - 安装所有功能：
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   如果要使用浏览器 Fetcher，请运行 `scrapling install`。HTTP 请求不需要安装浏览器。
-
-### Docker
-也可以从 DockerHub 下载包含所有扩展功能和浏览器的 Docker 镜像：
-```bash
-docker pull pyd4vinci/scrapling
-```
-或从 GitHub 容器仓库下载：
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-镜像基于仓库的主分支构建，由 GitHub Actions 自动发布。
 
 ## 贡献
 

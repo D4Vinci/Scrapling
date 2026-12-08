@@ -12,6 +12,8 @@ description: "Conecte um cliente de IA ao Scrapling para extrair dados por HTTP 
 
 O **servidor MCP do Scrapling** leva as funções de extração de dados web do Scrapling ao seu chatbot ou agente de IA. Você pode pedir que ele visite sites, extraia dados e contorne proteções contra bots por meio de uma conversa no Claude ou em qualquer interface compatível com MCP.
 
+Veja [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Funções {#features}
 
 O servidor MCP do Scrapling oferece dezessete ferramentas para extrair dados web e interagir com o navegador. As ferramentas de uso único obtêm uma URL e fecham seu próprio navegador ou cliente. As ferramentas de sessão mantêm cookies e configurações entre chamadas, para que a IA possa continuar as ações na mesma aba e consultar o histórico de rede.
@@ -41,6 +43,15 @@ O servidor MCP do Scrapling oferece dezessete ferramentas para extrair dados web
 - **`browser_load_state`**: Restaura um arquivo salvo em uma sessão de navegador aberta, mesmo antes de carregar a primeira página. Substitui o estado armazenado atual sem fechar as abas nem navegar para outras páginas. Obtenha ou recarregue a página para usar o login restaurado.
 
 Os arquivos de estado ficam no computador que executa o servidor MCP. Eles não incluem `sessionStorage`, abas abertas nem configurações do navegador.
+
+`SCRAPLING_STATE_DIR` é lida uma vez ao importar os fetchers de navegador. Defina a variável antes de importá-los ou de iniciar o servidor MCP. Se não estiver definida ou estiver vazia, será usada `.scrapling_sessions/` no diretório de trabalho no momento da importação. Mudanças posteriores no ambiente ou no diretório de trabalho não têm efeito. Ao salvar ou carregar, a pasta escolhida e as pastas superiores que faltarem são criadas. Para escolher outra pasta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Passe apenas um nome de arquivo para qualquer uma das duas ferramentas de estado, como `path="login.json"`. Os nomes de arquivo seguem as regras de caminhos do sistema em que o servidor é executado. Tanto o nome informado quanto o nome resolvido devem terminar em `.json`, sem diferenciar maiúsculas de minúsculas. Links cujo destino fique fora da pasta de estado são rejeitados. As mesmas regras se aplicam aos métodos de sessão Python `save_state()` e `load_state()`.
 
 #### 🎯 Obter páginas por uma sessão {#fetching-through-a-session}
 
@@ -97,6 +108,7 @@ Os seletores do navegador também podem localizar elementos dentro de Shadow DOM
 - **Sessões persistentes**: Reutilize sessões do navegador entre solicitações para melhorar o desempenho.
 - **Bloqueio de anúncios**: Todas as ferramentas de navegador bloqueiam automaticamente solicitações a cerca de 3.500 domínios conhecidos de anúncios e rastreamento. Isso economiza tokens e acelera o carregamento.
 - **Proteção contra injeção de instruções**: Remove automaticamente conteúdo oculto que poderia ser usado para atacar o modelo: elementos ocultos por estilos inline, aria-hidden, slots ocultos, caracteres de largura zero, comentários HTML e tags template.
+- **Verificações de IP**: sempre ativas nos fetchers, independentemente de `SCRAPLING_INTERNAL_REQUESTS`. Veja os [limites](../fetching/choosing.md#internal-ip-checks).
 
 ## Instalação {#installation}
 

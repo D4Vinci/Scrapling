@@ -143,18 +143,8 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: Websuche und Seitenabruf für KI-Agenten. 98,6 % Erfolgsquote auf 100 Websites mit Bot-Schutz, Platz 1 unter 17 APIs im eigenen Benchmark von String.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: Websuche und Seitenabruf für KI-Agenten. 99,8 % Erfolgsquote auf 100 Websites mit Bot-Schutz, Platz 1 unter 17 APIs im eigenen Benchmark von String.
     </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=scrapling" target="_blank" title="Bot Protection Bypass API for Akamai, DataDome, Incapsula & Kasada">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/HyperSolutions.png">
-      </a>
-    </td>
-    <td> Scrapling bewältigt Cloudflare Turnstile. Für Schutz auf Unternehmensebene bietet <a href="https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=scrapling">
-        <b>Hyper Solutions</b>
-      </a> API-Endpunkte, die gültige Antibot-Tokens für <b>Akamai</b>, <b>DataDome</b>, <b>Kasada</b> und <b>Incapsula</b> generieren. Einfache API-Aufrufe, keine Browser-Automatisierung nötig. </td>
   </tr>
   <tr>
     <td width="200">
@@ -227,6 +217,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 
 <br/>
 
+<a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
 <a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
@@ -299,6 +290,88 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 - 🤝 **Direkte Integration mit Scrapy**: Ergänzen Sie einen Callback um den Dekorator `scrapling_response`, um die bereits abgerufenen Antworten mit dem Scrapling-Parser auszuwerten. Sie müssen Ihr Programm nicht neu schreiben.
 - 📘 **Vollständige Typannotationen**: Sie helfen dem Editor, Code zu prüfen und zu vervollständigen. Der gesamte Code wird bei jeder Änderung automatisch mit **PyRight** und **MyPy** geprüft.
 - 🔋 **Fertiges Docker-Image**: Bei jeder Version wird automatisch ein Docker-Image mit allen Browsern erstellt und veröffentlicht.
+
+## Installation
+
+Scrapling benötigt Python 3.10 oder neuer:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> Dieser Befehl installiert nur den Parser und seine Abhängigkeiten, ohne Fetcher oder Werkzeuge für die Kommandozeile. Wenn Sie nur das installieren, führt ein Import aus `scrapling.fetchers` oder `scrapling.spiders`, wie in den Beispielen unten, zu `ModuleNotFoundError`. Für Fetcher oder Spider müssen Sie zuerst die Fetcher-Abhängigkeiten wie unten gezeigt installieren.
+
+### Scrapling mit Ihrem KI-Agenten einrichten
+
+Fügen Sie diesen Prompt in Claude Code, Codex, Hermes, Openclaw oder einen anderen Agenten mit Shell-Zugriff ein:
+
+```text
+Installiere scrapling[ai] von https://pypi.org/project/scrapling/ in der
+virtuellen Umgebung dieses Projekts. Führe `scrapling install` aus, um die
+Browserunterstützung zu installieren.
+
+Lade die offizielle ZIP-Datei des Skills herunter und entpacke sie im
+Skills-Verzeichnis dieses Agenten.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Trage den vollständigen Pfad zu scrapling-mcp aus dieser Umgebung in die
+MCP-Einstellungen dieses Agenten ein. Rufe das Scrapling-Tool list_sessions
+auf, um die Verbindung zu prüfen. Sag mir das Ergebnis oder ob ich die App
+neu starten muss.
+```
+
+Der Agent installiert Scrapling, den zugehörigen Agent Skill und den MCP-Server.
+
+### Optionale Abhängigkeiten
+
+1. Für Fetcher, deren Klassen oder die folgenden Zusatzfunktionen installieren Sie die Abhängigkeiten der Fetcher und Browser:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    Dadurch werden alle Browser, ihre Systemabhängigkeiten und die Werkzeuge zum Ändern der Browser-Fingerprints heruntergeladen.
+
+    Sie können sie auch aus Python installieren, statt einen Befehl auszuführen:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. Zusatzfunktionen:
+   - Den MCP-Server installieren:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - Die Abhängigkeiten zum [Aufbau von RAG-Systemen](https://scrapling.readthedocs.io/de/latest/ai/building-rag-systems.html) installieren:
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - Die interaktive Shell und den Befehl `extract` installieren:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - Alles installieren:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   Führen Sie `scrapling install` aus, wenn Sie Browser-Fetcher nutzen möchten. HTTP-Anfragen benötigen keinen Browser.
+
+### Docker
+Sie können auch ein Docker-Image mit allen Extras und Browsern von DockerHub herunterladen:
+```bash
+docker pull pyd4vinci/scrapling
+```
+Oder aus der GitHub-Registry herunterladen:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+Das Image wird aus dem Hauptbranch des Repositorys erstellt und von GitHub Actions automatisch veröffentlicht.
 
 ## Erste Schritte
 
@@ -513,88 +586,6 @@ Die adaptive Elementsuche von Scrapling ist schneller als die Alternativen:
 
 
 > Jedes Ergebnis ist der Durchschnitt aus mindestens 100 Durchläufen. Die Methode steht in [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py).
-
-## Installation
-
-Scrapling benötigt Python 3.10 oder neuer:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> Dieser Befehl installiert nur den Parser und seine Abhängigkeiten, ohne Fetcher oder Werkzeuge für die Kommandozeile. Wenn Sie nur das installieren, führt ein Import aus `scrapling.fetchers` oder `scrapling.spiders`, wie in den Beispielen oben, zu `ModuleNotFoundError`. Für Fetcher oder Spider müssen Sie zuerst die Fetcher-Abhängigkeiten wie unten gezeigt installieren.
-
-### Scrapling mit Ihrem KI-Agenten einrichten
-
-Fügen Sie diesen Prompt in Claude Code, Codex, Hermes, Openclaw oder einen anderen Agenten mit Shell-Zugriff ein:
-
-```text
-Installiere scrapling[ai] von https://pypi.org/project/scrapling/ in der
-virtuellen Umgebung dieses Projekts. Führe `scrapling install` aus, um die
-Browserunterstützung zu installieren.
-
-Lade die offizielle ZIP-Datei des Skills herunter und entpacke sie im
-Skills-Verzeichnis dieses Agenten.
-https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
-
-Trage den vollständigen Pfad zu scrapling-mcp aus dieser Umgebung in die
-MCP-Einstellungen dieses Agenten ein. Rufe das Scrapling-Tool list_sessions
-auf, um die Verbindung zu prüfen. Sag mir das Ergebnis oder ob ich die App
-neu starten muss.
-```
-
-Der Agent installiert Scrapling, den zugehörigen Agent Skill und den MCP-Server.
-
-### Optionale Abhängigkeiten
-
-1. Für Fetcher, deren Klassen oder die folgenden Zusatzfunktionen installieren Sie die Abhängigkeiten der Fetcher und Browser:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    Dadurch werden alle Browser, ihre Systemabhängigkeiten und die Werkzeuge zum Ändern der Browser-Fingerprints heruntergeladen.
-
-    Sie können sie auch aus Python installieren, statt einen Befehl auszuführen:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. Zusatzfunktionen:
-   - Den MCP-Server installieren:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - Die Abhängigkeiten zum [Aufbau von RAG-Systemen](https://scrapling.readthedocs.io/de/latest/ai/building-rag-systems.html) installieren:
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - Die interaktive Shell und den Befehl `extract` installieren:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - Alles installieren:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   Führen Sie `scrapling install` aus, wenn Sie Browser-Fetcher nutzen möchten. HTTP-Anfragen benötigen keinen Browser.
-
-### Docker
-Sie können auch ein Docker-Image mit allen Extras und Browsern von DockerHub herunterladen:
-```bash
-docker pull pyd4vinci/scrapling
-```
-Oder aus der GitHub-Registry herunterladen:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-Das Image wird aus dem Hauptbranch des Repositorys erstellt und von GitHub Actions automatisch veröffentlicht.
 
 ## Mitwirken
 

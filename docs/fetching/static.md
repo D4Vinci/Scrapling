@@ -7,6 +7,8 @@ description: "Send sync or async HTTP requests with browser impersonation, cooki
 
 The `Fetcher` class provides rapid and lightweight HTTP requests using the high-performance `curl_cffi` library with a lot of stealth capabilities.
 
+See [Internal IP checks](choosing.md#internal-ip-checks) to block non-public IPs.
+
 !!! success "Prerequisites"
 
     1. You've completed or read the [Fetchers basics](../fetching/choosing.md) page to understand what the [Response object](../fetching/choosing.md#response-object) is and which fetcher to use.

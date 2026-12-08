@@ -12,6 +12,8 @@ description: "Conecta un cliente de IA a Scrapling para extraer datos por HTTP o
 
 El **servidor MCP de Scrapling** lleva las funciones de extracción de datos web de Scrapling a tu chatbot o agente de IA. Puedes pedirle que visite sitios, extraiga datos y supere protecciones contra bots mediante una conversación en Claude o en cualquier interfaz compatible con MCP.
 
+Consulta [Scrapling MCP vs. Playwright MCP](../blog/posts/why-scrapling-mcp.md).
+
 ## Funciones {#features}
 
 El servidor MCP de Scrapling ofrece diecisiete herramientas para extraer datos web e interactuar con el navegador. Las herramientas de un solo uso obtienen una URL y cierran su propio navegador o cliente. Las herramientas de sesión conservan las cookies y la configuración entre llamadas, para que la IA pueda seguir trabajando en la misma pestaña y consultar el historial de red.
@@ -41,6 +43,15 @@ El servidor MCP de Scrapling ofrece diecisiete herramientas para extraer datos w
 - **`browser_load_state`**: Restaura un archivo guardado en una sesión de navegador abierta, incluso antes de cargar la primera página. Sustituye el estado almacenado actual sin cerrar las pestañas ni cambiar su página. Obtén o recarga la página para usar el inicio de sesión restaurado.
 
 Los archivos de estado se guardan en el equipo donde se ejecuta el servidor MCP. No incluyen `sessionStorage`, las pestañas abiertas ni la configuración del navegador.
+
+`SCRAPLING_STATE_DIR` se lee una vez al importar los fetchers de navegador. Defínela antes de importarlos o de iniciar el servidor MCP. Si no está definida o está vacía, se usa `.scrapling_sessions/` dentro del directorio de trabajo en el momento de la importación. Los cambios posteriores del entorno o del directorio de trabajo no tienen efecto. Al guardar o cargar se crean la carpeta elegida y las carpetas superiores que falten. Para elegir otra carpeta:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+Pasa solo un nombre de archivo a cualquiera de las dos herramientas de estado, como `path="login.json"`. Los nombres de archivo siguen las reglas de rutas del sistema donde se ejecuta el servidor. Tanto el nombre indicado como el nombre resuelto deben terminar en `.json`, sin distinguir mayúsculas y minúsculas. Se rechazan los enlaces cuyo destino quede fuera de la carpeta de estado. Las mismas reglas se aplican a los métodos de sesión de Python `save_state()` y `load_state()`.
 
 #### 🎯 Obtener páginas mediante una sesión {#fetching-through-a-session}
 
@@ -97,6 +108,7 @@ Los selectores del navegador también permiten localizar elementos dentro de un 
 - **Sesiones persistentes**: Reutiliza sesiones de navegador entre solicitudes para mejorar el rendimiento.
 - **Bloqueo de anuncios**: Todas las herramientas de navegador bloquean automáticamente solicitudes a unos 3.500 dominios conocidos de anuncios y seguimiento. Esto ahorra tokens y acelera la carga.
 - **Protección contra inyección de instrucciones**: Elimina automáticamente contenido oculto que podría usarse para atacar al modelo: elementos ocultos con estilos en línea, aria-hidden, slots ocultos, caracteres de ancho cero, comentarios HTML y etiquetas template.
+- **Comprobaciones de IP**: Siempre activas en los fetchers, sin importar `SCRAPLING_INTERNAL_REQUESTS`. Consulta los [límites](../fetching/choosing.md#internal-ip-checks).
 
 ## Instalación {#installation}
 

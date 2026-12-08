@@ -7,6 +7,32 @@ description: "Scrapling 各版本的发布说明，包括新功能、问题修�
 
 Scrapling 的所有重要变更，整理自 [GitHub 发布记录](https://github.com/D4Vinci/Scrapling/releases)。
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**这是一次维护更新，带来了更安全的浏览器状态文件、可选的 IP 检查、Python 3.14 支持，以及解析和爬取方面的问题修复 🚀**
+
+### 🚀 新功能与使用体验改进 {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- 将广告拦截和请求路由逻辑移到了新库 [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1，并在其中做了以下调整：
+
+    - **为允许通过的请求保留现有路由处理器**，使用 `fallback()` 代替 `continue()`，同时避免拖慢浏览。
+    - **修复了启用广告拦截时无法打开内置广告列表中网站的问题**。现在可以直接访问这些网站。通过 `blocked_domains` 显式屏蔽的域名仍会被拦截。
+    - **新增对请求 URL 中非公网 IP 的可选检查**。在导入获取器或启动 CLI 前设置 `SCRAPLING_INTERNAL_REQUESTS=0`。Python 和 CLI 默认关闭检查，MCP 则始终启用。检查只针对 URL 中直接写出的 IP，不查询 DNS，浏览器中的覆盖范围也有限。（参见[文档](fetching/choosing.md#internal-ip-checks)）
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **浏览器状态文件现在限定在同一个文件夹内**。在 Python 或 MCP 中保存或加载状态时，请传入 `.json` 文件名，例如 `save_state("login.json")`。将现有文件移到 `.scrapling_sessions/`，或在导入获取器或启动 MCP 前，将 `SCRAPLING_STATE_DIR` 设为这些文件所在的文件夹。（参见[文档](fetching/stealthy.md#save-and-load-session-state)）
+
+- **宣布正式支持 Python 3.14**，由 @therealityreport 在 [#593](https://github.com/D4Vinci/Scrapling/pull/593) 中贡献。
+
+### 🐛 问题修复 {#v0.5.3-bug-fixes}
+
+- **修复了内联元素后方文本的父元素不正确的问题**。`.parent` 现在会返回包含该文本的元素，由 @Zacharon 在 [#591](https://github.com/D4Vinci/Scrapling/pull/591) 中修复。（修复 [#590](https://github.com/D4Vinci/Scrapling/issues/590)）
+- **修复了 URL 中包含未转义的 `&` 或 XML 声明前有空白时，站点地图被跳过的问题**，由 @leomattos7 在 [#571](https://github.com/D4Vinci/Scrapling/pull/571) 中修复。
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **这是一次维护更新，修复了多处问题，改进了多项功能，也带来了一些安全补丁 🚀**

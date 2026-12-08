@@ -7,6 +7,8 @@ description: "用 Scrapling 浏览器会话渲染页面、等待数据、复用�
 
 `StealthyFetcher` 可以加载 JavaScript 页面，并通过带有反机器人应对功能的 Chromium 或 Google Chrome 执行自动化。它使用经过隐身调整的 [Playwright API](https://playwright.dev/python/docs/intro)。
 
+如需阻止非公网 IP，请参阅[内部 IP 检查](choosing.md#internal-ip-checks)。
+
 要自动操作页面，需要了解一些 [Playwright Page API](https://playwright.dev/python/docs/api/class-page)，后面会说明。
 
 !!! success "前提条件"
@@ -211,6 +213,14 @@ async def scrape_multiple_sites():
 
 使用 `save_state(path)` 把 Cookie、本地存储和 IndexedDB 保存到 JSON 文件。使用 `load_state(path)` 在另一个会话中恢复，或替换当前会话的已存储状态。两者都接受字符串或 `pathlib.Path`，并返回 `None`。文件格式与 Playwright 的存储状态文件兼容。
 
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+仅传入文件名，例如 `"state.json"` 或 `pathlib.Path("state.json")`，不要包含目录路径。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。这些规则适用于同步和异步浏览器会话，包括远程会话，也适用于 MCP 状态工具。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -240,7 +250,7 @@ async def restore_session():
 
 这些方法只保存和恢复共享浏览器上下文，不影响单次代理请求的临时上下文。使用 `proxy_rotator` 的会话没有共享上下文，因此会抛出 `RuntimeError`。固定的会话 `proxy` 可以正常使用。
 
-文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖文件，其父目录必须已存在。文件和 JSON 错误会直接抛给调用方。
+文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖所配置状态目录中的文件。文件和 JSON 错误会直接抛给调用方。
 
 ### 会话的优点 {#session-benefits}
 

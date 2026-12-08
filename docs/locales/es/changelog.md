@@ -7,6 +7,32 @@ description: "Notas de las versiones de Scrapling, con nuevas funciones, correcc
 
 Todos los cambios importantes de Scrapling, tomados de las [versiones de GitHub](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**Una actualización de mantenimiento con archivos de estado del navegador más seguros, comprobaciones de IP opcionales, compatibilidad con Python 3.14 y correcciones para el análisis y el rastreo 🚀**
+
+### 🚀 Novedades y mejoras de uso {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- La lógica de bloqueo de anuncios y enrutamiento se trasladó a una nueva biblioteca llamada [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1, donde se aplicaron los siguientes ajustes:
+
+    - **Se conservan los manejadores de rutas existentes para las solicitudes permitidas** mediante `fallback()` en lugar de `continue()`, lo que también evita ralentizar la navegación.
+    - **Corregida la apertura de sitios incluidos en la lista de anuncios integrada cuando el bloqueo de anuncios está activado.** Ahora puedes visitar estos sitios directamente. Los dominios que bloquees de forma explícita con `blocked_domains` siguen bloqueados.
+    - **Añadidas comprobaciones opcionales de IP no públicas en las URL de las solicitudes.** Establece `SCRAPLING_INTERNAL_REQUESTS=0` antes de importar los fetchers o iniciar la CLI. Las comprobaciones están desactivadas de forma predeterminada en Python y la CLI; MCP siempre las activa. Solo se inspeccionan las IP escritas en las URL, sin consultas DNS, y la cobertura en el navegador tiene límites. (Consulta la [documentación](fetching/choosing.md#internal-ip-checks))
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **Los archivos de estado del navegador ahora se limitan a una sola carpeta.** Pasa un nombre de archivo `.json`, como en `save_state("login.json")`, al guardar o cargar el estado en Python o MCP. Mueve los archivos existentes a `.scrapling_sessions/`, o establece `SCRAPLING_STATE_DIR` con su carpeta antes de importar los fetchers o iniciar MCP. (Consulta la [documentación](fetching/stealthy.md#save-and-load-session-state))
+
+- **Declarada la compatibilidad oficial con Python 3.14**, por @therealityreport en [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 Correcciones de errores {#v0.5.3-bug-fixes}
+
+- **Corregido el padre incorrecto del texto situado después de un elemento en línea.** `.parent` ahora devuelve el elemento que contiene el texto, por @Zacharon en [#591](https://github.com/D4Vinci/Scrapling/pull/591). (Corrige [#590](https://github.com/D4Vinci/Scrapling/issues/590))
+- **Corregida la omisión de mapas del sitio con caracteres `&` sin escapar en las URL o espacios en blanco antes de la declaración XML**, por @leomattos7 en [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
 ## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
 
 **Una actualización de mantenimiento con un buen número de correcciones y mejoras, además de varios parches de seguridad 🚀**
