@@ -1,5 +1,5 @@
 __author__ = "Karim Shoair (scrapling@proton.me)"
-__version__ = "0.5.3"
+__version__ = "0.5.4"
 __copyright__ = "Copyright (c) 2024 Karim Shoair"
 
 from typing import Any, TYPE_CHECKING
