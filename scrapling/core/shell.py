@@ -22,7 +22,7 @@ from logging import (
 )
 
 from lxml.etree import XPath
-from orjson import loads as json_loads, JSONDecodeError
+from scrapling.core._json import loads as json_loads, JSONDecodeError
 
 from ._shell_signatures import Signatures_map
 from scrapling import __version__

@@ -11,7 +11,7 @@ from platform import system as platform_system
 
 from browserforge.headers import Browser, HeaderGenerator
 from browserforge.headers.generator import SUPPORTED_DEVICES, SUPPORTED_OPERATING_SYSTEMS
-from orjson import loads
+from scrapling.core._json import loads
 
 from scrapling.core._types import Dict, Literal, Tuple
 

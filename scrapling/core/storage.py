@@ -4,7 +4,7 @@ from functools import lru_cache
 from abc import ABC, abstractmethod
 from sqlite3 import connect as db_connect
 
-from orjson import dumps, loads
+from scrapling.core._json import dumps, loads
 from lxml.html import HtmlElement
 
 from scrapling.core.utils import _StorageTools, log
