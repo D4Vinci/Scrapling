@@ -71,10 +71,119 @@ Request = namedtuple(
 
 # Precompiled for the prompt injection sanitizer
 _HIDDEN_XPATH = XPath(".//*[@style] | .//*[@aria-hidden='true'] | .//slot[@hidden] | .//template")
-_HIDING_DECLARATIONS = frozenset({("display", "none"), ("visibility", "hidden")})
+_HIDING_DECLARATIONS = frozenset({("display", "none"), ("visibility", "hidden"), ("visibility", "collapse")})
 _ZERO_HIDING_PROPERTIES = frozenset({"opacity", "font-size", "height", "width", "max-height", "max-width"})
+_HIDING_PROPERTIES = frozenset({"display", "visibility"}) | _ZERO_HIDING_PROPERTIES
+# Values a browser resolves on its own, so they take part in the cascade. Empty, invalid, `var()`/`calc()`
+# and global keywords are dropped by the browser and must not override an earlier declaration we can judge.
+_DISPLAY_KEYWORDS = frozenset(
+    {
+        "none",
+        "contents",
+        "block",
+        "inline",
+        "inline-block",
+        "flex",
+        "inline-flex",
+        "grid",
+        "inline-grid",
+        "table",
+        "inline-table",
+        "table-row",
+        "table-cell",
+        "table-column",
+        "table-row-group",
+        "table-header-group",
+        "table-footer-group",
+        "table-column-group",
+        "table-caption",
+        "list-item",
+        "flow-root",
+        "flow",
+        "ruby",
+        "math",
+        # Legacy flexbox spellings Chromium still accepts
+        "-webkit-box",
+        "-webkit-inline-box",
+        "-webkit-flex",
+        "-webkit-inline-flex",
+    }
+)
+_VISIBILITY_KEYWORDS = frozenset({"visible", "hidden", "collapse"})
+# `display` takes one keyword, or an outside keyword and/or `list-item` plus an inside keyword
+_DISPLAY_OUTSIDE_KEYWORDS = frozenset({"block", "inline"})
+_DISPLAY_INSIDE_KEYWORDS = frozenset({"flow", "flow-root", "table", "flex", "grid", "ruby", "math"})
+_SIZE_KEYWORDS = {
+    "height": frozenset({"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "width": frozenset({"auto", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "max-height": frozenset({"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "max-width": frozenset({"none", "min-content", "max-content", "fit-content", "stretch", "-webkit-fill-available"}),
+    "font-size": frozenset(
+        {"xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large", "larger", "smaller"}
+    ),
+}
+# A non-zero length needs a unit the browser knows; a bare number is only valid when it's zero
+_LENGTH_UNITS = frozenset(
+    {
+        "px",
+        "cm",
+        "mm",
+        "q",
+        "in",
+        "pt",
+        "pc",
+        "em",
+        "rem",
+        "ex",
+        "rex",
+        "ch",
+        "rch",
+        "cap",
+        "rcap",
+        "ic",
+        "ric",
+        "lh",
+        "rlh",
+        "vw",
+        "vh",
+        "vi",
+        "vb",
+        "vmin",
+        "vmax",
+        "svw",
+        "svh",
+        "svi",
+        "svb",
+        "svmin",
+        "svmax",
+        "lvw",
+        "lvh",
+        "lvi",
+        "lvb",
+        "lvmin",
+        "lvmax",
+        "dvw",
+        "dvh",
+        "dvi",
+        "dvb",
+        "dvmin",
+        "dvmax",
+        "cqw",
+        "cqh",
+        "cqi",
+        "cqb",
+        "cqmin",
+        "cqmax",
+    }
+)
+# CSS numbers and lengths only use ASCII digits: `١٠px` and `0.px` are invalid, not zero
+_NUMBER_VALUE_PATTERN = re_compile(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?%?")
+# Sizes reject negative and unitless non-zero values, which the browser drops instead of applying
+_LENGTH_VALUE_PATTERN = re_compile(r"([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?)([a-z]+|%)?")
 # CSS reads CRLF, CR and FF as a single LF, which ends an unfinished string
 _CSS_NEWLINE_PATTERN = re_compile(r"\r\n?|\f")
+# The separators between keywords; a non-breaking space is part of a token, not between two
+_CSS_WHITESPACE_PATTERN = re_compile(r"[ \t\n]+")
 # Escapes, strings and unquoted `url()` tokens are matched first so a `/*`, a quote or a `;` inside them is never
 # read as CSS. An unquoted `url(` runs to the first unescaped `)` even when malformed, as browsers skip a bad url
 _STYLE_TOKEN_PATTERN = re_compile(
@@ -82,7 +191,6 @@ _STYLE_TOKEN_PATTERN = re_compile(
     r"""|(?<![\w-])url\((?![ \t\n]*["'])(?:[^)\\]|\\.?)*\)?|(/\*.*?(?:\*/|\Z))""",
     DOTALL | IGNORECASE,
 )
-_ZERO_VALUE_PATTERN = re_compile(r"[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?[0-9]+)?[a-z%]*")
 _IMPORTANT_SUFFIX_PATTERN = re_compile(r"![ \t\n]*important$")
 _ZWC_PATTERN = re_compile(r"[\u200b\u200c\u200d\ufeff\u2060\u180e]")
 _CONTROL_CHARS_PATTERN = re_compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
@@ -99,11 +207,76 @@ def _blank_style_token(match: Match[str]) -> str:
     return " " if match.group(2) else '""'
 
 
+def _display_value_is_valid(value: str) -> bool:
+    """Whether `display` accepts this value, so a browser applies it over an earlier one.
+
+    `none` and `contents` stand alone, while any other value is an outside keyword, an inside
+    keyword and/or `list-item`, each at most once (`inline flex`, `block flow-root list-item`).
+    """
+    words = _CSS_WHITESPACE_PATTERN.split(value)
+    if len(words) == 1:
+        return words[0] in _DISPLAY_KEYWORDS
+    if len(set(words)) != len(words) or len(words) > 3:
+        return False
+    if "none" in words or "contents" in words:
+        return False
+    outside = sum(word in _DISPLAY_OUTSIDE_KEYWORDS for word in words)
+    inside = sum(word in _DISPLAY_INSIDE_KEYWORDS for word in words)
+    list_item = sum(word == "list-item" for word in words)
+    return outside <= 1 and inside <= 1 and list_item <= 1 and outside + inside + list_item == len(words)
+
+
+def _is_effective_declaration(prop: str, value: str) -> bool:
+    """Whether the browser can resolve this value on its own, so it overrides an earlier declaration.
+
+    An empty or invalid value is dropped by the browser instead of overriding, and `var()`/`calc()`
+    or a global keyword can resolve to anything, so none of them decide the cascade for us.
+    """
+    if not value:
+        return False
+    if prop == "display":
+        return _display_value_is_valid(value)
+    if prop == "visibility":
+        return value in _VISIBILITY_KEYWORDS
+    if prop == "opacity":
+        return _NUMBER_VALUE_PATTERN.fullmatch(value) is not None
+    if prop in _ZERO_HIDING_PROPERTIES:
+        if value in _SIZE_KEYWORDS[prop]:
+            return True
+        match = _LENGTH_VALUE_PATTERN.fullmatch(value)
+        if match is None:
+            return False
+        number, unit = float(match.group(1)), match.group(2)
+        if number < 0:
+            # A negative size is invalid; negative zero is not negative and still renders as zero
+            return False
+        if unit is None:
+            # A bare number is only a valid size when it is zero
+            return number == 0
+        return unit == "%" or unit in _LENGTH_UNITS
+    return False
+
+
+def _size_is_zero(value: str) -> bool:
+    """A size renders as zero when its number is zero, whatever unit it carries (`0`, `-0px`, `1e-400px`)."""
+    match = _LENGTH_VALUE_PATTERN.fullmatch(value)
+    return match is not None and float(match.group(1)) == 0
+
+
+def _opacity_is_zero(value: str) -> bool:
+    """Opacity clamps to [0, 1], so zero and negative values all render as fully transparent."""
+    number = value[:-1] if value.endswith("%") else value
+    return float(number) <= 0
+
+
 def _is_hidden_element(element: Any) -> bool:
     """Check if an element selected by `_HIDDEN_XPATH` is hidden from the page's readers.
 
     Inline styles are compared declaration by declaration instead of by substring, so a value that
     only starts with a zero (`opacity:0.95`) or a longer property name (`line-height:0.9`) is kept.
+    A later declaration of the same property overrides an earlier one unless that earlier one is
+    `!important`, and only values we can resolve statically take part: empty, invalid,
+    `var()`/`calc()` and global keywords keep the earlier declaration instead of overriding it.
     """
     if element.tag == "template" or element.get("aria-hidden") == "true":
         return True
@@ -112,13 +285,33 @@ def _is_hidden_element(element: Any) -> bool:
 
     style = _CSS_NEWLINE_PATTERN.sub("\n", element.get("style") or "")
     style = _STYLE_TOKEN_PATTERN.sub(_blank_style_token, style)
+
+    effective: Dict[str, str] = {}
+    important: set[str] = set()
     for declaration in style.split(";"):
         prop, _, value = declaration.partition(":")
         prop = prop.strip(" \t\n").lower()
-        value = _IMPORTANT_SUFFIX_PATTERN.sub("", value.strip(" \t\n").lower()).rstrip(" \t\n")
+        if prop not in _HIDING_PROPERTIES:
+            continue
+        value = value.strip(" \t\n").lower()
+        is_important = _IMPORTANT_SUFFIX_PATTERN.search(value) is not None
+        if is_important:
+            value = _IMPORTANT_SUFFIX_PATTERN.sub("", value).rstrip(" \t\n")
+        if not _is_effective_declaration(prop, value):
+            continue
+        if is_important:
+            important.add(prop)
+        elif prop in important:
+            continue
+        effective[prop] = value
+
+    for prop, value in effective.items():
         if (prop, value) in _HIDING_DECLARATIONS:
             return True
-        if prop in _ZERO_HIDING_PROPERTIES and _ZERO_VALUE_PATTERN.fullmatch(value):
+        if prop == "opacity":
+            if _opacity_is_zero(value):
+                return True
+        elif prop in _ZERO_HIDING_PROPERTIES and _size_is_zero(value):
             return True
 
     return False
