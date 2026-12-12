@@ -147,3 +147,8 @@ class TestValidators:
         config = validate(params, StealthConfig)
 
         assert config.blocked_domains == {"ads.example.com"}
+
+    @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig])
+    def test_load_dom_defaults_to_false(self, model):
+        config = validate({}, model)
+        assert config.load_dom is False

@@ -110,7 +110,7 @@ Ce fetcher et ses classes de session proposent de nombreuses options. Avant les 
 |        cookies        | Cookies de la prochaine requête. |    ✔️    |
 |       useragent       | Chaîne de user agent à utiliser. **Sans valeur personnalisée, le fetcher en génère une réelle pour le même navigateur et la même version.** |    ✔️    |
 |     network_idle      | Attend que la page passe au moins 500 ms sans connexion réseau. |    ✔️    |
-|       load_dom        | Attend l’état `domcontentloaded` pour le chargement et l’exécution de JavaScript. Activé par défaut. |    ✔️    |
+|       load_dom        | Désactivé par défaut. Par défaut, attend l’état `domcontentloaded` ; activez-le pour attendre à la fois l’état complet `load` de la page (toutes les ressources et les scripts) et `domcontentloaded`. |    ✔️    |
 |     pierce_shadow     | Inclut le contenu du Shadow DOM ouvert dans le HTML de la réponse. Vaut `False` par défaut. Peut être défini pour la session ou modifié par requête. |    ✔️    |
 |        timeout        | Délai maximal en millisecondes pour les opérations et les attentes de la page. Par défaut : 30 000 ms, soit 30 secondes. |    ✔️    |
 |         wait          | Millisecondes d’attente après toutes les opérations, avant de fermer la page et de renvoyer `Response`. |    ✔️    |
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 Si activée, cette condition est la dernière attente avant de renvoyer la réponse. Passez un sélecteur CSS à `wait_selector` et un état à `wait_selector_state`. Par défaut, l’état attendu est `attached`, qui signifie que l’élément est présent dans le DOM.
 
-Ensuite, si `load_dom` est activé, comme par défaut, le fetcher attend de nouveau l’état `domcontentloaded` pour vérifier le chargement et l’exécution de JavaScript. Si vous avez activé `network_idle`, il attend aussi de nouveau `network_idle`.
+Ensuite, le fetcher vérifie de nouveau l’état de chargement de la page (`load` et `domcontentloaded` si `load_dom` est activé, ou `domcontentloaded` par défaut) et continue d’attendre si nécessaire. Si vous avez activé `network_idle`, il attend aussi de nouveau `network_idle`.
 
 Voici les états disponibles ([source](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)) :
 

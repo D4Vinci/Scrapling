@@ -110,7 +110,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | cookies | 次のリクエストに使う Cookie を設定します。 | ✔️ |
 | useragent | 使用する User-Agent 文字列を指定します。**指定しない場合、Fetcher は同じブラウザとバージョンの実際の User-Agent を生成して使います。** | ✔️ |
 | network_idle | ネットワーク接続が少なくとも 500 ミリ秒間なくなるまで待ちます。 | ✔️ |
-| load_dom | 既定で有効です。ページ上の JavaScript がすべて読み込まれて実行されるまで（`domcontentloaded` 状態になるまで）待ちます。 | ✔️ |
+| load_dom | 既定で無効です。既定では `domcontentloaded` 状態を待ち、有効にするとページの完全な `load` 状態（すべてのリソースとスクリプト）と `domcontentloaded` の両方を待ちます。 | ✔️ |
 | pierce_shadow | オープンな Shadow DOM の内容をレスポンスの HTML に含めます。既定値は `False` です。セッション全体に設定でき、リクエストごとに上書きできます。 | ✔️ |
 | timeout | ページ上のすべての操作と待機に使うタイムアウト（ミリ秒）です。既定値は 30,000 ミリ秒（30 秒）です。 | ✔️ |
 | wait | すべての処理が終わってからページを閉じて `Response` オブジェクトを返すまでの待機時間（ミリ秒）です。 | ✔️ |
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 有効にした場合、レスポンスを返す前に行う最後の待機です。`wait_selector` に CSS セレクターを渡すと、`wait_selector_state` で指定した状態になるまで待ちます。状態を指定しなければ、既定の `attached` を使い、要素が DOM に存在するまで待ちます。
 
-その後、`load_dom` が有効（既定）なら、すべての JavaScript ファイルの読み込みと実行が終わったか（`domcontentloaded` 状態か）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
+その後、ページの読み込み状態（`load_dom` が有効なら `load` と `domcontentloaded`、既定では `domcontentloaded`）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
 
 待機できる状態は次のとおりです（[参照元](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）。
 

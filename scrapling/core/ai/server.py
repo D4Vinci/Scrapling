@@ -909,7 +909,9 @@ class ScraplingMCPServer:
         network_idle: Annotated[
             bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
         ] = False,
-        load_dom: Annotated[bool, Field(description="Wait for DOMContentLoaded.")] = True,
+        load_dom: Annotated[
+            bool, Field(description="Wait for both the full `load` state and `domcontentloaded`.")
+        ] = False,
         disable_resources: Annotated[
             bool,
             Field(

@@ -404,7 +404,7 @@ data = page.css('#padded_content a').getall()
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # 保持浏览器打开直到完成
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # 如果您偏好 XPath 选择器
 
 # 或使用一次性请求样式，为此请求打开浏览器，完成后关闭

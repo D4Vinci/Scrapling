@@ -22,6 +22,7 @@ Este guia cobre as mudanças que você precisa verificar ao passar da **v0.4.15 
 | Fluxos em `data` ou `content`, ou objetos `multipart` | Prepare os bytes do corpo e passe-os por `content` com `Content-Type`. |
 | Checkpoints de rastreamento ou caches de respostas salvos | Inicie um novo rastreamento se suas solicitações usarem os dados de entrada da impressão digital que mudaram. |
 | `robots_txt_obey=True` | Trate as falhas ao obter robots.txt, que agora bloqueiam o rastreamento daquele domínio. |
+| `load_dom` ou páginas que precisam carregar todos os recursos | `load_dom` agora tem padrão `False` (`domcontentloaded`). Passe `load_dom=True` para esperar por `load` e `domcontentloaded`. |
 
 ## Obtenção com navegador {#browser-fetching}
 
@@ -140,6 +141,12 @@ Há algumas diferenças importantes:
 - A leitura do histórico e o fechamento da sessão não aguardam as capturas pendentes. Espere os dados necessários antes de lê-los. O histórico em Python salvo continua disponível após fechar a sessão.
 
 Veja [Histórico de rede](fetching/stealthy.md#network-history) para conhecer os filtros e limites.
+
+### Revise o padrão de carregamento de `load_dom` {#review-load_dom-page-load-defaults}
+
+Antes da v0.5.4, os fetchers de navegador esperavam pelo estado `load` por padrão e depois por `domcontentloaded` quando `load_dom` estava ativado (`True` por padrão). Desde a v0.5.4, `load_dom` tem padrão `False` e os fetchers de navegador esperam apenas por `domcontentloaded` por padrão.
+
+A maioria dos sites vai carregar mais rápido e com menos erros de tempo limite. Se algum site passar a retornar conteúdo incompleto com suas configurações antigas, passe `load_dom=True` para restaurar a espera anterior por `load` e `domcontentloaded`.
 
 ## Configurações do parser {#parser-settings}
 

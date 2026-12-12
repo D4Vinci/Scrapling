@@ -22,6 +22,7 @@ description: "从 Scrapling v0.4.15 升级到 v0.5。更新浏览器导入、网
 | `data` 或 `content` 中的流对象，或 `multipart` 对象 | 准备请求体字节，通过 `content` 传入，并设置 `Content-Type`。 |
 | 已保存的抓取检查点或响应缓存 | 如果请求使用了已变化的指纹输入，请开始新的抓取。 |
 | `robots_txt_obey=True` | 处理 robots.txt 获取失败的情况。现在这会阻止对该域名的抓取。 |
+| `load_dom` 或需要等待全部资源加载的页面 | `load_dom` 现在默认为 `False`（`domcontentloaded`）。传入 `load_dom=True` 可同时等待 `load` 和 `domcontentloaded`。 |
 
 ## 浏览器抓取 {#browser-fetching}
 
@@ -140,6 +141,12 @@ with StealthySession(record_requests=True) as session:
 - 读取历史记录或关闭会话不会等待尚未完成的捕获。请先等待所需数据就绪，再读取数据。会话关闭后，已保存的 Python 历史记录仍可读取。
 
 筛选条件和限制见[网络历史](fetching/stealthy.md#network-history)。
+
+### 检查 `load_dom` 默认加载等待行为 {#review-load_dom-page-load-defaults}
+
+在 v0.5.4 之前，浏览器 Fetcher 默认等待 `load` 状态，开启 `load_dom`（默认为 `True`）后再等待 `domcontentloaded`。从 v0.5.4 开始，`load_dom` 默认为 `False`，浏览器 Fetcher 默认只等待 `domcontentloaded`。
+
+大多数网站的加载速度会更快，超时错误也会减少。如果某些网站在旧配置下返回的内容不完整，请传入 `load_dom=True` 以恢复此前同时等待 `load` 和 `domcontentloaded` 的行为。
 
 ## 解析器设置 {#parser-settings}
 

@@ -22,6 +22,7 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 | Streams in `data` or `content`, or `multipart` objects                | Prepare body bytes and pass them through `content` with `Content-Type`.      |
 | Saved crawl checkpoints or response caches                           | Start a fresh crawl when your requests use the changed fingerprint inputs.   |
 | `robots_txt_obey=True`                                               | Handle robots.txt fetch failures, which now block crawling for that domain.  |
+| `load_dom` or pages that need full asset loading                     | `load_dom` now defaults to `False` (`domcontentloaded`). Pass `load_dom=True` to wait for `load` and `domcontentloaded`. |
 
 ## Browser fetching {#browser-fetching}
 
@@ -140,6 +141,12 @@ There are a few important differences:
 - Reading history or closing the session does not wait for pending captures. Wait for the data you need before reading it. Saved Python history remains readable after session close.
 
 See [Network history](fetching/stealthy.md#network-history) for filters and limits.
+
+### Review `load_dom` page-load defaults {#review-load_dom-page-load-defaults}
+
+Before v0.5.4, browser fetchers waited for the `load` state by default, and then `domcontentloaded` when `load_dom` was enabled (`True` by default). Since v0.5.4, `load_dom` defaults to `False`, and browser fetchers wait only for `domcontentloaded` by default.
+
+Most sites will load faster with fewer timeout errors. If a site now returns incomplete content with your old settings, pass `load_dom=True` to restore the previous `load` and `domcontentloaded` wait.
 
 ## Parser settings {#parser-settings}
 

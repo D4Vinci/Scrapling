@@ -63,7 +63,7 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
     headless: bool = True
     disable_resources: bool = False
     network_idle: bool = False
-    load_dom: bool = True
+    load_dom: bool = False
     pierce_shadow: bool = False
     wait_selector: Optional[str] = None
     wait_selector_state: SelectorWaitStates = "attached"

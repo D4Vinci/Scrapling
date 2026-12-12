@@ -22,6 +22,7 @@ Esta guía cubre los cambios que debes revisar al pasar de **v0.4.15 a v0.5**. I
 | Flujos en `data` o `content`, u objetos `multipart` | Prepara los bytes del cuerpo y pásalos mediante `content` con `Content-Type`. |
 | Puntos de control de rastreo o cachés de respuestas guardados | Inicia un rastreo nuevo si tus solicitudes usan los datos de entrada de la huella que han cambiado. |
 | `robots_txt_obey=True` | Maneja los fallos al obtener robots.txt, que ahora bloquean el rastreo de ese dominio. |
+| `load_dom` o páginas que necesitan cargar todos sus recursos | `load_dom` ahora es `False` por defecto (`domcontentloaded`). Pasa `load_dom=True` para esperar `load` y `domcontentloaded`. |
 
 ## Obtención con navegador {#browser-fetching}
 
@@ -140,6 +141,12 @@ Hay algunas diferencias importantes:
 - Al leer el historial o cerrar la sesión, no se espera a que terminen las capturas pendientes. Espera a los datos que necesitas antes de leerlos. El historial de Python guardado sigue disponible después de cerrar la sesión.
 
 Consulta [Historial de red](fetching/stealthy.md#network-history) para ver los filtros y límites.
+
+### Revisa los valores predeterminados de `load_dom` {#review-load_dom-page-load-defaults}
+
+Antes de v0.5.4, los fetchers de navegador esperaban al estado `load` por defecto y luego a `domcontentloaded` cuando `load_dom` estaba activado (`True` por defecto). Desde v0.5.4, `load_dom` es `False` por defecto y los fetchers de navegador esperan solo a `domcontentloaded` por defecto.
+
+La mayoría de los sitios cargarán más rápido y con menos errores de tiempo de espera. Si un sitio devuelve contenido incompleto con tu configuración anterior, pasa `load_dom=True` para restaurar la espera anterior de `load` y `domcontentloaded`.
 
 ## Ajustes del parser {#parser-settings}
 

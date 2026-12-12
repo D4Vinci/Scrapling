@@ -110,7 +110,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | cookies | 为下一次请求设置 Cookie。 | ✔️ |
 | useragent | 指定 User-Agent 字符串。**未指定时，Fetcher 会生成并使用相同浏览器及版本的真实 User-Agent。** | ✔️ |
 | network_idle | 等待页面至少连续 500 ms 没有网络连接。 | ✔️ |
-| load_dom | 等待页面上的所有 JavaScript 加载并执行，即等待 `domcontentloaded` 状态。默认开启。 | ✔️ |
+| load_dom | 默认关闭。默认等待 `domcontentloaded` 状态；开启后同时等待页面完整的 `load` 状态（所有资源和脚本）和 `domcontentloaded`。 | ✔️ |
 | pierce_shadow | 将开放的 Shadow DOM 内容包含在响应 HTML 中，默认为 `False`。可以为整个会话设置，也可以按请求覆盖。 | ✔️ |
 | timeout | 页面操作和等待使用的超时时间，单位为毫秒。默认为 30,000 ms，即 30 秒。 | ✔️ |
 | wait | 所有步骤结束后，在关闭页面并返回 `Response` 前额外等待的时间，单位为毫秒。 | ✔️ |
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 这是返回响应前最后一项可配置的等待条件。向 `wait_selector` 传入 CSS 选择器，Fetcher 会等待 `wait_selector_state` 指定的状态。未指定时默认为 `attached`，即元素已经出现在 DOM 中。
 
-之后，如果开启 `load_dom`，Fetcher 会再次检查所有 JavaScript 是否已加载并执行，也就是是否达到 `domcontentloaded` 状态，必要时继续等待。这个选项默认开启。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
+之后，Fetcher 会再次检查页面加载状态（开启 `load_dom` 时为 `load` 和 `domcontentloaded`，默认则为 `domcontentloaded`），必要时继续等待。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
 
 可以等待以下状态（[来源](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）：
 

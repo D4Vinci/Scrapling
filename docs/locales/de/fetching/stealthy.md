@@ -110,7 +110,7 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | cookies | Cookies für die nächste Anfrage. | ✔️ |
 | useragent | Zu verwendende User-Agent-Zeichenkette. **Ohne Angabe erzeugt und verwendet der Fetcher einen echten User-Agent desselben Browsers und derselben Version.** | ✔️ |
 | network_idle | Wartet, bis die Seite mindestens 500 ms lang keine Netzwerkverbindungen mehr hat. | ✔️ |
-| load_dom | Wartet, bis das gesamte JavaScript der Seite geladen und ausgeführt wurde, also auf den Zustand `domcontentloaded`. Standardmäßig aktiviert. | ✔️ |
+| load_dom | Standardmäßig deaktiviert. Standardmäßig wird auf `domcontentloaded` gewartet; aktiviert wartet es sowohl auf den vollständigen `load`-Zustand der Seite (alle Ressourcen und Skripte) als auch auf `domcontentloaded`. | ✔️ |
 | pierce_shadow | Nimmt offene Shadow-DOM-Inhalte in das HTML der Antwort auf. Standardwert: `False`. Kann für die Sitzung festgelegt und pro Anfrage überschrieben werden. | ✔️ |
 | timeout | Maximale Wartezeit in Millisekunden für alle Operationen und Wartevorgänge auf der Seite. Standardwert: 30.000 ms, also 30 Sekunden. | ✔️ |
 | wait | Zusätzliche Wartezeit in Millisekunden nach Abschluss aller Schritte, bevor der Fetcher die Seite schließt und das `Response`-Objekt zurückgibt. | ✔️ |
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 Dies ist die letzte ausdrücklich gewählte Wartebedingung vor der Rückgabe der Antwort. Übergeben Sie einen CSS-Selektor an `wait_selector`. Der Fetcher wartet auf den in `wait_selector_state` angegebenen Zustand. Ohne Angabe gilt `attached`: Das Element muss im DOM vorhanden sein.
 
-Danach prüft der Fetcher bei aktiviertem `load_dom`, ob alle JavaScript-Dateien geladen und ausgeführt wurden, also der Zustand `domcontentloaded` erreicht ist. Falls nötig, wartet er weiter. Diese Option ist standardmäßig aktiviert. Wenn Sie `network_idle` aktiviert haben, wartet der Fetcher erneut auf `network_idle`.
+Danach prüft der Fetcher erneut den Ladezustand der Seite (`load` und `domcontentloaded`, wenn `load_dom` aktiviert ist, sonst standardmäßig `domcontentloaded`) und wartet bei Bedarf weiter. Wenn Sie `network_idle` aktiviert haben, wartet der Fetcher erneut auf `network_idle`.
 
 Diese Zustände sind möglich ([Quelle](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)):
 

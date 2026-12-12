@@ -22,6 +22,7 @@ Ce guide présente les changements à vérifier lors du passage de la **v0.4.15 
 | Des flux dans `data` ou `content`, ou des objets `multipart` | Préparez les octets du corps et transmettez-les via `content` avec `Content-Type`. |
 | Des points de reprise d’exploration ou des caches de réponses enregistrés | Démarrez une nouvelle exploration si vos requêtes utilisent les données d’entrée de l’empreinte qui ont changé. |
 | `robots_txt_obey=True` | Gérez les échecs de récupération de robots.txt, qui bloquent maintenant l’exploration de ce domaine. |
+| `load_dom` ou les pages qui nécessitent le chargement complet des ressources | `load_dom` vaut maintenant `False` par défaut (`domcontentloaded`). Passez `load_dom=True` pour attendre `load` et `domcontentloaded`. |
 
 ## Récupération avec un navigateur {#browser-fetching}
 
@@ -140,6 +141,12 @@ Voici quelques différences importantes :
 - La lecture de l’historique et la fermeture de la session n’attendent pas la fin des captures en cours. Attendez les données dont vous avez besoin avant de les lire. L’historique Python enregistré reste lisible après la fermeture de la session.
 
 Consultez [Historique réseau](fetching/stealthy.md#network-history) pour connaître les filtres et les limites.
+
+### Vérifiez le comportement par défaut de `load_dom` {#review-load_dom-page-load-defaults}
+
+Avant la v0.5.4, les fetchers navigateur attendaient l’état `load` par défaut, puis `domcontentloaded` quand `load_dom` était activé (`True` par défaut). Depuis la v0.5.4, `load_dom` vaut `False` par défaut et les fetchers navigateur attendent uniquement `domcontentloaded` par défaut.
+
+La plupart des sites se chargeront plus vite avec moins d’erreurs d’expiration. Si un site renvoie maintenant un contenu incomplet avec vos anciens réglages, passez `load_dom=True` pour retrouver l’attente précédente de `load` et `domcontentloaded`.
 
 ## Réglages de l’analyseur {#parser-settings}
 

@@ -22,6 +22,7 @@ description: "Scrapling v0.4.15 から v0.5 に移行します。ブラウザの
 | `data` や `content` に渡すストリーム、または `multipart` オブジェクト | ボディのバイト列を用意し、`Content-Type` とともに `content` で渡します。 |
 | 保存済みのクロールチェックポイントやレスポンスキャッシュ | リクエストが変更されたフィンガープリント入力を使う場合は、新しいクロールを始めます。 |
 | `robots_txt_obey=True` | robots.txt の取得失敗に対応します。取得に失敗すると、そのドメインのクロールがブロックされるようになりました。 |
+| `load_dom` または全リソースの読み込みが必要なページ | `load_dom` の既定値が `False`（`domcontentloaded`）になりました。`load` と `domcontentloaded` を待つには `load_dom=True` を渡します。 |
 
 ## ブラウザでの取得 {#browser-fetching}
 
@@ -140,6 +141,12 @@ with StealthySession(record_requests=True) as session:
 - 履歴の読み取りやセッションの終了は、未完了のキャプチャを待ちません。必要なデータがそろってから読んでください。保存済みの Python の履歴は、セッション終了後も読めます。
 
 フィルターと上限は[ネットワーク履歴](fetching/stealthy.md#network-history)を参照してください。
+
+### `load_dom` の既定の待機状態を確認する {#review-load_dom-page-load-defaults}
+
+v0.5.4 より前では、ブラウザフェッチャーは既定で `load` 状態を待ち、`load_dom` が有効な場合（既定は `True`）に続けて `domcontentloaded` を待っていました。v0.5.4 からは `load_dom` の既定値が `False` になり、ブラウザフェッチャーは既定で `domcontentloaded` のみを待ちます。
+
+ほとんどのサイトはより速く読み込まれ、タイムアウトエラーも減ります。以前の設定で不完全な内容が返るようになったサイトでは、`load_dom=True` を渡して従来の `load` と `domcontentloaded` の待機に戻してください。
 
 ## パーサーの設定 {#parser-settings}
 

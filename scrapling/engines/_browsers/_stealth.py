@@ -64,7 +64,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param google_search: Enabled by default, Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
@@ -237,7 +237,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
         :param wait_selector: Wait for a specific CSS selector to be in a specific state.
         :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
         :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param solve_cloudflare: Solves all types of the Cloudflare's Turnstile/Interstitial challenges before returning the response to you.
         :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
@@ -284,7 +284,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
                             log.error(f"Error executing page_setup: {e}")
 
                     try:
-                        first_response = page.goto(url, referer=referer)
+                        first_response = page.goto(url, referer=referer, wait_until="domcontentloaded")
                         self._wait_for_page_stability(page, params.load_dom, params.network_idle)
 
                         if not first_response:
@@ -380,7 +380,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param google_search: Enabled by default, Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
@@ -559,7 +559,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
         :param wait_selector: Wait for a specific CSS selector to be in a specific state.
         :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
         :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param solve_cloudflare: Solves all types of the Cloudflare's Turnstile/Interstitial challenges before returning the response to you.
         :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
@@ -607,7 +607,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
                             log.error(f"Error executing page_setup: {e}")
 
                     try:
-                        first_response = await page.goto(url, referer=referer)
+                        first_response = await page.goto(url, referer=referer, wait_until="domcontentloaded")
                         await self._wait_for_page_stability(page, params.load_dom, params.network_idle)
 
                         if not first_response:

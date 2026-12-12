@@ -22,6 +22,7 @@ description: "Scrapling v0.4.15에서 v0.5로 업그레이드하세요. 브라�
 | `data`나 `content`의 스트림 또는 `multipart` 객체 | 본문 바이트를 준비하고 `Content-Type`과 함께 `content`로 전달하세요. |
 | 저장된 크롤링 체크포인트 또는 응답 캐시 | 요청이 변경된 지문 입력값을 사용하면 새 크롤링을 시작하세요. |
 | `robots_txt_obey=True` | robots.txt 가져오기 실패를 처리하세요. 이제 실패하면 해당 도메인의 크롤링이 차단됩니다. |
+| `load_dom` 또는 전체 리소스 로드가 필요한 페이지 | 이제 `load_dom`의 기본값은 `False`(`domcontentloaded`)입니다. `load`와 `domcontentloaded`를 기다리려면 `load_dom=True`를 전달하세요. |
 
 ## 브라우저로 가져오기 {#browser-fetching}
 
@@ -140,6 +141,12 @@ with StealthySession(record_requests=True) as session:
 - 기록을 읽거나 세션을 닫아도 진행 중인 캡처가 끝날 때까지 기다리지 않습니다. 필요한 데이터가 준비된 뒤에 읽으세요. 저장된 Python 기록은 세션을 닫은 후에도 읽을 수 있습니다.
 
 필터와 한도는 [네트워크 기록](fetching/stealthy.md#network-history)을 참고하세요.
+
+### `load_dom` 기본 페이지 로드 동작 확인 {#review-load_dom-page-load-defaults}
+
+v0.5.4 이전에는 브라우저 페처가 기본적으로 `load` 상태를 기다린 뒤 `load_dom`이 켜져 있으면(기본값 `True`) `domcontentloaded`를 기다렸습니다. v0.5.4부터는 `load_dom`의 기본값이 `False`이며, 브라우저 페처는 기본적으로 `domcontentloaded`만 기다립니다.
+
+대부분의 사이트는 더 빨라지고 타임아웃 오류도 줄어듭니다. 이전 설정에서 콘텐츠가 불완전하게 반환되는 사이트가 있다면 `load_dom=True`를 전달해 이전의 `load`와 `domcontentloaded` 대기를 복원하세요.
 
 ## 파서 설정 {#parser-settings}
 

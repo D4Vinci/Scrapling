@@ -40,7 +40,7 @@ class StealthyFetcher(BaseFetcher):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param google_search: Enabled by default, Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
@@ -92,7 +92,7 @@ class StealthyFetcher(BaseFetcher):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param google_search: Enabled by default, Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
