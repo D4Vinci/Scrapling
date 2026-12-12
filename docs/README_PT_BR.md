@@ -397,7 +397,7 @@ Navegação furtiva
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Mantenha o navegador aberto até terminar
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # Ou use o estilo de requisição avulsa, ele abre o navegador para esta requisição e o fecha ao finalizar

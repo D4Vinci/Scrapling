@@ -119,7 +119,7 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | wait_selector | Wartet, bis ein bestimmter CSS-Selektor den angegebenen Zustand erreicht. | ✔️ |
 | init_script | Absoluter Pfad einer JavaScript-Datei, die beim Erstellen jeder Seite dieser Sitzung ausgeführt wird. | ✔️ |
 | wait_selector_state | Zustand, auf den Scrapling für den mit `wait_selector` angegebenen Selektor wartet. _Standardwert: `attached`._ | ✔️ |
-| google_search | Setzt einen Google-Referer-Header. Standardmäßig aktiviert. | ✔️ |
+| google_search | Standardmäßig deaktiviert. Setzt einen Google-Referer-Header. | ✔️ |
 | extra_headers | Dictionary mit zusätzlichen Headern für die Anfrage. _Der Referer aus `google_search` hat Vorrang vor dem hier gesetzten Referer, wenn Sie beide verwenden._ | ✔️ |
 | proxy | Proxy für die Anfragen. Möglich sind eine Zeichenkette oder ein Dictionary mit ausschließlich den Schlüsseln 'server', 'username' und 'password'. | ✔️ |
 | real_chrome | Aktivieren Sie diese Option, wenn Chrome auf Ihrem Gerät installiert ist. Der Fetcher startet und verwendet dann diesen Browser. | ✔️ |
@@ -149,7 +149,7 @@ Um einen eigenen Chromium-kompatiblen Browser zu verwenden, setzen Sie die Umgeb
 !!! note "Hinweise:"
 
     1. Mit `disable_resources` waren Anfragen an einige Websites in meinen Tests etwa 25 % schneller. Die Option kann auch Proxy-Datenverkehr sparen. Verwenden Sie sie aber mit Bedacht: Manche Websites werden damit nie vollständig geladen.
-    2. `google_search` ist für alle Anfragen standardmäßig aktiviert und setzt den Referer auf `https://www.google.com/`. Es hat Vorrang vor einem Referer in `extra_headers`.
+    2. `google_search` ist standardmäßig deaktiviert. Wenn aktiviert, setzt es den Referer auf `https://www.google.com/`. Es hat Vorrang vor einem Referer in `extra_headers`.
     3. Ohne eigenen User-Agent erzeugt der Fetcher im Headless-Modus einen echten User-Agent derselben Browserversion. Bei sichtbarem Browser nutzt er dessen Standard-User-Agent. Dieser entspricht in aktuellen Versionen dem eines normalen Browsers.
     4. `init_script` wird im Browser-Kontext registriert und beim Erstellen von Seiten ausgeführt. Der Stealth-Modus verwendet standardmäßig den isolierten Ausführungskontext von Patchright. Wenn Ihre `page_action`-Funktion globale Werte lesen muss, die das Skript auf `window` setzt, rufen Sie darin `page.evaluate(..., isolated_context=False)` auf.
 

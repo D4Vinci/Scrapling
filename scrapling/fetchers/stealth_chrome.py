@@ -42,7 +42,7 @@ class StealthyFetcher(BaseFetcher):
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
         :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
         :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
         :param user_data_dir: Path to a User Data Directory, which stores browser session data like cookies and local storage. The default is to create a temporary directory.
@@ -94,7 +94,7 @@ class StealthyFetcher(BaseFetcher):
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
         :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
         :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
         :param user_data_dir: Path to a User Data Directory, which stores browser session data like cookies and local storage. The default is to create a temporary directory.

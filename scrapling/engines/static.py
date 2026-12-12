@@ -194,7 +194,6 @@ class _ConfigurationLogic(ABC):
         """
         1. Adds a useragent to the headers if it doesn't have one
         2. Generates real headers and append them to current headers
-        3. Sets a Google referer header.
         """
         # Merge session headers with request headers, request takes precedence (if it was set)
         # Header names are case-insensitive, so a session header spelled differently must not be sent next to it
@@ -206,9 +205,6 @@ class _ConfigurationLogic(ABC):
         final_headers = {**session_headers, **headers}
         headers_keys = {k.lower() for k in final_headers}
         if stealth:
-            if "referer" not in headers_keys:
-                final_headers["referer"] = "https://www.google.com/"
-
             if not impersonate_enabled:  # Curl will generate the suitable headers
                 extra_headers = generate_headers(browser_mode=False)
                 final_headers.update(
@@ -715,7 +711,7 @@ class FetcherSession:
         """
         :param impersonate: Browser version to impersonate. Can be a single browser string or a list of browser strings for random selection. (Default: latest available Chrome version)
         :param http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
-        :param stealthy_headers: If enabled (default), it creates and adds real browser headers. It also sets a Google referer header.
+        :param stealthy_headers: If enabled (default), it creates and adds real browser headers.
         :param proxies: Dict of proxies to use. Format: {"http": proxy_url, "https": proxy_url}.
         :param proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
                      Cannot be used together with the `proxies` parameter.

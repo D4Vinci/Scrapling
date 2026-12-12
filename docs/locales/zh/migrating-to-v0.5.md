@@ -23,6 +23,7 @@ description: "从 Scrapling v0.4.15 升级到 v0.5。更新浏览器导入、网
 | 已保存的抓取检查点或响应缓存 | 如果请求使用了已变化的指纹输入，请开始新的抓取。 |
 | `robots_txt_obey=True` | 处理 robots.txt 获取失败的情况。现在这会阻止对该域名的抓取。 |
 | `load_dom` 或需要等待全部资源加载的页面 | `load_dom` 现在默认为 `False`（`domcontentloaded`）。传入 `load_dom=True` 可同时等待 `load` 和 `domcontentloaded`。 |
+| 需要 Google `Referer` 请求头的网站 | 所有 Fetcher 现已默认关闭自动 Google referer。如有需要，请传入 `google_search=True`（浏览器）或 `headers={"referer": "https://www.google.com/"}`（HTTP）。 |
 
 ## 浏览器抓取 {#browser-fetching}
 
@@ -347,6 +348,8 @@ page = Fetcher.post("https://example.com/upload", content=body, headers={"Conten
 如果需要其他传输格式，请显式传入编码后的字符串或字节。`json` 和原始 `content` 仍使用各自的请求体处理方式。表单数据或查询参数中的 `None` 值**不会被移除**；它们仍是字符串 `None`。
 
 单个请求的 HTTP 请求头现在会覆盖会话请求头，不区分大小写。名为 `authorization` 的请求头会替换会话中的 `Authorization`，而不是同时发送两者。请移除用于处理重复请求头名称的代码。
+
+从 v0.5.4 开始，所有 Fetcher 默认关闭自动 Google `Referer` 请求头（浏览器 Fetcher 中 `google_search=False`，HTTP Fetcher 中的 `stealthy_headers` 也不再自动添加），以避免在部分网站上被拦截。如果某些网站需要该请求头，请在浏览器 Fetcher 中传入 `google_search=True`，或在 HTTP Fetcher 中传入 `headers={"referer": "https://www.google.com/"}`。
 
 CLI JSON 值 `{}`、`[]`、`false`、`0` 和 `""` 现在会被发送，不再被静默丢弃。此外，`curl2fetcher()` 现在会应用 curl 的 `-A` 用户代理，并将 `-x` 代理正确地作为 URL 字符串传入。显式指定的 curl 请求头 `-H 'User-Agent: ...'` 仍优先于 `-A`。
 

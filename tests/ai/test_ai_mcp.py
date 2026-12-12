@@ -598,7 +598,7 @@ class TestOneShotBrowserForwarding:
             {},
             {
                 "headless": False,
-                "google_search": False,
+                "google_search": True,
                 "real_chrome": True,
                 "wait": 250,
                 "proxy": {"server": "http://host:8080", "username": "user", "password": "pass"},
@@ -630,7 +630,7 @@ class TestOneShotBrowserForwarding:
         server._sessions["existing"] = existing
         expected = {
             "headless": True,
-            "google_search": True,
+            "google_search": False,
             "real_chrome": False,
             "wait": 0,
             "proxy": None,
@@ -691,7 +691,7 @@ class TestBrowserFetchForwarding:
         assert forwarded == {
             "wait": 0,
             "timeout": 30000,
-            "google_search": True,
+            "google_search": False,
             "network_idle": False,
             "load_dom": False,
             "pierce_shadow": False,
@@ -712,7 +712,7 @@ class TestBrowserFetchForwarding:
         options = {
             "wait": 250,
             "timeout": 45000,
-            "google_search": False,
+            "google_search": True,
             "network_idle": True,
             "load_dom": True,
             "pierce_shadow": True,
@@ -1273,7 +1273,7 @@ class TestServerToolRegistration:
 
         session_props = tools["browser_fetch"].input_schema["properties"]
         assert session_props["timeout"]["default"] == 30000
-        assert session_props["google_search"]["default"] is True
+        assert session_props["google_search"]["default"] is False
         assert session_props["pierce_shadow"]["type"] == "boolean"
         assert session_props["pierce_shadow"]["default"] is False
         assert session_props["solve_cloudflare"]["type"] == "boolean"
@@ -1316,7 +1316,7 @@ class TestServerToolRegistration:
         props = tools["browser_fetch_once"].input_schema["properties"]
         assert {"cdp_url", "new_context", "executable_path"}.isdisjoint(props)
         assert props["timeout"]["default"] == 30000
-        assert props["google_search"]["default"] is True
+        assert props["google_search"]["default"] is False
         for option in ("pierce_shadow", "hide_canvas", "block_webrtc", "solve_cloudflare"):
             assert props[option]["type"] == "boolean"
             assert props[option]["default"] is False

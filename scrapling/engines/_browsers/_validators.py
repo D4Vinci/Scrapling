@@ -68,7 +68,7 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
     wait_selector: Optional[str] = None
     wait_selector_state: SelectorWaitStates = "attached"
     cookies: Sequence[SetCookieParam] | None = []
-    google_search: bool = True
+    google_search: bool = False
     wait: Seconds = 0
     timezone_id: str | None = ""
     page_action: Optional[Callable] = None

@@ -119,7 +119,7 @@ Esta herramienta y sus clases de sesión ofrecen muchas opciones. Antes de pasar
 |     wait_selector     | Espera a que un selector CSS alcance un estado concreto. |    ✔️    |
 |      init_script      | Ruta absoluta de un archivo JavaScript que se ejecuta al crear cada página de la sesión. |    ✔️    |
 |  wait_selector_state  | Estado que debe alcanzar el selector pasado a `wait_selector`. _Por defecto es `attached`._ |    ✔️    |
-|     google_search     | Establece un referer de Google. Está activado por defecto. |    ✔️    |
+|     google_search     | Desactivado por defecto. Establece un referer de Google. |    ✔️    |
 |     extra_headers     | Diccionario de cabeceras extra. _Si se combina con `google_search`, el referer de esa opción tiene prioridad._ |    ✔️    |
 |         proxy         | Proxy de las solicitudes. Acepta una cadena o un diccionario con las claves 'server', 'username' y 'password'. |    ✔️    |
 |      real_chrome      | Actívalo para abrir y usar el Google Chrome instalado en tu equipo. |    ✔️    |
@@ -149,7 +149,7 @@ Para usar un navegador personalizado compatible con Chromium, asigna la ruta abs
 !!! note "Notas"
 
     1. En mis pruebas, `disable_resources` aceleró las solicitudes cerca de un 25% en algunos sitios. También puede reducir el tráfico del proxy. Úsalo con cuidado: algunos sitios podrían no terminar de cargar.
-    2. `google_search` está activado por defecto y establece el referer en `https://www.google.com/`. Si también usas `extra_headers`, tiene prioridad sobre el referer que indiques allí.
+    2. `google_search` está desactivado por defecto. Al activarlo, establece el referer en `https://www.google.com/`. Si también usas `extra_headers`, tiene prioridad sobre el referer que indiques allí.
     3. Si no indicas un user agent y usas el modo sin interfaz, se genera uno real para esa versión del navegador. Si no indicas uno y el navegador es visible, se usa su user agent por defecto, igual que en las versiones actuales de los navegadores normales.
     4. `init_script` se registra en el contexto del navegador y se ejecuta al crear las páginas. El modo de ocultación usa por defecto el entorno aislado de Patchright. Si `page_action` necesita leer variables que el script deja en `window`, usa `page.evaluate(..., isolated_context=False)` dentro de la acción.
 

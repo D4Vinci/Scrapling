@@ -119,7 +119,7 @@ async def scrape_remote():
 | wait_selector | ينتظر وصول عنصر يطابق محدد CSS إلى حالة معينة. | ✔️ |
 | init_script | مسار مطلق لملف JavaScript يُنفّذ عند إنشاء كل صفحة في الجلسة. | ✔️ |
 | wait_selector_state | الحالة التي ينتظرها Scrapling للمحدد الممرّر عبر `wait_selector`. _الافتراضي `attached`._ | ✔️ |
-| google_search | مفعّل افتراضيًا. يضيف ترويسة referer من Google. | ✔️ |
+| google_search | معطّل افتراضيًا. يضيف ترويسة referer من Google. | ✔️ |
 | extra_headers | قاموس ترويسات إضافية للطلب. _إذا استُخدم مع `google_search`، تكون الأولوية لقيمة referer التي يحددها `google_search`._ | ✔️ |
 | proxy | البروكسي المستخدم للطلبات. يقبل نصًا أو قاموسًا بالمفاتيح 'server' و'username' و'password' فقط. | ✔️ |
 | real_chrome | فعّله إذا كان Chrome مثبّتًا على جهازك، لتشغّل أداة الجلب نسخة منه وتستخدمها. | ✔️ |
@@ -149,7 +149,7 @@ async def scrape_remote():
 !!! note "ملاحظات:"
 
     1. زاد `disable_resources` سرعة الطلبات بنحو 25% في اختباراتي لبعض المواقع، وقد يقلل استخدام البروكسي. لكن استخدمه بحذر، لأنه قد يمنع بعض المواقع من إكمال التحميل.
-    2. الخيار `google_search` مفعّل افتراضيًا لكل الطلبات، ويضبط referer على `https://www.google.com/`. وله أولوية على قيمة referer في `extra_headers` عند استخدامهما معًا.
+    2. الخيار `google_search` معطّل افتراضيًا. عند تفعيله، يضبط referer على `https://www.google.com/`. وله أولوية على قيمة referer في `extra_headers` عند استخدامهما معًا.
     3. إذا لم تحدد User-Agent وفعّلت وضع headless، تنشئ الأداة User-Agent حقيقيًا لإصدار المتصفح نفسه. وإذا لم تحدده ولم تفعّل headless، تستخدم User-Agent الافتراضي للمتصفح، وهو نفسه المستخدم في المتصفحات المعتادة في الإصدارات الحديثة.
     4. يُسجّل `init_script` مع سياق المتصفح ليعمل عند إنشاء الصفحات. يستخدم وضع التخفي سياق التنفيذ المعزول في Patchright افتراضيًا. إذا احتاجت `page_action` إلى قراءة متغيرات عامة يضعها السكربت على `window`، استدعِ `page.evaluate(..., isolated_context=False)` داخل الدالة.
 

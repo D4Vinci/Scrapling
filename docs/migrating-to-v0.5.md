@@ -23,6 +23,7 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 | Saved crawl checkpoints or response caches                           | Start a fresh crawl when your requests use the changed fingerprint inputs.   |
 | `robots_txt_obey=True`                                               | Handle robots.txt fetch failures, which now block crawling for that domain.  |
 | `load_dom` or pages that need full asset loading                     | `load_dom` now defaults to `False` (`domcontentloaded`). Pass `load_dom=True` to wait for `load` and `domcontentloaded`. |
+| Sites that expect a Google `Referer` header                          | Automatic Google referer is now disabled by default in all fetchers. Pass `google_search=True` (browser) or `headers={"referer": "https://www.google.com/"}` (HTTP) if needed. |
 
 ## Browser fetching {#browser-fetching}
 
@@ -347,6 +348,8 @@ Dictionary form data now expands list and tuple values into repeated keys. For e
 If you need a different wire format, pass an explicitly encoded string or bytes. `json` and raw `content` keep their own body handling. `None` values are **not dropped** from form data or query parameters; they remain the string `None`.
 
 Per-request HTTP headers now override session headers regardless of letter case. A request header named `authorization` replaces the session's `Authorization` instead of sending both. Remove code that worked around duplicate header names.
+
+Since v0.5.4, automatic Google `Referer` headers are disabled by default across all fetchers (`google_search=False` in browser fetchers, and `stealthy_headers` no longer adds one in HTTP fetchers) to avoid blocks on some sites. Pass `google_search=True` in browser fetchers or `headers={"referer": "https://www.google.com/"}` in HTTP fetchers if a site needs it.
 
 CLI JSON values `{}`, `[]`, `false`, `0`, and `""` are now sent instead of silently dropped. Also, `curl2fetcher()` now applies curl's `-A` user agent and correctly passes `-x` proxies as a URL string. An explicit curl `-H 'User-Agent: ...'` still takes priority over `-A`.
 

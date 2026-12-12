@@ -23,6 +23,7 @@ Este guia cobre as mudanças que você precisa verificar ao passar da **v0.4.15 
 | Checkpoints de rastreamento ou caches de respostas salvos | Inicie um novo rastreamento se suas solicitações usarem os dados de entrada da impressão digital que mudaram. |
 | `robots_txt_obey=True` | Trate as falhas ao obter robots.txt, que agora bloqueiam o rastreamento daquele domínio. |
 | `load_dom` ou páginas que precisam carregar todos os recursos | `load_dom` agora tem padrão `False` (`domcontentloaded`). Passe `load_dom=True` para esperar por `load` e `domcontentloaded`. |
+| Sites que esperam um cabeçalho `Referer` do Google | O referer automático do Google agora fica desativado por padrão em todos os fetchers. Passe `google_search=True` (navegador) ou `headers={"referer": "https://www.google.com/"}` (HTTP) se precisar. |
 
 ## Obtenção com navegador {#browser-fetching}
 
@@ -347,6 +348,8 @@ Dados de formulários em dicionários agora expandem valores de listas e tuplas 
 Se precisar de outro formato de envio, passe uma string ou bytes codificados explicitamente. `json` e `content` bruto mantêm seu próprio tratamento do corpo. Valores `None` **não são removidos** dos dados de formulários ou parâmetros de consulta; eles continuam como a string `None`.
 
 Os cabeçalhos HTTP de cada solicitação agora substituem os cabeçalhos da sessão sem diferenciar maiúsculas de minúsculas. Um cabeçalho de solicitação chamado `authorization` substitui o `Authorization` da sessão em vez de enviar ambos. Remova o código que compensava nomes de cabeçalhos duplicados.
+
+Desde a v0.5.4, os cabeçalhos `Referer` automáticos do Google ficam desativados por padrão em todos os fetchers (`google_search=False` nos fetchers de navegador, e `stealthy_headers` não adiciona mais um nos fetchers HTTP) para evitar bloqueios em alguns sites. Passe `google_search=True` nos fetchers de navegador ou `headers={"referer": "https://www.google.com/"}` nos fetchers HTTP se algum site precisar disso.
 
 Os valores JSON da CLI `{}`, `[]`, `false`, `0` e `""` agora são enviados em vez de descartados sem aviso. Além disso, `curl2fetcher()` agora aplica o agente de usuário de `-A` do curl e passa corretamente os proxies de `-x` como uma string de URL. Um cabeçalho explícito `-H 'User-Agent: ...'` do curl ainda tem prioridade sobre `-A`.
 

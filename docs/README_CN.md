@@ -392,7 +392,7 @@ quotes = page.css('.quote .text::text').getall()
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # 保持浏览器打开直到完成
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # 或使用一次性请求样式，为此请求打开浏览器，完成后关闭

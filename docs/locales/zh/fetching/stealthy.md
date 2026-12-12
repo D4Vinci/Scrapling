@@ -119,7 +119,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | wait_selector | 等待指定 CSS 选择器达到指定状态。 | ✔️ |
 | init_script | JavaScript 文件的绝对路径，在此会话中的每个页面创建时执行。 | ✔️ |
 | wait_selector_state | 等待 `wait_selector` 指定的元素达到这个状态。_默认状态为 `attached`。_ | ✔️ |
-| google_search | 设置 Google referer 请求头，默认开启。 | ✔️ |
+| google_search | 默认关闭。开启后，Scrapling 会设置 Google referer 请求头。 | ✔️ |
 | extra_headers | 要添加到请求中的额外请求头字典。_同时使用时，`google_search` 设置的 referer 优先于这里的值。_ | ✔️ |
 | proxy | 请求使用的代理，可以是字符串，或仅包含 'server'、'username'、'password' 的字典。 | ✔️ |
 | real_chrome | 启用后，Fetcher 会启动并使用设备上已安装的 Chrome。 | ✔️ |
@@ -149,7 +149,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 !!! note "注意事项："
 
     1. 在我的测试中，`disable_resources` 让部分网站的请求加快了约 25%，也能减少代理流量。但要谨慎使用，因为它可能导致某些网站一直无法完成加载。
-    2. 所有请求默认启用 `google_search`，将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
+    2. `google_search` 默认关闭。启用后会将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
     3. 未指定 User-Agent 且启用无头模式时，Fetcher 会生成并使用同版本浏览器的真实 User-Agent。未启用无头模式时，则使用浏览器默认的 User-Agent，在当前版本中与普通浏览器相同。
     4. `init_script` 注册在浏览器上下文中，因此会在页面创建时运行。隐身模式默认使用 Patchright 的隔离执行上下文。如果 `page_action` 需要读取脚本放在 `window` 上的全局值，应在操作函数中调用 `page.evaluate(..., isolated_context=False)`。
 

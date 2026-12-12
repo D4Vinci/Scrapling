@@ -23,6 +23,7 @@ Ce guide présente les changements à vérifier lors du passage de la **v0.4.15 
 | Des points de reprise d’exploration ou des caches de réponses enregistrés | Démarrez une nouvelle exploration si vos requêtes utilisent les données d’entrée de l’empreinte qui ont changé. |
 | `robots_txt_obey=True` | Gérez les échecs de récupération de robots.txt, qui bloquent maintenant l’exploration de ce domaine. |
 | `load_dom` ou les pages qui nécessitent le chargement complet des ressources | `load_dom` vaut maintenant `False` par défaut (`domcontentloaded`). Passez `load_dom=True` pour attendre `load` et `domcontentloaded`. |
+| Sites qui attendent un en-tête `Referer` Google | Le referer Google automatique est désormais désactivé par défaut dans tous les fetchers. Passez `google_search=True` (navigateur) ou `headers={"referer": "https://www.google.com/"}` (HTTP) si besoin. |
 
 ## Récupération avec un navigateur {#browser-fetching}
 
@@ -347,6 +348,8 @@ Les données de formulaire sous forme de dictionnaire développent maintenant le
 Si vous avez besoin d’un autre format d’envoi, transmettez une chaîne ou des octets explicitement encodés. `json` et le `content` brut conservent leur propre traitement du corps. Les valeurs `None` **ne sont pas supprimées** des données de formulaire ni des paramètres de requête ; elles restent la chaîne `None`.
 
 Les en-têtes HTTP de chaque requête remplacent maintenant ceux de la session sans distinguer les majuscules des minuscules. Un en-tête de requête nommé `authorization` remplace l’`Authorization` de la session au lieu d’envoyer les deux. Supprimez le code qui contournait les noms d’en-têtes en double.
+
+Depuis la v0.5.4, les en-têtes `Referer` Google automatiques sont désactivés par défaut dans tous les fetchers (`google_search=False` dans les fetchers navigateur, et `stealthy_headers` n’en ajoute plus dans les fetchers HTTP) afin d’éviter les blocages sur certains sites. Passez `google_search=True` dans les fetchers navigateur ou `headers={"referer": "https://www.google.com/"}` dans les fetchers HTTP si un site en a besoin.
 
 Les valeurs JSON de la CLI `{}`, `[]`, `false`, `0` et `""` sont maintenant envoyées au lieu d’être ignorées sans avertissement. De plus, `curl2fetcher()` applique maintenant l’agent utilisateur de l’option `-A` de curl et transmet correctement les proxies de `-x` sous forme de chaîne URL. Un en-tête curl explicite `-H 'User-Agent: ...'` reste prioritaire sur `-A`.
 

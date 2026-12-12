@@ -119,7 +119,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | wait_selector | 지정한 CSS 선택자의 요소가 특정 상태가 될 때까지 기다립니다. | ✔️ |
 | init_script | 이 세션의 각 페이지가 생성될 때 실행할 JavaScript 파일의 절대 경로입니다. | ✔️ |
 | wait_selector_state | `wait_selector`로 지정한 요소가 이 상태가 될 때까지 기다립니다. _기본 상태는 `attached`입니다._ | ✔️ |
-| google_search | 기본적으로 켜져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
+| google_search | 기본적으로 꺼져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
 | extra_headers | 요청에 추가할 헤더의 딕셔너리입니다. _`google_search`와 함께 사용하면 해당 옵션의 Referer가 여기서 설정한 Referer보다 우선합니다._ | ✔️ |
 | proxy | 요청에 사용할 프록시입니다. 문자열 또는 'server', 'username', 'password' 키만 있는 딕셔너리를 받습니다. | ✔️ |
 | real_chrome | 기기에 Chrome이 설치되어 있다면 이 옵션을 켜서 해당 브라우저를 실행할 수 있습니다. | ✔️ |
@@ -149,7 +149,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 !!! note "참고"
 
     1. 제 테스트에서 `disable_resources`는 일부 사이트의 요청을 약 25% 빠르게 했습니다. 프록시 사용량도 줄일 수 있습니다. 다만 일부 사이트는 로딩이 끝나지 않을 수 있으니 주의하세요.
-    2. `google_search`는 모든 요청에서 기본적으로 켜져 있으며 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
+    2. `google_search`는 기본적으로 꺼져 있습니다. 켜면 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
     3. User-Agent를 지정하지 않고 창 없는 모드를 켜면 Fetcher가 같은 브라우저 버전의 실제 User-Agent를 생성합니다. User-Agent를 지정하지 않고 창 없는 모드도 켜지 않았다면 브라우저의 기본 User-Agent를 사용합니다. 최신 버전에서는 일반 브라우저와 같은 값입니다.
     4. `init_script`는 브라우저 컨텍스트에 등록되어 페이지 생성 시 실행됩니다. 스텔스 모드는 기본적으로 Patchright의 격리된 실행 컨텍스트를 사용합니다. 스크립트가 `window`에 넣은 전역 값을 `page_action`에서 읽어야 한다면, 해당 함수 안에서 `page.evaluate(..., isolated_context=False)`를 호출하세요.
 

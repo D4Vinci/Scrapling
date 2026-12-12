@@ -23,6 +23,7 @@ description: "Scrapling v0.4.15 から v0.5 に移行します。ブラウザの
 | 保存済みのクロールチェックポイントやレスポンスキャッシュ | リクエストが変更されたフィンガープリント入力を使う場合は、新しいクロールを始めます。 |
 | `robots_txt_obey=True` | robots.txt の取得失敗に対応します。取得に失敗すると、そのドメインのクロールがブロックされるようになりました。 |
 | `load_dom` または全リソースの読み込みが必要なページ | `load_dom` の既定値が `False`（`domcontentloaded`）になりました。`load` と `domcontentloaded` を待つには `load_dom=True` を渡します。 |
+| Google の `Referer` ヘッダーが必要なサイト | すべてのフェッチャーで Google の自動 Referer が既定で無効になりました。必要に応じて `google_search=True`（ブラウザ）または `headers={"referer": "https://www.google.com/"}`（HTTP）を渡します。 |
 
 ## ブラウザでの取得 {#browser-fetching}
 
@@ -347,6 +348,8 @@ page = Fetcher.post("https://example.com/upload", content=body, headers={"Conten
 別の送信形式が必要な場合は、明示的にエンコードした文字列またはバイト列を渡してください。`json` と生の `content` は、それぞれのボディ処理を維持します。フォームデータやクエリパラメーターの `None` 値は**削除されません**。文字列 `None` のまま残ります。
 
 リクエストごとの HTTP ヘッダーは、大文字と小文字に関係なくセッションのヘッダーを上書きするようになりました。`authorization` というリクエストヘッダーは、セッションの `Authorization` と両方送信されるのではなく、それを置き換えます。ヘッダー名の重複を回避していたコードを削除してください。
+
+v0.5.4 からは、一部のサイトでブロックされるのを避けるため、すべてのフェッチャーで Google の自動 `Referer` ヘッダーが既定で無効になりました（ブラウザフェッチャーでは `google_search=False` になり、HTTP フェッチャーの `stealthy_headers` では追加されなくなりました）。必要なサイトでは、ブラウザフェッチャーで `google_search=True`、HTTP フェッチャーで `headers={"referer": "https://www.google.com/"}` を渡してください。
 
 CLI の JSON 値 `{}`、`[]`、`false`、`0`、`""` は、通知なしに省略されず、送信されるようになりました。また、`curl2fetcher()` は curl の `-A` のユーザーエージェントを適用し、`-x` のプロキシを URL 文字列として正しく渡すようになりました。curl で明示した `-H 'User-Agent: ...'` は、引き続き `-A` より優先されます。
 

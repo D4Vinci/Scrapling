@@ -23,6 +23,7 @@ Esta guía cubre los cambios que debes revisar al pasar de **v0.4.15 a v0.5**. I
 | Puntos de control de rastreo o cachés de respuestas guardados | Inicia un rastreo nuevo si tus solicitudes usan los datos de entrada de la huella que han cambiado. |
 | `robots_txt_obey=True` | Maneja los fallos al obtener robots.txt, que ahora bloquean el rastreo de ese dominio. |
 | `load_dom` o páginas que necesitan cargar todos sus recursos | `load_dom` ahora es `False` por defecto (`domcontentloaded`). Pasa `load_dom=True` para esperar `load` y `domcontentloaded`. |
+| Sitios que esperan una cabecera `Referer` de Google | El referer automático de Google ahora está desactivado por defecto en todos los fetchers. Pasa `google_search=True` (navegador) o `headers={"referer": "https://www.google.com/"}` (HTTP) si lo necesitas. |
 
 ## Obtención con navegador {#browser-fetching}
 
@@ -347,6 +348,8 @@ Los datos de formularios en diccionarios expanden ahora los valores de listas y 
 Si necesitas otro formato de envío, pasa una cadena o bytes codificados de forma explícita. `json` y el `content` sin procesar mantienen su propio manejo del cuerpo. Los valores `None` **no se eliminan** de los datos del formulario ni de los parámetros de consulta; se conservan como la cadena `None`.
 
 Los encabezados HTTP de cada solicitud ahora sustituyen a los de la sesión sin distinguir entre mayúsculas y minúsculas. Un encabezado de solicitud llamado `authorization` sustituye al `Authorization` de la sesión en vez de enviar ambos. Elimina el código que compensaba los nombres de encabezados duplicados.
+
+Desde v0.5.4, las cabeceras `Referer` automáticas de Google están desactivadas por defecto en todos los fetchers (`google_search=False` en los fetchers de navegador, y `stealthy_headers` ya no añade una en los fetchers HTTP) para evitar bloqueos en algunos sitios. Pasa `google_search=True` en los fetchers de navegador o `headers={"referer": "https://www.google.com/"}` en los fetchers HTTP si un sitio lo necesita.
 
 Los valores JSON de la CLI `{}`, `[]`, `false`, `0` y `""` ahora se envían en vez de omitirse sin aviso. Además, `curl2fetcher()` aplica ahora el agente de usuario de `-A` de curl y pasa correctamente los proxies de `-x` como una cadena URL. Un encabezado explícito `-H 'User-Agent: ...'` de curl sigue teniendo prioridad sobre `-A`.
 

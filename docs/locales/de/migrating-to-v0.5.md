@@ -23,6 +23,7 @@ Diese Anleitung beschreibt die Änderungen, die Sie beim Wechsel von **v0.4.15 a
 | Gespeicherte Crawl-Checkpoints oder Antwort-Caches | Starten Sie einen neuen Crawl, wenn Ihre Anfragen die geänderten Fingerprint-Eingaben verwenden. |
 | `robots_txt_obey=True` | Behandeln Sie Fehler beim Abrufen von robots.txt. Diese blockieren jetzt das Crawling für die betroffene Domain. |
 | `load_dom` oder Seiten, die vollständiges Laden aller Ressourcen brauchen | `load_dom` ist jetzt standardmäßig `False` (`domcontentloaded`). Übergeben Sie `load_dom=True`, um auf `load` und `domcontentloaded` zu warten. |
+| Websites, die einen Google-`Referer`-Header erwarten | Der automatische Google-Referer ist jetzt in allen Fetchern standardmäßig deaktiviert. Übergeben Sie bei Bedarf `google_search=True` (Browser) oder `headers={"referer": "https://www.google.com/"}` (HTTP). |
 
 ## Abrufen mit dem Browser {#browser-fetching}
 
@@ -347,6 +348,8 @@ Bei Formulardaten in Dictionaries werden Listen- und Tupelwerte jetzt als wieder
 Wenn Sie ein anderes Übertragungsformat benötigen, übergeben Sie eine ausdrücklich kodierte Zeichenfolge oder Bytes. `json` und rohe `content`-Daten behalten ihre eigene Body-Verarbeitung. `None`-Werte werden **nicht entfernt**, weder aus Formulardaten noch aus Abfrageparametern. Sie bleiben als Zeichenfolge `None` erhalten.
 
 HTTP-Header einzelner Anfragen überschreiben jetzt Sitzungs-Header unabhängig von der Groß- und Kleinschreibung. Ein Anfrage-Header namens `authorization` ersetzt den `Authorization`-Header der Sitzung, statt beide zu senden. Entfernen Sie Code, der doppelte Headernamen umgangen hat.
+
+Seit v0.5.4 sind automatische Google-`Referer`-Header in allen Fetchern standardmäßig deaktiviert (`google_search=False` in Browser-Fetchern, und `stealthy_headers` fügt in HTTP-Fetchern keinen mehr hinzu), um Blockierungen auf manchen Websites zu vermeiden. Übergeben Sie bei Bedarf `google_search=True` in Browser-Fetchern oder `headers={"referer": "https://www.google.com/"}` in HTTP-Fetchern.
 
 Die CLI-JSON-Werte `{}`, `[]`, `false`, `0` und `""` werden jetzt gesendet, statt ohne Hinweis ausgelassen zu werden. Außerdem übernimmt `curl2fetcher()` jetzt den User-Agent aus der curl-Option `-A` und übergibt Proxys aus `-x` korrekt als URL-Zeichenfolge. Ein ausdrücklich angegebener curl-Header `-H 'User-Agent: ...'` hat weiterhin Vorrang vor `-A`.
 

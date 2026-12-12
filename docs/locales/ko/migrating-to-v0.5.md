@@ -23,6 +23,7 @@ description: "Scrapling v0.4.15에서 v0.5로 업그레이드하세요. 브라�
 | 저장된 크롤링 체크포인트 또는 응답 캐시 | 요청이 변경된 지문 입력값을 사용하면 새 크롤링을 시작하세요. |
 | `robots_txt_obey=True` | robots.txt 가져오기 실패를 처리하세요. 이제 실패하면 해당 도메인의 크롤링이 차단됩니다. |
 | `load_dom` 또는 전체 리소스 로드가 필요한 페이지 | 이제 `load_dom`의 기본값은 `False`(`domcontentloaded`)입니다. `load`와 `domcontentloaded`를 기다리려면 `load_dom=True`를 전달하세요. |
+| Google `Referer` 헤더를 기대하는 사이트 | 이제 모든 페처에서 자동 Google Referer가 기본적으로 꺼져 있습니다. 필요하면 `google_search=True`(브라우저) 또는 `headers={"referer": "https://www.google.com/"}`(HTTP)를 전달하세요. |
 
 ## 브라우저로 가져오기 {#browser-fetching}
 
@@ -347,6 +348,8 @@ page = Fetcher.post("https://example.com/upload", content=body, headers={"Conten
 다른 전송 형식이 필요하면 명시적으로 인코딩한 문자열이나 바이트를 전달하세요. `json`과 원시 `content`는 각자의 본문 처리 방식을 유지합니다. 폼 데이터나 쿼리 매개변수의 `None` 값은 **제거되지 않습니다**. 문자열 `None`으로 남습니다.
 
 요청별 HTTP 헤더는 이제 대소문자와 관계없이 세션 헤더를 덮어씁니다. 이름이 `authorization`인 요청 헤더는 세션의 `Authorization`과 함께 전송되지 않고 이를 교체합니다. 중복된 헤더 이름을 처리하던 코드를 삭제하세요.
+
+v0.5.4부터는 일부 사이트에서의 차단을 피하기 위해 모든 페처에서 자동 Google `Referer` 헤더가 기본적으로 꺼져 있습니다(브라우저 페처는 `google_search=False`가 기본이며, HTTP 페처의 `stealthy_headers`는 더 이상 이를 추가하지 않습니다). 필요한 사이트에서는 브라우저 페처에 `google_search=True`를, HTTP 페처에 `headers={"referer": "https://www.google.com/"}`를 전달하세요.
 
 CLI JSON 값 `{}`, `[]`, `false`, `0`, `""`는 이제 알림 없이 버려지지 않고 전송됩니다. 또한 `curl2fetcher()`는 curl의 `-A` 사용자 에이전트를 적용하고 `-x` 프록시를 URL 문자열로 올바르게 전달합니다. 명시적인 curl 헤더 `-H 'User-Agent: ...'`는 여전히 `-A`보다 우선합니다.
 

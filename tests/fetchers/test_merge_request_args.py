@@ -70,6 +70,13 @@ class TestHeadersMergeIsCaseInsensitive:
         assert headers["Accept-Language"] == "fr"
         assert headers["REFERER"] == "https://a.example/"
 
+    @pytest.mark.parametrize("impersonate_enabled", [True, False])
+    def test_stealth_does_not_add_google_referer(self, impersonate_enabled):
+        headers = FetcherClient()._headers_job(self.URL, {}, True, impersonate_enabled)
+        assert all(k.lower() != "referer" for k in headers)
+        if not impersonate_enabled:
+            assert any(k.lower() == "user-agent" for k in headers)
+
 
 class TestMergeRequestArgsSkipsBrowserParams:
     """Verify that browser-only keyword arguments are stripped before

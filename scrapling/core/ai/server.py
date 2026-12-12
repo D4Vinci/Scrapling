@@ -752,7 +752,7 @@ class ScraplingMCPServer:
         ] = False,
         stealthy_headers: Annotated[
             Optional[bool],
-            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+            Field(description="Fill missing browser headers."),
         ] = True,
     ) -> ResponseModel:
         """Make an HTTP request without JavaScript. Suitable for low-to-mid protection."""
@@ -797,7 +797,7 @@ class ScraplingMCPServer:
         headless: Annotated[bool, Field(description="Hide the browser window.")] = True,
         google_search: Annotated[
             bool, Field(description="Set a Google referer, overriding any supplied referer.")
-        ] = True,
+        ] = False,
         real_chrome: Annotated[bool, Field(description="Use locally installed Chrome.")] = False,
         wait: Annotated[
             int | float, Field(description="Extra milliseconds after the page is ready, before returning.")
@@ -905,7 +905,7 @@ class ScraplingMCPServer:
         ] = 30000,
         google_search: Annotated[
             bool, Field(description="Set a Google referer, overriding any supplied referer.")
-        ] = True,
+        ] = False,
         network_idle: Annotated[
             bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
         ] = False,
@@ -998,7 +998,7 @@ class ScraplingMCPServer:
         ] = False,
         stealthy_headers: Annotated[
             Optional[bool],
-            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+            Field(description="Fill missing browser headers."),
         ] = True,
     ) -> ResponseModel:
         """Make an HTTP request using the session's cookies, connections, impersonation, and proxy. Options apply to this request."""
