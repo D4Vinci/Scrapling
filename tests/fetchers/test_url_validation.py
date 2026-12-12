@@ -8,9 +8,9 @@ import pytest
 
 from scrapling.core._types import Any, FollowRedirects
 from scrapling.engines import static
-from scrapling.engines._browsers import _base
+from scrapling.engines._browsers import _base, _stealth
 from scrapling.engines.toolbelt.custom import Response
-from scrapling.fetchers import AsyncFetcher, Fetcher, FetcherSession
+from scrapling.fetchers import AsyncFetcher, AsyncStealthySession, Fetcher, FetcherSession, StealthySession
 from scrapling.fetchers import requests
 
 
@@ -166,3 +166,41 @@ async def test_browser_injector_controls_private_ip_routes(
             handler(route)
         assert route.abort.call_count == int(blocked)
         assert route.fallback.call_count == int(not blocked)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("host", ["127.0.0.1", "169.254.169.254", "[::1]"])
+async def test_browser_fetch_rejects_private_ip_before_page_creation(
+    asynchronous: bool, host: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session: Any = AsyncStealthySession() if asynchronous else StealthySession()
+    session._is_alive = True
+    page_generator = Mock(side_effect=AssertionError("Page must not be created"))
+    monkeypatch.setattr(session, "_page_generator", page_generator)
+    with pytest.raises(ValueError, match="[Nn]on-public"):
+        if asynchronous:
+            await session.fetch(f"http://{host}/")
+        else:
+            session.fetch(f"http://{host}/")
+    page_generator.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+async def test_browser_fetch_skips_url_validation_when_allowed(
+    asynchronous: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_base, "_INTERNAL_REQUESTS", "1")
+    validator = Mock(side_effect=AssertionError("Validation must not run"))
+    monkeypatch.setattr(_stealth, "validate_url", validator)
+    session: Any = AsyncStealthySession() if asynchronous else StealthySession()
+    session._is_alive = True
+    marker = RuntimeError("reached page_generator")
+    monkeypatch.setattr(session, "_page_generator", Mock(side_effect=marker))
+    with pytest.raises(RuntimeError, match="reached page_generator"):
+        if asynchronous:
+            await session.fetch("http://127.0.0.1/")
+        else:
+            session.fetch("http://127.0.0.1/")
+    validator.assert_not_called()

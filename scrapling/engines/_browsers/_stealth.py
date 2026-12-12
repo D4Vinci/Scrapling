@@ -4,6 +4,7 @@ from time import monotonic, sleep as time_sleep
 from asyncio import sleep as asyncio_sleep
 from contextlib import suppress
 
+from playwright_blocker import validate_url
 from patchright.sync_api import Locator, Page, TimeoutError as PlaywrightTimeoutError
 from patchright.async_api import Page as async_Page, Locator as AsyncLocator
 from patchright.sync_api import sync_playwright
@@ -251,6 +252,8 @@ class StealthySession(SyncSession, StealthySessionMixin):
         params = _validate(kwargs, self, StealthConfig)
         if not self._is_alive:  # pragma: no cover
             raise RuntimeError("Context manager has been closed")
+        if self._block_private_ips:
+            validate_url(url)
 
         request_headers_keys = {h.lower() for h in params.extra_headers.keys()} if params.extra_headers else set()
         referer = (
@@ -574,6 +577,8 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
 
         if not self._is_alive:  # pragma: no cover
             raise RuntimeError("Context manager has been closed")
+        if self._block_private_ips:
+            validate_url(url)
 
         request_headers_keys = {h.lower() for h in params.extra_headers.keys()} if params.extra_headers else set()
         referer = (
