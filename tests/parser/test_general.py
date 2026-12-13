@@ -470,3 +470,15 @@ def test_encoding_alias_fallback():
 
     with pytest.raises(LookupError):
         Selector(b"<p>hi</p>", encoding="not-a-real-encoding")
+
+
+def test_json_uses_selector_encoding_strictly():
+    payload = '{"name": "café", "price": "10€"}'
+    page = Selector(payload.encode("cp1252"), encoding="cp1252")
+    assert page.json() == {"name": "café", "price": "10€"}
+
+    latin_page = Selector('{"city": "München"}'.encode("latin-1"), encoding="latin_1")
+    assert latin_page.json() == {"city": "München"}
+
+    with pytest.raises(UnicodeDecodeError):
+        Selector(b'{"\xff": 1, "\xfe": 2}', encoding="utf-8").json()

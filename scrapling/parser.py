@@ -973,7 +973,7 @@ class Selector(SelectorsGeneration):
             else:
                 if TYPE_CHECKING:
                     assert isinstance(self._raw_body, bytes)
-                return TextHandler(self._raw_body.decode()).json()
+                return TextHandler(self._raw_body.decode(self.encoding or "utf-8")).json()
         elif self.text:
             return self.text.json()
         else:
