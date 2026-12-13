@@ -37,8 +37,6 @@ nav:
   - Integrations and migrations:
     - Integrating into Scrapy: integrations/scrapy.md
     - Migrating from BeautifulSoup: tutorials/migrating_from_beautifulsoup.md
-- Tutorials:
-  - A Free Alternative to AI for Robust Web Scraping: tutorials/replacing_ai.md
 - Development:
   - API Reference:
     - Selector: api-reference/selector.md
@@ -71,6 +69,7 @@ theme:
       icon: lucide/moon
       name: Switch to light mode
 extra:
+  blog_label: Blog
   analytics:
     feedback:
       title: Was this page helpful?

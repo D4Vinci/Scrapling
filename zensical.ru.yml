@@ -39,8 +39,6 @@ nav:
   - Интеграции и переход:
     - Интеграция со Scrapy: integrations/scrapy.md
     - Переход с BeautifulSoup: tutorials/migrating_from_beautifulsoup.md
-- Практические примеры:
-  - Бесплатная замена AI-сервисам сбора данных: tutorials/replacing_ai.md
 - Разработка:
   - Справочник API:
     - Selector: api-reference/selector.md
@@ -79,6 +77,7 @@ plugins:
   mkdocstrings:
     locale: ru
 extra:
+  blog_label: Блог
   analytics:
     feedback:
       title: Эта страница была полезна?

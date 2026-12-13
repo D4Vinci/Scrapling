@@ -22,11 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-Para usar tu propio ejecutable de navegador compatible con Chromium, pasa `executable_path`:
-
-```python
-server = ScraplingMCPServer(executable_path="/path/to/chromium")
-```
+Para usar un navegador personalizado compatible con Chromium, asigna la ruta absoluta de su ejecutable a la variable de entorno `SCRAPLING_EXECUTABLE_PATH`.
 
 ## Modelo de respuesta {#response-model}
 

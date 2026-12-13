@@ -7,6 +7,8 @@ description: "用 Scrapling 浏览器会话渲染页面、等待数据、复用�
 
 `StealthyFetcher` 可以加载 JavaScript 页面，并通过带有反机器人应对功能的 Chromium 或 Google Chrome 执行自动化。它使用经过隐身调整的 [Playwright API](https://playwright.dev/python/docs/intro)。
 
+如需阻止非公网 IP，请参阅[内部 IP 检查](choosing.md#internal-ip-checks)。
+
 要自动操作页面，需要了解一些 [Playwright Page API](https://playwright.dev/python/docs/api/class-page)，后面会说明。
 
 !!! success "前提条件"
@@ -108,7 +110,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | cookies | 为下一次请求设置 Cookie。 | ✔️ |
 | useragent | 指定 User-Agent 字符串。**未指定时，Fetcher 会生成并使用相同浏览器及版本的真实 User-Agent。** | ✔️ |
 | network_idle | 等待页面至少连续 500 ms 没有网络连接。 | ✔️ |
-| load_dom | 等待页面上的所有 JavaScript 加载并执行，即等待 `domcontentloaded` 状态。默认开启。 | ✔️ |
+| load_dom | 默认关闭。默认等待 `domcontentloaded` 状态；开启后同时等待页面完整的 `load` 状态（所有资源和脚本）和 `domcontentloaded`。 | ✔️ |
 | pierce_shadow | 将开放的 Shadow DOM 内容包含在响应 HTML 中，默认为 `False`。可以为整个会话设置，也可以按请求覆盖。 | ✔️ |
 | timeout | 页面操作和等待使用的超时时间，单位为毫秒。默认为 30,000 ms，即 30 秒。 | ✔️ |
 | wait | 所有步骤结束后，在关闭页面并返回 `Response` 前额外等待的时间，单位为毫秒。 | ✔️ |
@@ -117,7 +119,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | wait_selector | 等待指定 CSS 选择器达到指定状态。 | ✔️ |
 | init_script | JavaScript 文件的绝对路径，在此会话中的每个页面创建时执行。 | ✔️ |
 | wait_selector_state | 等待 `wait_selector` 指定的元素达到这个状态。_默认状态为 `attached`。_ | ✔️ |
-| google_search | 设置 Google referer 请求头，默认开启。 | ✔️ |
+| google_search | 默认关闭。开启后，Scrapling 会设置 Google referer 请求头。 | ✔️ |
 | extra_headers | 要添加到请求中的额外请求头字典。_同时使用时，`google_search` 设置的 referer 优先于这里的值。_ | ✔️ |
 | proxy | 请求使用的代理，可以是字符串，或仅包含 'server'、'username'、'password' 的字典。 | ✔️ |
 | real_chrome | 启用后，Fetcher 会启动并使用设备上已安装的 Chrome。 | ✔️ |
@@ -139,14 +141,15 @@ StealthyFetcher 提供以下反机器人应对功能：
 | retry_delay | 重试之间的等待秒数，默认为 1。 | ✔️ |
 | record_requests | 在 `session.network` 中保留已完成的请求及保存的响应。仅用于会话，默认为 `False`。 | ✔️ |
 | max_recorded_requests | 每个会话保留的最大请求条目数，默认为 1,000。保存的响应体还受固定大小限制。 | ✔️ |
-| executable_path | 自定义浏览器可执行文件的绝对路径，用来替代自带的 Chromium。适用于特殊安装方式或自定义浏览器构建。 | ✔️ |
 
 在会话类中，可以为整个会话设置这些参数。部分标签页级设置还可以在每次请求中单独覆盖，包括 `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy` 和 `selector_config`。
+
+要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。
 
 !!! note "注意事项："
 
     1. 在我的测试中，`disable_resources` 让部分网站的请求加快了约 25%，也能减少代理流量。但要谨慎使用，因为它可能导致某些网站一直无法完成加载。
-    2. 所有请求默认启用 `google_search`，将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
+    2. `google_search` 默认关闭。启用后会将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
     3. 未指定 User-Agent 且启用无头模式时，Fetcher 会生成并使用同版本浏览器的真实 User-Agent。未启用无头模式时，则使用浏览器默认的 User-Agent，在当前版本中与普通浏览器相同。
     4. `init_script` 注册在浏览器上下文中，因此会在页面创建时运行。隐身模式默认使用 Patchright 的隔离执行上下文。如果 `page_action` 需要读取脚本放在 `window` 上的全局值，应在操作函数中调用 `page.evaluate(..., isolated_context=False)`。
 
@@ -210,6 +213,14 @@ async def scrape_multiple_sites():
 
 使用 `save_state(path)` 把 Cookie、本地存储和 IndexedDB 保存到 JSON 文件。使用 `load_state(path)` 在另一个会话中恢复，或替换当前会话的已存储状态。两者都接受字符串或 `pathlib.Path`，并返回 `None`。文件格式与 Playwright 的存储状态文件兼容。
 
+`SCRAPLING_STATE_DIR` 仅在导入浏览器 fetcher 时读取一次。请在导入 fetcher 或启动 MCP 服务器前设置它。如果变量未设置或为空，则使用导入时工作目录下的 `.scrapling_sessions/`。之后更改环境变量或工作目录不会影响所选目录。保存或加载时会创建所选目录及缺失的父目录。要指定其他目录，请设置：
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+仅传入文件名，例如 `"state.json"` 或 `pathlib.Path("state.json")`，不要包含目录路径。传入的文件名和解析链接后的文件名都必须以 `.json` 结尾，不区分大小写。指向状态目录外的链接会被拒绝。这些规则适用于同步和异步浏览器会话，包括远程会话，也适用于 MCP 状态工具。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +250,7 @@ async def restore_session():
 
 这些方法只保存和恢复共享浏览器上下文，不影响单次代理请求的临时上下文。使用 `proxy_rotator` 的会话没有共享上下文，因此会抛出 `RuntimeError`。固定的会话 `proxy` 可以正常使用。
 
-文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖文件，其父目录必须已存在。文件和 JSON 错误会直接抛给调用方。
+文件不包含 `sessionStorage`、打开的标签页或浏览器设置。保存会覆盖所配置状态目录中的文件。文件和 JSON 错误会直接抛给调用方。
 
 ### 会话的优点 {#session-benefits}
 
@@ -433,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 这是返回响应前最后一项可配置的等待条件。向 `wait_selector` 传入 CSS 选择器，Fetcher 会等待 `wait_selector_state` 指定的状态。未指定时默认为 `attached`，即元素已经出现在 DOM 中。
 
-之后，如果开启 `load_dom`，Fetcher 会再次检查所有 JavaScript 是否已加载并执行，也就是是否达到 `domcontentloaded` 状态，必要时继续等待。这个选项默认开启。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
+之后，Fetcher 会再次检查页面加载状态（开启 `load_dom` 时为 `load` 和 `domcontentloaded`，默认则为 `domcontentloaded`），必要时继续等待。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
 
 可以等待以下状态（[来源](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）：
 

@@ -31,7 +31,7 @@ Voici un exemple pratique avec Redis, généré par IA :
 
 ```python
 import redis
-import orjson
+import msgspec
 from functools import lru_cache
 from scrapling.core.storage import StorageSystemMixin
 from scrapling.core.utils import _StorageTools
@@ -57,7 +57,7 @@ class RedisStorage(StorageSystemMixin):
         # Store as JSON
         self.redis.set(
             key,
-            orjson.dumps(element_dict)
+            msgspec.json.encode(element_dict)
         )
         
     def retrieve(self, identifier: str) -> dict | None:
@@ -67,6 +67,6 @@ class RedisStorage(StorageSystemMixin):
         
         # Parse JSON if exists
         if data:
-            return orjson.loads(data)
+            return msgspec.json.decode(data)
         return None
 ```

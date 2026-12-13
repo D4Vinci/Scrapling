@@ -7,6 +7,8 @@ description: "أرسل طلبات HTTP متزامنة أو غير متزامنة
 
 توفر فئة `Fetcher` طلبات HTTP سريعة وخفيفة باستخدام مكتبة `curl_cffi` عالية الأداء، مع كثير من ميزات التخفي.
 
+لحظر عناوين IP غير العامة، راجع [فحص عناوين IP الداخلية](choosing.md#internal-ip-checks).
+
 !!! success "قبل البدء"
 
     1. اقرأ [أساسيات أدوات الجلب](../fetching/choosing.md) لتفهم [كائن Response](../fetching/choosing.md#response-object) وتختار أداة الجلب المناسبة.
@@ -25,7 +27,7 @@ from scrapling.fetchers import Fetcher
 تشترك كل دوال إرسال الطلبات هنا في بعض الخيارات، فلنشرحها أولًا.
 
 - **url**: الرابط المطلوب.
-- **stealthy_headers**: ينشئ ترويسات متصفح حقيقية ويضيفها عند تفعيله، وهو مفعّل افتراضيًا. يضيف أيضًا ترويسة referer من Google.
+- **stealthy_headers**: ينشئ ترويسات متصفح حقيقية ويضيفها عند تفعيله، وهو مفعّل افتراضيًا.
 - **follow_redirects**: يتحكم في إعادة التوجيه. **القيمة الافتراضية `"safe"`** تتبع إعادة التوجيه، لكنها ترفض الوجهات ذات عناوين IP الداخلية أو الخاصة للحماية من SSRF. استخدم `True` لتتبعها بلا قيود، أو `False` لتعطيلها تمامًا.
 - **timeout**: أقصى مدة انتظار اكتمال كل طلب بالثواني. **القيمة الافتراضية 30 ثانية**.
 - **retries**: أقصى عدد لمحاولات الطلب الفاشل، بما فيها المحاولة الأولى. **القيمة الافتراضية 3**.
@@ -49,7 +51,7 @@ from scrapling.fetchers import Fetcher
     2. تظهر المتصفحات المتاحة وإصداراتها تلقائيًا في الإكمال التلقائي للخيارات، وتتحدث مع كل تحديث لـ`curl_cffi`.<br/>
     3. عند تفعيل `impersonate` أو `stealthy_headers`، تنشئ أدوات الجلب تلقائيًا ترويسات حقيقية تطابق إصدار المتصفح المستخدم.
 
-للمزيد من التخصيص، يمكنك تمرير أي خيار تدعمه `curl_cffi` إلى أي دالة لا تدعمه بالفعل.
+يمكنك تمرير خيارات طلبات `curl_cffi` الأخرى، باستثناء محتوى الطلب المتدفق و`multipart`. راجع [رفع الملفات](#file-uploads) لإرسال bytes جاهزة.
 
 ### ترميز النص {#text-encoding}
 
@@ -176,6 +178,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### رفع الملفات {#file-uploads}
+
+اقرأ الملفات قبل إرسالها. يؤدي تمرير كائنات الملفات أو `BytesIO` أو أدوات التكرار عبر `data` أو `content` إلى الخطأ `TypeError`، وكذلك كائنات `multipart`. تظل بيانات النماذج العادية و`json` مدعومة.
+
+لرفع ملف خام، أرسل bytes الملف مع نوع المحتوى الخاص به.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+تعمل الخيارات نفسها مع `AsyncFetcher`، والوضعين المتزامن وغير المتزامن في `FetcherSession`، وطلبات Spider.
+
+يُحفظ محتوى الرفع كاملًا في الذاكرة. جهّز المحتوى مرة واحدة وأعد استخدامه للطلبات المتكررة، حتى تستخدم تصفية الطلبات المكررة والتخزين المؤقت البصمة نفسها.
 
 ## إدارة الجلسات {#session-management}
 

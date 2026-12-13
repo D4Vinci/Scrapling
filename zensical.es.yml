@@ -39,8 +39,6 @@ nav:
   - Integraciones y migraciones:
     - Integración con Scrapy: integrations/scrapy.md
     - Migrar desde BeautifulSoup: tutorials/migrating_from_beautifulsoup.md
-- Tutoriales:
-  - Una alternativa gratuita a la IA para extraer datos: tutorials/replacing_ai.md
 - Desarrollo:
   - Referencia de la API:
     - Selector: api-reference/selector.md
@@ -79,6 +77,7 @@ plugins:
   mkdocstrings:
     locale: es
 extra:
+  blog_label: Blog
   analytics:
     feedback:
       title: ¿Te ha resultado útil esta página?

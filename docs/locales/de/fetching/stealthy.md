@@ -7,6 +7,8 @@ description: "Laden Sie Seiten mit JavaScript, warten Sie auf Daten und nutzen S
 
 Die Klasse `StealthyFetcher` lädt JavaScript-Seiten und automatisiert Chromium oder Google Chrome mit Funktionen gegen Bot-Erkennung. Sie nutzt die [Playwright-API](https://playwright.dev/python/docs/intro) mit Anpassungen zur Tarnung.
 
+Zum Blockieren nicht öffentlicher IPs siehe [Interne IP-Adressen prüfen](choosing.md#internal-ip-checks).
+
 Zum Automatisieren der Seite brauchen Sie einige Kenntnisse der [Page-API von Playwright](https://playwright.dev/python/docs/api/class-page). Darauf kommen wir später zurück.
 
 !!! success "Voraussetzungen"
@@ -108,7 +110,7 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | cookies | Cookies für die nächste Anfrage. | ✔️ |
 | useragent | Zu verwendende User-Agent-Zeichenkette. **Ohne Angabe erzeugt und verwendet der Fetcher einen echten User-Agent desselben Browsers und derselben Version.** | ✔️ |
 | network_idle | Wartet, bis die Seite mindestens 500 ms lang keine Netzwerkverbindungen mehr hat. | ✔️ |
-| load_dom | Wartet, bis das gesamte JavaScript der Seite geladen und ausgeführt wurde, also auf den Zustand `domcontentloaded`. Standardmäßig aktiviert. | ✔️ |
+| load_dom | Standardmäßig deaktiviert. Standardmäßig wird auf `domcontentloaded` gewartet; aktiviert wartet es sowohl auf den vollständigen `load`-Zustand der Seite (alle Ressourcen und Skripte) als auch auf `domcontentloaded`. | ✔️ |
 | pierce_shadow | Nimmt offene Shadow-DOM-Inhalte in das HTML der Antwort auf. Standardwert: `False`. Kann für die Sitzung festgelegt und pro Anfrage überschrieben werden. | ✔️ |
 | timeout | Maximale Wartezeit in Millisekunden für alle Operationen und Wartevorgänge auf der Seite. Standardwert: 30.000 ms, also 30 Sekunden. | ✔️ |
 | wait | Zusätzliche Wartezeit in Millisekunden nach Abschluss aller Schritte, bevor der Fetcher die Seite schließt und das `Response`-Objekt zurückgibt. | ✔️ |
@@ -117,7 +119,7 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | wait_selector | Wartet, bis ein bestimmter CSS-Selektor den angegebenen Zustand erreicht. | ✔️ |
 | init_script | Absoluter Pfad einer JavaScript-Datei, die beim Erstellen jeder Seite dieser Sitzung ausgeführt wird. | ✔️ |
 | wait_selector_state | Zustand, auf den Scrapling für den mit `wait_selector` angegebenen Selektor wartet. _Standardwert: `attached`._ | ✔️ |
-| google_search | Setzt einen Google-Referer-Header. Standardmäßig aktiviert. | ✔️ |
+| google_search | Standardmäßig deaktiviert. Setzt einen Google-Referer-Header. | ✔️ |
 | extra_headers | Dictionary mit zusätzlichen Headern für die Anfrage. _Der Referer aus `google_search` hat Vorrang vor dem hier gesetzten Referer, wenn Sie beide verwenden._ | ✔️ |
 | proxy | Proxy für die Anfragen. Möglich sind eine Zeichenkette oder ein Dictionary mit ausschließlich den Schlüsseln 'server', 'username' und 'password'. | ✔️ |
 | real_chrome | Aktivieren Sie diese Option, wenn Chrome auf Ihrem Gerät installiert ist. Der Fetcher startet und verwendet dann diesen Browser. | ✔️ |
@@ -139,14 +141,15 @@ Dieser Fetcher und seine Sitzungsklassen bieten viele Optionen. Vor den [Beispie
 | retry_delay | Wartezeit in Sekunden zwischen erneuten Versuchen. Standardwert: 1. | ✔️ |
 | record_requests | Speichert abgeschlossene Anfragen und Antworten in `session.network`. Nur für Sitzungen. Standardwert: `False`. | ✔️ |
 | max_recorded_requests | Maximale Anzahl gespeicherter Anfrageeinträge pro Sitzung. Standardwert: 1.000. Für gespeicherte Antwortinhalte gelten außerdem feste Größenlimits. | ✔️ |
-| executable_path | Absoluter Pfad zu einer eigenen Browserdatei statt des mitgelieferten Chromium. Hilfreich bei besonderen Installationen oder eigenen Browser-Builds. | ✔️ |
 
 In Sitzungsklassen können Sie all diese Argumente für die gesamte Sitzung festlegen. Einstellungen auf Tab-Ebene lassen sich zusätzlich pro Anfrage anpassen. Dazu gehören `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` und `selector_config`.
+
+Um einen eigenen Chromium-kompatiblen Browser zu verwenden, setzen Sie die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` auf den absoluten Pfad zur ausführbaren Browserdatei.
 
 !!! note "Hinweise:"
 
     1. Mit `disable_resources` waren Anfragen an einige Websites in meinen Tests etwa 25 % schneller. Die Option kann auch Proxy-Datenverkehr sparen. Verwenden Sie sie aber mit Bedacht: Manche Websites werden damit nie vollständig geladen.
-    2. `google_search` ist für alle Anfragen standardmäßig aktiviert und setzt den Referer auf `https://www.google.com/`. Es hat Vorrang vor einem Referer in `extra_headers`.
+    2. `google_search` ist standardmäßig deaktiviert. Wenn aktiviert, setzt es den Referer auf `https://www.google.com/`. Es hat Vorrang vor einem Referer in `extra_headers`.
     3. Ohne eigenen User-Agent erzeugt der Fetcher im Headless-Modus einen echten User-Agent derselben Browserversion. Bei sichtbarem Browser nutzt er dessen Standard-User-Agent. Dieser entspricht in aktuellen Versionen dem eines normalen Browsers.
     4. `init_script` wird im Browser-Kontext registriert und beim Erstellen von Seiten ausgeführt. Der Stealth-Modus verwendet standardmäßig den isolierten Ausführungskontext von Patchright. Wenn Ihre `page_action`-Funktion globale Werte lesen muss, die das Skript auf `window` setzt, rufen Sie darin `page.evaluate(..., isolated_context=False)` auf.
 
@@ -210,6 +213,14 @@ Die Versionen 0.3.2 bis 0.4.14 schlossen jeden Tab nach seiner Anfrage, weil Ein
 
 Mit `save_state(path)` speichern Sie Cookies, lokalen Speicher und IndexedDB in einer JSON-Datei. Mit `load_state(path)` laden Sie die Datei in einer anderen Sitzung oder ersetzen den gespeicherten Zustand der aktuellen Sitzung. Beide Methoden nehmen eine Zeichenkette oder `pathlib.Path` an und geben `None` zurück. Das Format ist mit den Speicherzustandsdateien von Playwright kompatibel.
 
+`SCRAPLING_STATE_DIR` wird einmal beim Import der Browser-Fetcher gelesen. Setzen Sie die Variable vor diesem Import oder vor dem Start des MCP-Servers. Ist sie nicht gesetzt oder leer, wird `.scrapling_sessions/` im Arbeitsverzeichnis zum Importzeitpunkt verwendet. Spätere Änderungen an der Umgebung oder am Arbeitsverzeichnis haben keine Wirkung. Beim Speichern oder Laden werden der gewählte Ordner und fehlende übergeordnete Ordner erstellt. Für einen eigenen Ordner:
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Übergeben Sie nur einen Dateinamen ohne Verzeichnispfad, etwa `"state.json"` oder `pathlib.Path("state.json")`. Sowohl der angegebene als auch der aufgelöste Dateiname muss auf `.json` enden, unabhängig von der Groß- und Kleinschreibung. Links, die aus dem Zustandsordner herausführen, werden abgelehnt. Diese Regeln gelten für synchrone und asynchrone Browser-Sitzungen, auch für Remote-Sitzungen, sowie für die MCP-Zustandswerkzeuge.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +250,7 @@ async def restore_session():
 
 Diese Methoden speichern und laden nur den gemeinsamen Browser-Kontext. Temporäre Proxy-Kontexte einzelner Anfragen bleiben unberührt. Sitzungen mit `proxy_rotator` haben keinen gemeinsamen Kontext. Daher lösen die Methoden dort `RuntimeError` aus. Ein fester Sitzungs-`proxy` funktioniert wie gewohnt.
 
-Die Datei enthält weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen. Beim Speichern wird sie überschrieben. Ihr übergeordneter Ordner muss vorhanden sein. Datei- und JSON-Fehler werden an den aufrufenden Code weitergegeben.
+Die Datei enthält weder `sessionStorage` noch offene Tabs oder Browser-Einstellungen. Beim Speichern wird die Datei im konfigurierten Zustandsordner überschrieben. Datei- und JSON-Fehler werden an den aufrufenden Code weitergegeben.
 
 ### Vorteile von Sitzungen {#session-benefits}
 
@@ -433,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 Dies ist die letzte ausdrücklich gewählte Wartebedingung vor der Rückgabe der Antwort. Übergeben Sie einen CSS-Selektor an `wait_selector`. Der Fetcher wartet auf den in `wait_selector_state` angegebenen Zustand. Ohne Angabe gilt `attached`: Das Element muss im DOM vorhanden sein.
 
-Danach prüft der Fetcher bei aktiviertem `load_dom`, ob alle JavaScript-Dateien geladen und ausgeführt wurden, also der Zustand `domcontentloaded` erreicht ist. Falls nötig, wartet er weiter. Diese Option ist standardmäßig aktiviert. Wenn Sie `network_idle` aktiviert haben, wartet der Fetcher erneut auf `network_idle`.
+Danach prüft der Fetcher erneut den Ladezustand der Seite (`load` und `domcontentloaded`, wenn `load_dom` aktiviert ist, sonst standardmäßig `domcontentloaded`) und wartet bei Bedarf weiter. Wenn Sie `network_idle` aktiviert haben, wartet der Fetcher erneut auf `network_idle`.
 
 Diese Zustände sind möglich ([Quelle](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)):
 

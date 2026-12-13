@@ -7,6 +7,8 @@ description: "Senden Sie synchrone oder asynchrone HTTP-Anfragen mit Browser-Imi
 
 Die Klasse `Fetcher` sendet schnelle HTTP-Anfragen mit geringem Ressourcenbedarf. Sie nutzt die leistungsfähige Bibliothek `curl_cffi` und bietet viele Funktionen gegen Bot-Erkennung.
 
+Zum Blockieren nicht öffentlicher IPs siehe [Interne IP-Adressen prüfen](choosing.md#internal-ip-checks).
+
 !!! success "Voraussetzungen"
 
     1. Sie haben die Seite [Grundlagen der Fetcher](../fetching/choosing.md) gelesen. Sie wissen, was ein [Response-Objekt](../fetching/choosing.md#response-object) ist und welchen Fetcher Sie verwenden möchten.
@@ -25,7 +27,7 @@ Wie Sie die Parser-Optionen einstellen, erfahren Sie [hier](choosing.md#parser-c
 Alle Methoden zum Senden von Anfragen teilen einige Argumente. Diese erklären wir zuerst.
 
 - **url**: Die Ziel-URL.
-- **stealthy_headers**: Erzeugt und ergänzt echte Browser-Header, einschließlich eines Google-Referer-Headers. Standardmäßig aktiviert.
+- **stealthy_headers**: Erzeugt und ergänzt echte Browser-Header. Standardmäßig aktiviert.
 - **follow_redirects**: Steuert Weiterleitungen. **Der Standardwert `"safe"`** folgt Weiterleitungen, lehnt aber Ziele mit internen oder privaten IP-Adressen ab. Das schützt vor SSRF. Mit `True` folgen Sie allen Weiterleitungen ohne Einschränkung. Mit `False` deaktivieren Sie sie vollständig.
 - **timeout**: Maximale Wartezeit in Sekunden für den Abschluss jeder Anfrage. **Standardwert: 30 Sekunden**.
 - **retries**: Maximale Anzahl der Versuche für fehlgeschlagene Anfragen, einschließlich des ersten Versuchs. **Standardwert: 3**.
@@ -49,7 +51,7 @@ Alle Methoden zum Senden von Anfragen teilen einige Argumente. Diese erklären w
     2. Die verfügbaren Browser und Versionen erscheinen automatisch in der Autovervollständigung des Arguments. Sie werden mit jedem Update von `curl_cffi` aktualisiert.<br/>
     3. Wenn `impersonate` oder `stealthy_headers` aktiviert ist, erzeugen die Fetcher automatisch echte Browser-Header passend zur verwendeten Browserversion.
 
-Für weitere Anpassungen können Sie jeder Methode außerdem die von `curl_cffi` unterstützten Argumente übergeben, die sie nicht bereits selbst anbietet.
+Sie können weitere Anfrageoptionen von `curl_cffi` übergeben, mit Ausnahme von Streams als Anfrage-Body und `multipart`. Unter [Datei-Uploads](#file-uploads) erfahren Sie, wie Sie vorbereitete Bytes senden.
 
 ### Zeichenkodierung {#text-encoding}
 
@@ -176,6 +178,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Datei-Uploads {#file-uploads}
+
+Lesen Sie Dateien vor dem Senden ein. Dateiobjekte, `BytesIO` und Iteratoren lösen einen `TypeError` aus, wenn Sie diese über `data` oder `content` übergeben. Das gilt auch für `multipart`-Objekte. Normale Formulardaten und `json` funktionieren weiterhin.
+
+Für einen Upload einer unverarbeiteten Datei senden Sie die Datei-Bytes mit dem passenden Inhaltstyp.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Dieselben Argumente funktionieren mit `AsyncFetcher`, beiden Modi von `FetcherSession` und Spider-Anfragen.
+
+Der gesamte Upload wird im Arbeitsspeicher gehalten. Bereiten Sie den Body einmal vor und verwenden Sie ihn für wiederholte Anfragen erneut, damit die Duplikatfilterung und der Cache denselben Fingerprint verwenden können.
 
 ## Sitzungen verwalten {#session-management}
 
