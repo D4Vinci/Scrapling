@@ -1,11 +1,14 @@
 import csv
 import re
+from functools import lru_cache
 from pathlib import Path
 from dataclasses import dataclass, field
-from xml.etree.ElementTree import (  # nosec B405 - we only serialize items, nothing here parses XML
+from xml.etree.ElementTree import (  # nosec B405 - we only serialize items and validate single tag chars
     Element,
     ElementTree,
+    ParseError,
     SubElement,
+    fromstring as xml_fromstring,
     indent as indent_tree,
 )
 
@@ -16,7 +19,7 @@ from scrapling.core._types import Any, Iterable, Iterator, Dict, List, Optional,
 
 # Anything outside these ranges can't be represented in XML, and scraped pages are full of control characters
 _XML_FORBIDDEN_CHARS = re.compile(r"[^\x09\x0a\x0d\x20-퟿-�\U00010000-\U0010ffff]")
-_XML_FORBIDDEN_TAG_CHARS = re.compile(r"[^\w.-]", re.UNICODE)
+_XML_FORBIDDEN_TAG_CHARS = re.compile(r"[^A-Za-z0-9._-]")
 
 
 def _stringify(value: Any) -> str:
@@ -28,10 +31,25 @@ def _stringify(value: Any) -> str:
     return str(value)
 
 
+@lru_cache(maxsize=1024)
+def _is_xml_name_char(ch: str, start: bool = False) -> bool:
+    if ch == ":":
+        return False
+    probe = f"{ch}a" if start else f"a{ch}a"
+    try:
+        return xml_fromstring(f"<{probe}/>").tag == probe  # nosec B314
+    except ParseError:
+        return False
+
+
 def _xml_tag(key: Any) -> str:
     """Turn an item's key into a usable XML tag name."""
-    tag = _XML_FORBIDDEN_TAG_CHARS.sub("_", str(key))
-    return tag if tag and (tag[0].isalpha() or tag[0] == "_") else f"_{tag}"
+    raw = str(key)
+    if raw.isascii():
+        tag = _XML_FORBIDDEN_TAG_CHARS.sub("_", raw)
+        return tag if tag and (tag[0].isalpha() or tag[0] == "_") else f"_{tag}"
+    tag = "".join(ch if _is_xml_name_char(ch) else "_" for ch in raw)
+    return tag if tag and _is_xml_name_char(tag[0], start=True) else f"_{tag}"
 
 
 class ItemList(list):

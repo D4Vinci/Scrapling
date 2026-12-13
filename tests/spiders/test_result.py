@@ -193,6 +193,42 @@ class TestItemList:
             assert tags["_2nd"].get("name") == "2nd"
             assert tags["ok_key"].get("name") is None
 
+    def test_to_xml_sanitizes_unicode_keys_for_expat_and_lxml(self):
+        from lxml import etree as lxml_etree
+
+        sanitized_keys = [
+            "area_m²",
+            "volume_m³",
+            "ª",
+            "xº",
+            "café price",
+            "price_💰",
+            "😀emoji",
+            "brand™",
+            "temp_℃",
+            "١_arabic",
+            "H₂O",
+            "x⁴",
+        ]
+        preserved_keys = ["面积", "café", "السعر", "normal_key"]
+        item_data = {key: f"val_{i}" for i, key in enumerate(sanitized_keys + preserved_keys)}
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "unicode.xml"
+            ItemList([item_data]).to_xml(path)
+
+            et_item = _read_xml(path)[0]
+            lxml_item = lxml_etree.parse(str(path)).getroot()[0]
+            assert [c.tag for c in et_item] == [c.tag for c in lxml_item]
+
+            by_original = {c.get("name", c.tag): c for c in et_item}
+            for key in sanitized_keys:
+                assert by_original[key].get("name") == key
+                assert by_original[key].tag != key
+            for key in preserved_keys:
+                assert by_original[key].tag == key
+                assert by_original[key].get("name") is None
+
     def test_to_xml_strips_characters_that_xml_forbids(self):
         """Control characters in scraped text would produce a file no parser can read"""
         items = ItemList()
