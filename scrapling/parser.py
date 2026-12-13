@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 from difflib import SequenceMatcher
 from re import Pattern as re_Pattern
 from functools import cached_property
+from codecs import lookup as lookup_encoding
 
 from lxml.html import HtmlElement, HTMLParser
 from cssselect import SelectorError, SelectorSyntaxError, parse as split_selectors
@@ -159,7 +160,21 @@ class Selector(SelectorsGeneration):
                 huge_tree=huge_tree,
                 default_doctype=True,  # Supported by lxml but missing from stubs
             )
-            parser = HTMLParser(**_parser_kwargs)
+            try:
+                parser = HTMLParser(**_parser_kwargs)
+            except LookupError:
+                if not encoding:
+                    raise
+                canonical = lookup_encoding(encoding).name
+                for candidate in dict.fromkeys((canonical, canonical.replace("_", "-"))):
+                    try:
+                        parser = HTMLParser(**{**_parser_kwargs, "encoding": candidate})
+                        self.encoding = candidate
+                        break
+                    except LookupError:
+                        continue
+                else:
+                    raise
             parsed_root = fromstring(body or "<html/>", parser=parser, base_url=url or "")
             if parsed_root is None:
                 parsed_root = fromstring("<html/>", parser=parser, base_url=url or "")
