@@ -154,13 +154,16 @@ def _url_extension(url: str) -> str:
     return extensions[0] if extensions else ""
 
 
-def _url_extensions(url: str) -> Tuple[str, ...]:
-    path = urlsplit(url).path
+def _path_extensions(path: str) -> Tuple[str, ...]:
     _, _, last = path.rpartition("/")
     if "." not in last:
         return ()
     parts = last.lower().split(".")
     return tuple(".".join(parts[i:]) for i in range(1, len(parts)) if parts[i])
+
+
+def _url_extensions(url: str) -> Tuple[str, ...]:
+    return _path_extensions(urlsplit(url).path)
 
 
 def _filler(x):
@@ -260,11 +263,10 @@ class LinkExtractor:
                     if self.canonicalize:
                         url = canonicalize_url(url, keep_fragments=self.keep_fragment)
                     url = safe_url_string(url, encoding=response.encoding)
+                    if not self._url_passes(url):
+                        continue
                 except ValueError:
                     log.debug(f"Skipping the extraction of bad URL {url!r}")
-                    continue
-
-                if not self._url_passes(url):
                     continue
 
                 out.append(url)
@@ -279,15 +281,21 @@ class LinkExtractor:
         Used by `SitemapSpider` to dispatch sitemap URLs through `CrawlRule`s without
         needing a `Response`.
         """
-        if self.canonicalize:
-            url = canonicalize_url(url, keep_fragments=self.keep_fragment)
-        return self._url_passes(url)
-
-    def _url_passes(self, url: str) -> bool:
-        if url.split("://", 1)[0] not in valid_schemas:
+        try:
+            if self.canonicalize:
+                url = canonicalize_url(url, keep_fragments=self.keep_fragment)
+            return self._url_passes(url)
+        except ValueError:
+            log.debug(f"Skipping the extraction of bad URL {url!r}")
             return False
 
-        if self.deny_extensions and any(ext in self.deny_extensions for ext in _url_extensions(url)):
+    def _url_passes(self, url: str) -> bool:
+        parsed = urlsplit(url)
+        _ = parsed.port
+        if parsed.scheme not in valid_schemas or not parsed.hostname:
+            return False
+
+        if self.deny_extensions and any(ext in self.deny_extensions for ext in _path_extensions(parsed.path)):
             return False
 
         if self.allow and not any(p.search(url) for p in self.allow):
@@ -296,7 +304,7 @@ class LinkExtractor:
             return False
 
         if self.allow_domains or self.deny_domains:
-            host = (urlsplit(url).hostname or "").lower()
+            host = parsed.hostname.lower()
             if self.allow_domains and not any(host == d or host.endswith("." + d) for d in self.allow_domains):
                 return False
             if self.deny_domains and any(host == d or host.endswith("." + d) for d in self.deny_domains):

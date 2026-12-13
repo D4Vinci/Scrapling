@@ -33,6 +33,12 @@ Scrapling 提供 HTTP Fetcher（`Fetcher` 和 `AsyncFetcher`）以及浏览器 F
 
 接下来的页面会分别详细介绍。
 
+## 内部 IP 检查 {#internal-ip-checks}
+
+导入 Fetcher 前设置 `SCRAPLING_INTERNAL_REQUESTS=0`，即可阻止请求 URL 中的非公网 IP。设为 `1` 或不设置则关闭检查。MCP 始终启用检查。
+
+检查仅针对 URL 中直接写出的 IP，不解析 DNS，也不连接目标进行测试。浏览器仅检查拦截到的请求，不包括重定向、弹出窗口的首个请求和 Service Worker 流量。`follow_redirects` 保持不变。
+
 ## 配置所有 Fetcher 的解析器 {#parser-configuration-in-all-fetchers}
 所有 Fetcher 的导入方式相同，后面的页面会具体展示：
 ```python

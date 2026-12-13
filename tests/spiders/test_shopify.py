@@ -1,6 +1,6 @@
 """Tests for `ShopifySpider`."""
 
-import orjson
+from scrapling.core._json import dumps
 import pytest
 
 from scrapling.engines.toolbelt.custom import Response
@@ -62,7 +62,7 @@ PRODUCTS_PAGE = {
 def _make_response(url: str, payload: Dict[str, Any], meta: Dict[str, Any] | None = None) -> Response:
     resp = Response(
         url=url,
-        content=orjson.dumps(payload),
+        content=dumps(payload),
         status=200,
         reason="OK",
         cookies={},

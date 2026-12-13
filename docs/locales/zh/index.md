@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>想在这里投放广告？点击[这里](https://github.com/sponsors/D4Vinci)，选择一个方案，即可获得相应权益。</sub></i>
+<i><sub>想在这里投放广告吗？点击[这里](https://github.com/sponsors/D4Vinci)，选择一个方案，即可享受其他权益！</sub></i>
 
 ## 主要功能 {#key-features}
 
@@ -97,7 +97,7 @@ result.items.to_json("quotes.json")
 - **代理轮换**：`ProxyRotator` 支持在所有会话类型中按顺序或自定义规则切换代理，也可以为单次请求指定代理。
 - **拦截域名和广告**：拦截指定域名及其子域名的请求，或启用浏览器 Fetcher 的广告拦截功能。内置列表包含约 3,500 个已知广告和跟踪域名。
 - **防止 DNS 泄漏**：启用 DNS-over-HTTPS，通过 Cloudflare 的 DoH 服务发送 DNS 查询，防止使用代理时泄漏 DNS。
-- **远程浏览器**：通过 CDP 和 `cdp_url` 连接已运行的浏览器，包括本机、远程服务器和浏览器服务商提供的浏览器。也可以用 `executable_path` 为任意浏览器 Fetcher 指定自己的 Chromium 程序。
+- **远程浏览器**：通过 CDP 和 `cdp_url` 连接已运行的浏览器，包括本机、远程服务器和浏览器服务商提供的浏览器。也可以用环境变量 `SCRAPLING_EXECUTABLE_PATH` 为任意浏览器 Fetcher 指定自己的 Chromium 程序。
 - **记录后台 API 响应**：在浏览器会话中启用 `record_requests=True`，再用 `session.network.search(limit=None)` 搜索已保存的响应。无需重复请求，即可读取多次页面访问中的 API 数据和 HTTP 错误。历史记录有大小上限，只保存文本响应的内容。
 - **异步支持**：所有 Fetcher 都支持异步操作，并提供专用的异步会话类。
 
@@ -107,7 +107,7 @@ result.items.to_json("quotes.json")
 - 🔍 **相似元素**：自动查找与已选元素相似的元素。
 
 ### AI 功能 {#ai-features}
-- 🤖 **MCP 服务器**：让 Claude、Cursor 等 AI 助手和智能体通过 Scrapling 提取数据。支持 HTTP 请求、浏览器操作、截图、保存的登录状态和后台 API 响应。它使用我们的隐身浏览器，并提供工具，让具备相应能力的模型处理 CAPTCHA，补充内置的 Cloudflare 验证处理功能。它还减少发送给模型的内容、拦截广告，并防护提示词注入。支持通过 CDP 连接远程浏览器，也支持带身份验证选项的 HTTP 连接。（[演示视频](https://www.youtube.com/watch?v=qyFk3ZNwOxE)）
+- 🤖 **MCP 服务器**：让 Claude、Cursor 等 AI 助手和智能体通过 Scrapling 提取数据。支持 HTTP 请求、浏览器操作、截图、保存的登录状态和后台 API 响应。它使用我们的隐身浏览器，并提供工具，让具备相应能力的模型处理 CAPTCHA，补充内置的 Cloudflare 验证处理功能。它还减少发送给模型的内容、拦截广告，并防护提示词注入。始终启用 [IP 检查](fetching/choosing.md#internal-ip-checks)，以降低 SSRF 风险。支持通过 CDP 连接远程浏览器，也支持带身份验证选项的 HTTP 连接。（[演示视频](https://www.youtube.com/watch?v=qyFk3ZNwOxE)）
 - 🧠 **Agent Skill**：可安装的 [Agent Skill](ai/agent-skill.md)，帮助编程智能体了解这个库，并编写符合当前 API 的代码。
 - 📚 **用于 RAG 的 Markdown**：用一行代码（`page.markdown()`）将页面转成适合语言模型的整洁 Markdown，或用 `ContentSpider` 模板将整个网站保存为 Markdown 文件。无需语言模型。（[文档](ai/building-rag-systems.md)）
 
@@ -129,41 +129,28 @@ result.items.to_json("quotes.json")
 - 🔋 **现成的 Docker 镜像**：每次发布新版本时，自动构建并发布包含所有浏览器的 Docker 镜像。
 
 
-## GitHub 星标 {#star-history}
-下图展示了 Scrapling 自发布以来的 GitHub 星标增长情况。
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="GitHub 星标增长历史" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## 安装 {#installation}
+
+### 方式 1：使用 AI 智能体配置 Scrapling {#set-up-scrapling-with-your-ai-agent}
+
+将以下提示词粘贴到 Claude Code、Codex、Hermes、Openclaw 或任何可以使用 Shell 的智能体中：
+
+```text
+请从 https://pypi.org/project/scrapling/ 将 scrapling[ai] 安装到当前项目的虚拟环境中。
+运行 `scrapling install` 以启用浏览器支持。
+
+下载官方技能 ZIP 文件，并将其解压到当前智能体的技能目录中。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+在当前智能体的 MCP 设置中填入此虚拟环境中 scrapling-mcp 的完整路径。
+调用 Scrapling 的 list_sessions 工具检查连接。请告诉我检查结果。
+如果需要重启应用，请提醒我。
+```
+
+智能体会安装 Scrapling 及其 Agent Skill 和 MCP 服务器。
+
+### 方式 2：Python 库 {#path-2-python-library}
+
 Scrapling 需要 Python 3.10 或更高版本：
 
 ```bash
@@ -174,12 +161,12 @@ pip install scrapling
 
     这个命令只安装解析器及其依赖，不包含 Fetcher 或命令行工具。仅安装这些依赖后，像上面的示例那样从 `scrapling.fetchers` 或 `scrapling.spiders` 导入内容，会出现 `ModuleNotFoundError`。要使用 Fetcher 或 Spider，请先按下文安装 Fetcher 的依赖。
 
-### 可选依赖 {#optional-dependencies}
+#### 可选依赖 {#optional-dependencies}
 
 1. 要使用 Fetcher、相关类或下列扩展功能，请先安装 Fetcher 和浏览器的依赖：
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -189,7 +176,7 @@ pip install scrapling
     也可以在 Python 代码中安装，无需运行命令：
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -225,6 +212,40 @@ docker pull pyd4vinci/scrapling
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 镜像基于仓库的主分支构建，由 GitHub Actions 自动发布。
+
+## GitHub 星标 {#star-history}
+下图展示了 Scrapling 自发布以来的 GitHub 星标增长情况。
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="GitHub 星标增长历史" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## 文档结构 {#how-the-documentation-is-organized}
 Scrapling 的文档较多，因此采用 [Diátaxis 文档体系](https://diataxis.fr/)来组织内容。

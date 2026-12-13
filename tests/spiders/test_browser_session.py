@@ -1,5 +1,3 @@
-from os import getenv
-
 import pytest
 
 from scrapling.core._types import Any
@@ -14,7 +12,7 @@ async def test_stealthy_browser_session_dispatch(lazy: bool) -> None:
     async def setup(page: Any) -> None:
         await page.route("**/*", lambda route: route.fulfill(content_type="text/html", body="<h1>Browser</h1>"))
 
-    session = AsyncStealthySession(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"), google_search=False)
+    session = AsyncStealthySession(google_search=False)
     manager = SessionManager().add("browser", session, lazy=lazy)
     request = Request("https://spider.test/", sid="browser", page_setup=setup, meta={"source": "browser"})
     async with manager:

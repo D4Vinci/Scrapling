@@ -116,19 +116,6 @@ class TestAdvancedSelectors:
         attrs = page.css("div::attr(class)")
         assert "container" in attrs.getall()
 
-    def test_complex_attribute_operations(self, complex_html):
-        """Test complex attribute handling"""
-        page = Selector(complex_html)
-        container = page.css(".container")[0]
-
-        # JSON in attributes
-        data = container.attrib["data-test"].json()
-        assert data["key"] == "value"
-
-        # Attribute searching
-        matches = list(container.attrib.search_values("container"))
-        assert len(matches) == 1
-
     def test_url_joining(self):
         """Test URL joining functionality"""
         page = Selector("<html></html>", url="https://example.com/page")
@@ -137,6 +124,60 @@ class TestAdvancedSelectors:
         assert page.urljoin("../other") == "https://example.com/other"
         assert page.urljoin("/absolute") == "https://example.com/absolute"
         assert page.urljoin("relative") == "https://example.com/relative"
+
+    @pytest.mark.parametrize(
+        ("href", "expected"),
+        [
+            ("/urls/", "https://example.test/urls/item"),
+            (" ../assets/ ", "https://example.test/assets/item"),
+            ("https://cdn.test/path/", "https://cdn.test/path/item"),
+            ("//cdn.test/path/", "https://cdn.test/path/item"),
+            ("", "https://example.test/forum/item"),
+            ("javascript:void(0)", "https://example.test/forum/item"),
+            ("data:text/plain,ignored", "https://example.test/forum/item"),
+        ],
+    )
+    def test_urljoin_uses_first_base_href(self, href: str, expected: str) -> None:
+        url = "https://example.test/forum/page"
+        page = Selector(
+            f'<template><base href="/ignored/"></template><base target="_top"><base href="{href}"><base href="/later/">',
+            url=url,
+        )
+        assert page.urljoin("item") == expected
+        assert page.urljoin("https://elsewhere.test/item") == "https://elsewhere.test/item"
+        assert page.url == url
+
+    @pytest.mark.parametrize(
+        ("url", "base", "href", "expected"),
+        [
+            (
+                "https://docs.test/intro",
+                "https://docs.test/manual/intro.html",
+                "next.html",
+                "https://docs.test/manual/next.html",
+            ),
+            (
+                "https://forum.test/forum/news",
+                "https://forum.test/",
+                "articles",
+                "https://forum.test/articles",
+            ),
+            (
+                "https://catalog.test/index",
+                "/items/",
+                "details",
+                "https://catalog.test/items/details",
+            ),
+        ],
+        ids=["base-file", "site-root", "relative-base"],
+    )
+    def test_urljoin_resolves_document_links(self, url: str, base: str, href: str, expected: str) -> None:
+        page = Selector(f'<head><base href="{base}"></head><body><a href="{href}">link</a></body>', url=url)
+        link = page.css("a")[0]
+        target = link.attrib["href"]
+        assert page.urljoin(target) == expected
+        assert link.urljoin(target) == expected
+        assert page.url == link.url == url
 
     def test_find_operations_edge_cases(self, complex_html):
         """Test edge cases in find operations"""

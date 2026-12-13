@@ -257,6 +257,8 @@ Commands:
 
 对于 JavaScript 页面、浏览器自动化和受保护的网站，使用 `fetch`。它调用 `StealthyFetcher`，并支持全部隐身选项。
 
+要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。
+
 ```bash
 scrapling extract fetch "https://scrapling.requestcatcher.com/" content.md --network-idle
 scrapling extract fetch "https://scrapling.requestcatcher.com/" data.txt --wait-selector ".content-loaded"
@@ -297,7 +299,6 @@ Options:
   -H, --extra-headers TEXT                    Extra headers in format "Key: Value" (can be used multiple times)
   --dns-over-https / --no-dns-over-https   Route DNS through Cloudflare's DoH to prevent DNS leaks when using proxies (default: False)
   --block-ads / --no-block-ads               Block requests to known ad and tracker domains (default: False)
-  --executable-path TEXT                      Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.
   --ai-targeted                              Extract only main content and sanitize hidden elements for AI consumption (default: False)
   --help                                      Show this message and exit.
 ```

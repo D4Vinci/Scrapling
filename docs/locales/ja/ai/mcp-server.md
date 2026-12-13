@@ -12,6 +12,8 @@ description: "AI クライアントを Scrapling に接続し、HTTP やブラ�
 
 **Scrapling MCP サーバー**は、Scrapling の Web スクレイピング機能を、普段使う AI チャットボットや AI エージェントに直接提供します。Claude や MCP 対応のインターフェースで会話しながら、サイトのスクレイピング、データ抽出、ボット対策の回避を行えます。
 
+[Scrapling MCP と Playwright MCP の比較](../blog/posts/why-scrapling-mcp.md)を参照してください。
+
 ## 機能 {#features}
 
 Scrapling MCP サーバーには、Web スクレイピングとブラウザ操作のための 17 個のツールがあります。単発ツールは 1 つの URL を取得し、使ったブラウザやクライアントを閉じます。セッションツールは呼び出し間で Cookie と設定を保つため、AI は同じタブで操作を続け、ネットワーク履歴を確認できます。
@@ -38,6 +40,15 @@ Scrapling MCP サーバーには、Web スクレイピングとブラウザ操�
 - **`browser_load_state`**：保存したファイルを、開いているブラウザセッションに復元します。最初のページを読み込む前にも使えます。現在の保存状態を置き換えますが、既存のタブを閉じたり移動したりはしません。復元したログイン状態を使うには、ページを取得するか再読み込みします。
 
 状態ファイルは MCP サーバーが動くマシンに保存します。`sessionStorage`、開いているタブ、ブラウザ設定は含まれません。
+
+`SCRAPLING_STATE_DIR` はブラウザ用 fetcher のインポート時に一度だけ読み取られます。fetcher のインポート前、または MCP サーバーの起動前に設定してください。未設定または空の場合、インポート時の作業ディレクトリ内にある `.scrapling_sessions/` を使います。その後に環境変数や作業ディレクトリを変更しても影響しません。保存や読み込みの際に、選択したフォルダーと存在しない親フォルダーを作成します。別のフォルダーを指定するには、次のように設定します。
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+scrapling-mcp
+```
+
+どちらの状態ツールにも、`path="login.json"` のようにファイル名だけを渡してください。ファイル名には、サーバーが動作する OS のパス規則が適用されます。指定したファイル名とリンク解決後のファイル名は、どちらも `.json` で終わる必要があります。大文字と小文字は区別しません。状態フォルダー外を指すリンクは拒否されます。同じ規則が Python セッションの `save_state()` と `load_state()` にも適用されます。
 
 #### 🎯 セッションを使った取得 {#fetching-through-a-session}
 - **`browser_fetch`**：開いているステルスブラウザセッションで JavaScript を実行し、1 つの URL をスクレイピングします。フィンガープリントの偽装と Cloudflare Turnstile/Interstitial の回避に対応しています。要素の参照、位置、サイズを含む構造化されたページのスナップショットも取得できます。AI が操作対象を見つけ、マウス操作を計画するのに役立ちます。
@@ -92,6 +103,7 @@ Scrapling MCP サーバーには、Web スクレイピングとブラウザ操�
 - **セッションの維持**：複数のリクエストでブラウザセッションを再利用し、性能を上げます。
 - **広告のブロック**：すべてのブラウザツールで、既知の広告、トラッキング用の約 3,500 ドメインへのリクエストを自動でブロックし、トークンを節約して読み込みを速くします。
 - **プロンプトインジェクション対策**：攻撃に使われる可能性のある隠し内容を自動で除去します。インラインスタイルで隠された要素、aria-hidden、隠されたスロット、ゼロ幅文字、HTML コメント、template タグが対象です。
+- **IP チェック**：`SCRAPLING_INTERNAL_REQUESTS` の値に関係なく、Fetcher では常に有効です。[制限](../fetching/choosing.md#internal-ip-checks)を参照してください。
 
 ## インストール {#installation}
 
@@ -198,29 +210,26 @@ Scrapling の実行ファイルのパスは、次のコマンドで確認しま�
 
 `browser_fetch_once` と `browser_open` は、付属の Chromium の代わりに、Chromium 互換の別の実行ファイルを使えます。独自ビルドや軽量なブラウザエンジンを使いたい場合に便利です。
 
-MCP サーバー全体に設定するには、起動時に実行ファイルのパスを渡します。
+サーバーを起動する前に、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 ```bash
-scrapling-mcp --executable-path "/path/to/chromium"
+SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 ```
 
-Claude Desktop の設定では、サーバーの引数にオプションを追加します。
+Claude Desktop では、サーバー設定の `env` にこの変数を指定します。
 
 ```json
 {
   "mcpServers": {
     "ScraplingServer": {
       "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
-      "args": [
-        "--executable-path",
-        "/path/to/chromium"
-      ]
+      "env": {
+        "SCRAPLING_EXECUTABLE_PATH": "/path/to/chromium"
+      }
     }
   }
 }
 ```
-
-起動前に `SCRAPLING_EXECUTABLE_PATH` 環境変数を設定することもできます。AI は `browser_fetch_once` の単発取得や、`browser_open` でセッションを開くときに、別の実行ファイルを選ぶこともできます。
 
 ### リモートブラウザへの接続 {#connecting-to-remote-browsers}
 
@@ -238,7 +247,7 @@ chrome --remote-debugging-port=9222
 
 !!! note "注意点"
 
-    * ブラウザはすでに動いているため、起動時だけに使うオプションは CDP セッションでは無視されます。対象は `headless`、`real_chrome`、`executable_path` で、上で説明したサーバー全体のデフォルト値も含みます。<br/>
+    * CDP セッションは起動済みのブラウザに接続するため、`headless`、`real_chrome`、`SCRAPLING_EXECUTABLE_PATH` の設定は適用されません。<br/>
     * AI エージェントは、新しいセッションを開始することも、既存のセッションを再利用してログイン済みのサイトで作業することもできます。
     * Scrapling はタスク終了時に新しく作成したセッションを閉じます。セッションを再利用する場合は、ブラウザと既存のタブを開いたままにして、Scrapling が作成したタブだけを閉じます。
 

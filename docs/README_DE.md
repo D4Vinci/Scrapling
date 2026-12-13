@@ -115,13 +115,13 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
   <tr>
     <td width="200">
-      <a href="https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=scrapling" target="_blank" title="Bot Protection Bypass API for Akamai, DataDome, Incapsula & Kasada">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/HyperSolutions.png">
+      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank" title="Unlock the Power of Social Media Data & AI">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TikHub.jpg">
       </a>
     </td>
-    <td> Scrapling bewältigt Cloudflare Turnstile. Für Schutz auf Unternehmensebene bietet <a href="https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=scrapling">
-        <b>Hyper Solutions</b>
-      </a> API-Endpunkte, die gültige Antibot-Tokens für <b>Akamai</b>, <b>DataDome</b>, <b>Kasada</b> und <b>Incapsula</b> generieren. Einfache API-Aufrufe, keine Browser-Automatisierung nötig. </td>
+    <td>
+      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank">TikHub.io</a> bietet über 900 stabile APIs auf mehr als 16 Plattformen, darunter TikTok, X, YouTube und Instagram, mit über 40 Mio. Datensätzen. <br /> Bietet außerdem <a href="https://ai.tikhub.io/?ref=KarimShoair" target="_blank">vergünstigte KI-Modelle</a> - Claude, GPT, GEMINI und mehr mit bis zu 71 % Rabatt.
+    </td>
   </tr>
   <tr>
     <td width="200">
@@ -138,12 +138,12 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
   <tr>
     <td width="200">
-      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank" title="Unlock the Power of Social Media Data & AI">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TikHub.jpg">
+      <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
       </a>
     </td>
     <td>
-      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank">TikHub.io</a> bietet über 900 stabile APIs auf mehr als 16 Plattformen, darunter TikTok, X, YouTube und Instagram, mit über 40 Mio. Datensätzen. <br /> Bietet außerdem <a href="https://ai.tikhub.io/?ref=KarimShoair" target="_blank">vergünstigte KI-Modelle</a> - Claude, GPT, GEMINI und mehr mit bis zu 71 % Rabatt.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: Websuche und Seitenabruf für KI-Agenten. 99,8 % Erfolgsquote auf 100 Websites mit Bot-Schutz, Platz 1 unter 17 APIs im eigenen Benchmark von String.
     </td>
   </tr>
   <tr>
@@ -168,16 +168,6 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
   <tr>
     <td width="200">
-      <a href="https://proxylane.dev/scrapling?utm_source=scrapling&utm_medium=affiliate&utm_campaign=scrapling_platinum_202609&utm_content=github_readme" target="_blank" title="90% fewer CAPTCHAs on your Scrapling runs.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxylane.png">
-      </a>
-    </td>
-    <td>
-    <a href="https://proxylane.dev/scrapling?utm_source=scrapling&utm_medium=affiliate&utm_campaign=scrapling_platinum_202609&utm_content=github_readme" target="_blank">ProxyLane</a>: 90 % weniger CAPTCHAs bei Ihren Scrapling-Läufen. 28 Mio. echte P2P-Geräte in Privathaushalten, 98,7 % saubere IPs, 195 Länder. Gezielte Auswahl nach Stadt/ISP/Postleitzahl, Sitzungen mit fester oder rotierender IP, Datenvolumen ohne Ablaufdatum. Testen Sie 350 MB für $1.95. Code <strong>SCRAPEANDTAKE</strong>: <em>25 % Rabatt</em>.
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://www.lundproxy.com/unlimited-residential-bandwidth.html?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=banner" target="_blank" title="Unlimited residential traffic, sized only by bandwidth.">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/lundproxy.png">
       </a>
@@ -198,12 +188,12 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
   <tr>
     <td width="200">
-      <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank" title="hCaptcha solver as an API.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/Nonecap.png">
+      <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
       </a>
     </td>
     <td>
-    hCaptcha bei Ihren Scrapling-Läufen? <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank">NoneCap</a> liefert gültige hCaptcha-Tokens über eine einzige API, auch für Enterprise-Sitekeys. Bei der Registrierung erhalten Sie 1.300 kostenlose Credits.
+    <a href="https://www.goproxies.com/" target="_blank">GoProxies</a> unterstützt Ihre Projekte mit über 80 Mio. Residential-IPs an mehr als 200 Standorten und bietet schnelle, zuverlässige Verbindungen, präzises Geo-Targeting und flexible Tarife für Unternehmen jeder Größe.
     </td>
   </tr>
   <tr>
@@ -218,7 +208,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
 </table>
 
-<i><sub>Möchten Sie Ihre Anzeige hier zeigen? Klicken Sie [hier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Möchten Sie Ihre Anzeige hier zeigen? Klicken Sie [hier](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Sponsoren
 
 <!-- sponsors -->
@@ -227,12 +217,10 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 
 <br/>
 
-<a href="https://serpapi.com/?utm_source=scrapling" target="_blank" title="Scrape Google and other search engines with SerpApi"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/SerpApi.png"></a>
+<a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
-<a href="https://proxyempire.io/?ref=scrapling&utm_source=github&utm_medium=paid_referral&utm_campaign=open_source_sponsorship&utm_content=scrapling" target="_blank" title="Collect The Data Your Project Needs with the Best Residential Proxies"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/ProxyEmpire.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
 <a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
-<a href="https://singaporemobileproxy.com/?utm_source=scrapling&utm_medium=sponsor&utm_campaign=paid_test_q4" target="_blank" title="Dedicated 4G/5G mobile proxies on real Singapore SIMs"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/SingaporeMobileProxy.png"></a>
 <a href="http://olostep.com/" target="_blank" title="Web Data Infrastructure for AI"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/olostep.png"></a>
 
 
@@ -268,7 +256,7 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 - **Proxy-Rotation**: `ProxyRotator` wechselt Proxys zyklisch oder nach eigenen Regeln in allen Sitzungstypen. Sie können auch einen Proxy für eine einzelne Anfrage wählen.
 - **Domains und Werbung blockieren**: Blockieren Sie Anfragen an bestimmte Domains und deren Subdomains, oder aktivieren Sie den Werbeblocker der Browser-Fetcher. Er umfasst etwa 3.500 bekannte Werbe- und Tracking-Domains.
 - **DNS-Lecks verhindern**: Aktivieren Sie DNS-over-HTTPS, um DNS-Anfragen über den DoH-Dienst von Cloudflare zu senden und Lecks bei der Nutzung von Proxys zu verhindern.
-- **Entfernte Browser**: Verbinden Sie sich über CDP und `cdp_url` mit einem laufenden Browser, auf Ihrem Computer, einem anderen Server oder bei einem Browserdienst. Mit `executable_path` können Sie auch Ihre eigene Chromium-Version für jeden Browser-Fetcher verwenden.
+- **Entfernte Browser**: Verbinden Sie sich über CDP und `cdp_url` mit einem laufenden Browser, auf Ihrem Computer, einem anderen Server oder bei einem Browserdienst. Mit der Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` können Sie auch Ihre eigene Chromium-Version für jeden Browser-Fetcher verwenden.
 - **API-Antworten im Hintergrund aufzeichnen**: Aktivieren Sie `record_requests=True` in einer Browsersitzung und suchen Sie gespeicherte Antworten mit `session.network.search(limit=None)`. Lesen Sie API-Daten und HTTP-Fehler aus mehreren Seitenaufrufen, ohne die Anfragen zu wiederholen. Der Verlauf ist in seiner Größe begrenzt und speichert den Inhalt von Textantworten.
 - **Asynchroner Betrieb**: Alle Fetcher lassen sich asynchron nutzen. Dafür gibt es eigene Sitzungsklassen.
 
@@ -303,6 +291,88 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
 - 📘 **Vollständige Typannotationen**: Sie helfen dem Editor, Code zu prüfen und zu vervollständigen. Der gesamte Code wird bei jeder Änderung automatisch mit **PyRight** und **MyPy** geprüft.
 - 🔋 **Fertiges Docker-Image**: Bei jeder Version wird automatisch ein Docker-Image mit allen Browsern erstellt und veröffentlicht.
 
+## Installation
+
+Scrapling benötigt Python 3.10 oder neuer:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> Dieser Befehl installiert nur den Parser und seine Abhängigkeiten, ohne Fetcher oder Werkzeuge für die Kommandozeile. Wenn Sie nur das installieren, führt ein Import aus `scrapling.fetchers` oder `scrapling.spiders`, wie in den Beispielen unten, zu `ModuleNotFoundError`. Für Fetcher oder Spider müssen Sie zuerst die Fetcher-Abhängigkeiten wie unten gezeigt installieren.
+
+### Scrapling mit Ihrem KI-Agenten einrichten
+
+Fügen Sie diesen Prompt in Claude Code, Codex, Hermes, Openclaw oder einen anderen Agenten mit Shell-Zugriff ein:
+
+```text
+Installiere scrapling[ai] von https://pypi.org/project/scrapling/ in der
+virtuellen Umgebung dieses Projekts. Führe `scrapling install` aus, um die
+Browserunterstützung zu installieren.
+
+Lade die offizielle ZIP-Datei des Skills herunter und entpacke sie im
+Skills-Verzeichnis dieses Agenten.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Trage den vollständigen Pfad zu scrapling-mcp aus dieser Umgebung in die
+MCP-Einstellungen dieses Agenten ein. Rufe das Scrapling-Tool list_sessions
+auf, um die Verbindung zu prüfen. Sag mir das Ergebnis oder ob ich die App
+neu starten muss.
+```
+
+Der Agent installiert Scrapling, den zugehörigen Agent Skill und den MCP-Server.
+
+### Optionale Abhängigkeiten
+
+1. Für Fetcher, deren Klassen oder die folgenden Zusatzfunktionen installieren Sie die Abhängigkeiten der Fetcher und Browser:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    Dadurch werden alle Browser, ihre Systemabhängigkeiten und die Werkzeuge zum Ändern der Browser-Fingerprints heruntergeladen.
+
+    Sie können sie auch aus Python installieren, statt einen Befehl auszuführen:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. Zusatzfunktionen:
+   - Den MCP-Server installieren:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - Die Abhängigkeiten zum [Aufbau von RAG-Systemen](https://scrapling.readthedocs.io/de/latest/ai/building-rag-systems.html) installieren:
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - Die interaktive Shell und den Befehl `extract` installieren:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - Alles installieren:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   Führen Sie `scrapling install` aus, wenn Sie Browser-Fetcher nutzen möchten. HTTP-Anfragen benötigen keinen Browser.
+
+### Docker
+Sie können auch ein Docker-Image mit allen Extras und Browsern von DockerHub herunterladen:
+```bash
+docker pull pyd4vinci/scrapling
+```
+Oder aus der GitHub-Registry herunterladen:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+Das Image wird aus dem Hauptbranch des Repositorys erstellt und von GitHub Actions automatisch veröffentlicht.
+
 ## Erste Schritte
 
 Hier sehen Sie einige Beispiele für Scrapling.
@@ -325,7 +395,7 @@ Erweiterter Stealth-Modus
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Browser offen halten, bis Sie fertig sind
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # Oder einmaligen Anfragenstil verwenden: öffnet den Browser für diese Anfrage und schließt ihn nach Abschluss
@@ -337,7 +407,7 @@ Vollständige Browser-Automatisierung
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # Browser offen halten, bis Sie fertig sind
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # XPath-Selektor, falls bevorzugt
 
 # Oder einmaligen Anfragenstil verwenden: öffnet den Browser für diese Anfrage und schließt ihn nach Abschluss
@@ -516,67 +586,6 @@ Die adaptive Elementsuche von Scrapling ist schneller als die Alternativen:
 
 
 > Jedes Ergebnis ist der Durchschnitt aus mindestens 100 Durchläufen. Die Methode steht in [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py).
-
-## Installation
-
-Scrapling benötigt Python 3.10 oder neuer:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> Dieser Befehl installiert nur den Parser und seine Abhängigkeiten, ohne Fetcher oder Werkzeuge für die Kommandozeile. Wenn Sie nur das installieren, führt ein Import aus `scrapling.fetchers` oder `scrapling.spiders`, wie in den Beispielen oben, zu `ModuleNotFoundError`. Für Fetcher oder Spider müssen Sie zuerst die Fetcher-Abhängigkeiten wie unten gezeigt installieren.
-
-### Optionale Abhängigkeiten
-
-1. Für Fetcher, deren Klassen oder die folgenden Zusatzfunktionen installieren Sie die Abhängigkeiten der Fetcher und Browser:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    Dadurch werden alle Browser, ihre Systemabhängigkeiten und die Werkzeuge zum Ändern der Browser-Fingerprints heruntergeladen.
-
-    Sie können sie auch aus Python installieren, statt einen Befehl auszuführen:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. Zusatzfunktionen:
-   - Den MCP-Server installieren:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - Die Abhängigkeiten zum [Aufbau von RAG-Systemen](https://scrapling.readthedocs.io/de/latest/ai/building-rag-systems.html) installieren:
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - Die interaktive Shell und den Befehl `extract` installieren:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - Alles installieren:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   Führen Sie `scrapling install` aus, wenn Sie Browser-Fetcher nutzen möchten. HTTP-Anfragen benötigen keinen Browser.
-
-### Docker
-Sie können auch ein Docker-Image mit allen Extras und Browsern von DockerHub herunterladen:
-```bash
-docker pull pyd4vinci/scrapling
-```
-Oder aus der GitHub-Registry herunterladen:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-Das Image wird aus dem Hauptbranch des Repositorys erstellt und von GitHub Actions automatisch veröffentlicht.
 
 ## Mitwirken
 

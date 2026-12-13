@@ -81,6 +81,49 @@ async def _collect(agen: AsyncGenerator) -> list:
 
 class TestSitemapSpiderFlow:
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("canonicalize", [False, True])
+    @pytest.mark.parametrize("use_rules", [True, False])
+    async def test_malformed_url_does_not_drop_later_entries(self, canonicalize: bool, use_rules: bool) -> None:
+        """Malformed URLs in urlset are skipped with or without rules while keeping valid entries."""
+
+        class S(SitemapSpider):
+            name = "s"
+
+            def rules(self):
+                if not use_rules:
+                    return []
+                return [CrawlRule(LinkExtractor(canonicalize=canonicalize, deny_extensions=()))]
+
+        body = b"""<urlset>
+            <url><loc>https://example.com/first</loc></url>
+            <url><loc>https://[invalid/page</loc></url>
+            <url><loc>https://example.com:99999/bad-port</loc></url>
+            <url><loc>https://example.com/last</loc></url>
+        </urlset>"""
+        requests = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [request.url for request in requests] == ["https://example.com/first", "https://example.com/last"]
+
+    @pytest.mark.asyncio
+    async def test_malformed_urls_in_sitemapindex_and_robots_are_skipped(self) -> None:
+        class S(SitemapSpider):
+            name = "s"
+
+        index_body = b"""<sitemapindex>
+            <sitemap><loc>https://example.com/s1.xml</loc></sitemap>
+            <sitemap><loc>https://[invalid/s2.xml</loc></sitemap>
+            <sitemap><loc>https://example.com/s3.xml</loc></sitemap>
+        </sitemapindex>"""
+        index_reqs = await _collect(S()._parse_sitemap(_make_response(index_body)))
+        assert [r.url for r in index_reqs] == ["https://example.com/s1.xml", "https://example.com/s3.xml"]
+
+        robots_body = (
+            b"Sitemap: https://example.com/a.xml\nSitemap: https://[invalid/b.xml\nSitemap: https://example.com/c.xml\n"
+        )
+        robots_resp = _make_response(robots_body, url="https://example.com/robots.txt")
+        robots_reqs = await _collect(S()._parse_sitemap(robots_resp))
+        assert [r.url for r in robots_reqs] == ["https://example.com/a.xml", "https://example.com/c.xml"]
+
+    @pytest.mark.asyncio
     async def test_urlset_dispatched_through_rules(self):
         class S(SitemapSpider):
             name = "s"
@@ -165,6 +208,118 @@ class TestSitemapSpiderFlow:
         assert [r.url for r in out] == ["https://example.com/posts/1"]
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(
+                b'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                b"<url><loc>https://example.com/posts/1</loc></url>"
+                b"<url><loc>https://example.com/search?q=a&page=2</loc></url></urlset>",
+                id="unescaped-ampersand",
+            ),
+            pytest.param(
+                b'\n  <?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                b"<url><loc>https://example.com/posts/1</loc></url>"
+                b"<url><loc>https://example.com/search?q=a&amp;page=2</loc></url></urlset>",
+                id="whitespace-before-declaration",
+            ),
+        ],
+    )
+    async def test_common_sitemap_mistakes_keep_their_urls(self, body: bytes):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        out = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [r.url for r in out] == ["https://example.com/posts/1", "https://example.com/search?q=a&page=2"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(
+                b'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                b"<url><loc><![CDATA[https://example.com/search?q=a&page=2]]></loc></url></urlset>",
+                id="cdata",
+            ),
+            pytest.param(
+                '<?xml version="1.0" encoding="UTF-16"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                "<url><loc>https://example.com/search?q=a&amp;page=2</loc></url></urlset>".encode("utf-16"),
+                id="utf-16",
+            ),
+        ],
+    )
+    async def test_valid_sitemap_with_ampersand_is_unchanged(self, body: bytes):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        out = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [r.url for r in out] == ["https://example.com/search?q=a&page=2"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(
+                b'\n  <?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                b"<url><loc><![CDATA[https://example.com/search?q=a&page=2]]></loc></url>"
+                b"<url><loc>https://example.com/other?x=1&amp;y=2</loc></url></urlset>",
+                id="cdata-with-whitespace-before-declaration",
+            ),
+            pytest.param(
+                b'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                b"<url><loc><![CDATA[https://example.com/search?q=a&page=2]]></loc></url>"
+                b"<url><loc>https://example.com/other?x=1&y=2</loc></url></urlset>",
+                id="cdata-with-bare-ampersand-elsewhere",
+            ),
+        ],
+    )
+    async def test_retry_leaves_cdata_untouched(self, body: bytes):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        out = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [r.url for r in out] == ["https://example.com/search?q=a&page=2", "https://example.com/other?x=1&y=2"]
+
+    @pytest.mark.asyncio
+    async def test_retry_skips_utf16_body(self):
+        """The byte-level retry would corrupt UTF-16, so a broken UTF-16 sitemap is still dropped."""
+
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        body = (
+            '<?xml version="1.0" encoding="UTF-16"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            "<url><loc>https://example.com/search?q=a&page=2</loc></url></urlset>".encode("utf-16")
+        )
+        assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+
+    @pytest.mark.asyncio
+    async def test_unescaped_ampersand_in_sitemapindex(self):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        body = (
+            b'<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            b"<sitemap><loc>https://example.com/sitemap.php?type=posts&page=1</loc></sitemap></sitemapindex>"
+        )
+        out = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [r.url for r in out] == ["https://example.com/sitemap.php?type=posts&page=1"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("body", [b"", b"not a sitemap", b"<html><body>Not found</body></html>"])
+    async def test_non_sitemap_body_yields_nothing(self, body: bytes):
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        assert await _collect(S()._parse_sitemap(_make_response(body))) == []
+
+    @pytest.mark.asyncio
     async def test_sitemapindex_descends_into_children(self):
         class S(SitemapSpider):
             name = "s"
@@ -218,6 +373,14 @@ class TestSitemapSpiderFlow:
         body = gzip.compress(URLSET_XML)
         out = await _collect(spider._parse_sitemap(_make_response(body, url="https://example.com/sitemap.xml.gz")))
         assert len(out) == 3
+
+    @pytest.mark.parametrize("content_type", ["application/x-gzip", "application/gzip"])
+    def test_plain_sitemap_labeled_gzip_is_parsed(self, content_type: str) -> None:
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml.gz"]
+
+        assert len(S()._sm_body(URLSET_XML, content_type=content_type).urls) == 3
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("damage", ["truncated", "deflate"])
@@ -299,13 +462,17 @@ class TestRobotsTxt:
             def emit(self, record: logging.LogRecord) -> None:
                 records.append(record)
 
-        spider.logger.addHandler(_Capture())
-
-        body = b"User-agent: *\nDisallow: /\n"
-        resp = _make_response(body, url="https://example.com/robots.txt")
-        out = await _collect(spider._parse_sitemap(resp))
-        assert out == []
-        assert any("No Sitemaps" in r.getMessage() for r in records if r.levelno == logging.WARNING)
+        handler = _Capture()
+        spider.logger.addHandler(handler)
+        try:
+            body = b"User-agent: *\nDisallow: /\n"
+            resp = _make_response(body, url="https://example.com/robots.txt")
+            out = await _collect(spider._parse_sitemap(resp))
+            assert out == []
+            assert any("No Sitemaps" in r.getMessage() for r in records if r.levelno == logging.WARNING)
+        finally:
+            spider.logger.removeHandler(handler)
+            handler.close()
 
 
 class TestSitemapSpiderPickle:

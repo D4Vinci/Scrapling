@@ -347,7 +347,7 @@ Inspirées de `find_all` de BeautifulSoup, les méthodes `find_all` et `find` ac
 Chaque type d’argument est interprété ainsi :
 
 * Une chaîne est un nom de balise.
-* Un itérable, comme List, Tuple ou Set, contient des noms de balises.
+* Toute List, tout Tuple ou tout Set de chaînes de caractères est traité comme des noms de balises.
 * Un dictionnaire associe des noms d’attributs HTML à leurs valeurs.
 * Une expression régulière filtre le contenu, comme `find_by_regex`.
 * Une fonction filtre les éléments.

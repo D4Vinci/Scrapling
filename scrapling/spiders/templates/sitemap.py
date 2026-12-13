@@ -1,5 +1,6 @@
 """Sitemap template spider."""
 
+import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -26,6 +27,15 @@ if TYPE_CHECKING:
 
 
 __all__ = ["SitemapSpider"]
+
+# A CDATA section (group 1, kept as is since its content is literal), or a `&` that doesn't start an entity or
+# character reference, like the raw query strings many sitemaps carry
+_BARE_AMPERSAND = re.compile(rb"(<!\[CDATA\[.*?\]\]>)|&(?!(?:[A-Za-z][\w.-]*|#[0-9]+|#x[0-9A-Fa-f]+);)", re.DOTALL)
+
+
+def _escape_bare_ampersands(body: bytes) -> bytes:
+    """Escape every bare `&` in an ASCII-compatible XML body, leaving CDATA sections untouched."""
+    return _BARE_AMPERSAND.sub(lambda m: m[1] or b"&amp;", body)
 
 
 @dataclass
@@ -119,8 +129,17 @@ class SitemapSpider(Spider):
         try:
             root = etree.fromstring(body)
         except etree.XMLSyntaxError as e:
-            self.logger.warning(f"Failed to parse sitemap XML: {e}")
-            return SitemapResult()
+            # Retry once without a bare `&` or whitespace before the XML declaration, which would otherwise drop
+            # the whole sitemap. The fixes work on bytes, so skip UTF-16/32 bodies (a NUL in the first 4 bytes).
+            # Not `recover=True`: after its first error, libxml2 drops every later `&amp;`, corrupting URLs.
+            if b"\x00" in body[:4]:
+                self.logger.warning(f"Failed to parse sitemap XML: {e}")
+                return SitemapResult()
+            try:
+                root = etree.fromstring(_escape_bare_ampersands(body.lstrip()))
+            except etree.XMLSyntaxError as e:
+                self.logger.warning(f"Failed to parse sitemap XML: {e}")
+                return SitemapResult()
 
         root_name = self._get_type(root)
         if root_name == "sitemapindex":
@@ -138,6 +157,15 @@ class SitemapSpider(Spider):
         self.logger.warning(f"Unknown sitemap root element: {root_name!r}")
         return SitemapResult()
 
+    def _safe_follow(self, response: "Response", url: str, callback: Any) -> Optional[Request]:
+        try:
+            req = response.follow(url, callback=callback)
+            _ = urlsplit(req.url).port
+            return req
+        except ValueError:
+            self.logger.debug(f"Skipping bad sitemap URL {url!r}")
+            return None
+
     async def _parse_sitemap(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
         if urlsplit(response.url).path.endswith("/robots.txt"):
             sitemaps = self._robots_body(response)
@@ -145,7 +173,8 @@ class SitemapSpider(Spider):
                 self.logger.warning(f"No Sitemaps found in {response.url}")
 
             for sitemap_url in sitemaps:
-                yield response.follow(sitemap_url, callback=self._parse_sitemap)
+                if (req := self._safe_follow(response, sitemap_url, self._parse_sitemap)) is not None:
+                    yield req
             return
 
         content_type = response.headers.get("content-type") if response.headers else None
@@ -155,7 +184,8 @@ class SitemapSpider(Spider):
         for child_url in result.sitemaps:
             if self.sitemap_follow is not None and not self.sitemap_follow.matches(child_url):
                 continue
-            yield response.follow(child_url, callback=self._parse_sitemap)
+            if (req := self._safe_follow(response, child_url, self._parse_sitemap)) is not None:
+                yield req
 
         # Dispatch each URL through rules() (first match wins; unmatched drop unless rules empty)
         rules = self.rules()
@@ -167,10 +197,12 @@ class SitemapSpider(Spider):
     def _dispatch(self, response: "Response", url: str, rules: List[CrawlRule]) -> Optional[Request]:
         # The callback is always set explicitly, otherwise `follow()` would inherit `_parse_sitemap` from the sitemap request
         if not rules:
-            return response.follow(url, callback=self.parse)
+            return self._safe_follow(response, url, self.parse)
         for rule in rules:
             if rule.link_extractor.matches(url):
-                req = response.follow(url, callback=rule.callback or self.parse)
+                req = self._safe_follow(response, url, rule.callback or self.parse)
+                if req is None:
+                    return None
                 if rule.priority is not None:
                     req.priority = rule.priority
                 if rule.process_request is not None:

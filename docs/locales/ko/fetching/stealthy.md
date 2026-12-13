@@ -7,6 +7,8 @@ description: "Scrapling 브라우저 세션으로 페이지를 렌더링하고 �
 
 `StealthyFetcher`는 JavaScript 페이지를 로드하고 봇 차단 우회 기능으로 Chromium이나 Google Chrome을 자동화합니다. 탐지를 피하도록 수정한 [Playwright API](https://playwright.dev/python/docs/intro)를 사용합니다.
 
+비공인 IP를 차단하려면 [내부 IP 검사](choosing.md#internal-ip-checks)를 참고하세요.
+
 뒤에서 설명할 페이지 자동화에는 [Playwright의 Page API](https://playwright.dev/python/docs/api/class-page)에 대한 기본 지식이 필요합니다.
 
 !!! success "사전 준비"
@@ -108,7 +110,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | cookies | 다음 요청에 사용할 쿠키를 설정합니다. | ✔️ |
 | useragent | 사용할 User-Agent 문자열입니다. **생략하면 Fetcher가 같은 브라우저와 버전의 실제 User-Agent를 생성해 사용합니다.** | ✔️ |
 | network_idle | 최소 500밀리초 동안 네트워크 연결이 없을 때까지 기다립니다. | ✔️ |
-| load_dom | 기본적으로 켜져 있습니다. 페이지의 모든 JavaScript가 로드되고 실행될 때까지, 즉 `domcontentloaded` 상태가 될 때까지 기다립니다. | ✔️ |
+| load_dom | 기본적으로 꺼져 있습니다. 기본값은 `domcontentloaded` 상태를 기다리며, 켜면 페이지의 전체 `load` 상태(모든 리소스와 스크립트)와 `domcontentloaded`를 모두 기다립니다. | ✔️ |
 | pierce_shadow | open 모드의 Shadow DOM 내용을 응답 HTML에 포함합니다. 기본값은 `False`입니다. 세션 전체에 설정하거나 요청별로 덮어쓸 수 있습니다. | ✔️ |
 | timeout | 페이지의 모든 작업과 대기에 사용하는 제한 시간입니다. 단위는 밀리초이며 기본값은 30,000밀리초(30초)입니다. | ✔️ |
 | wait | 모든 처리가 끝난 뒤 페이지를 닫고 `Response`를 반환하기 전에 기다리는 시간입니다. 단위는 밀리초입니다. | ✔️ |
@@ -117,7 +119,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | wait_selector | 지정한 CSS 선택자의 요소가 특정 상태가 될 때까지 기다립니다. | ✔️ |
 | init_script | 이 세션의 각 페이지가 생성될 때 실행할 JavaScript 파일의 절대 경로입니다. | ✔️ |
 | wait_selector_state | `wait_selector`로 지정한 요소가 이 상태가 될 때까지 기다립니다. _기본 상태는 `attached`입니다._ | ✔️ |
-| google_search | 기본적으로 켜져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
+| google_search | 기본적으로 꺼져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
 | extra_headers | 요청에 추가할 헤더의 딕셔너리입니다. _`google_search`와 함께 사용하면 해당 옵션의 Referer가 여기서 설정한 Referer보다 우선합니다._ | ✔️ |
 | proxy | 요청에 사용할 프록시입니다. 문자열 또는 'server', 'username', 'password' 키만 있는 딕셔너리를 받습니다. | ✔️ |
 | real_chrome | 기기에 Chrome이 설치되어 있다면 이 옵션을 켜서 해당 브라우저를 실행할 수 있습니다. | ✔️ |
@@ -139,14 +141,15 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | retry_delay | 재시도 사이에 기다리는 초 단위 시간입니다. 기본값은 1입니다. | ✔️ |
 | record_requests | 완료된 요청과 저장된 응답을 `session.network`에 보관합니다. 세션 전용이며 기본값은 `False`입니다. | ✔️ |
 | max_recorded_requests | 세션별로 보관할 요청의 최대 개수입니다. 기본값은 1,000입니다. 저장하는 본문에는 고정된 크기 제한도 있습니다. | ✔️ |
-| executable_path | 함께 제공되는 Chromium 대신 사용할 브라우저 실행 파일의 절대 경로입니다. 일반적이지 않은 설치나 자체 브라우저 빌드에 유용합니다. | ✔️ |
 
 세션 클래스에서는 이 인수들을 세션 전체에 설정할 수 있습니다. 탭 단위로 적용할 수 있는 다음 인수는 요청마다 다르게 전달할 수도 있습니다: `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy`, `selector_config`.
+
+기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
 
 !!! note "참고"
 
     1. 제 테스트에서 `disable_resources`는 일부 사이트의 요청을 약 25% 빠르게 했습니다. 프록시 사용량도 줄일 수 있습니다. 다만 일부 사이트는 로딩이 끝나지 않을 수 있으니 주의하세요.
-    2. `google_search`는 모든 요청에서 기본적으로 켜져 있으며 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
+    2. `google_search`는 기본적으로 꺼져 있습니다. 켜면 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
     3. User-Agent를 지정하지 않고 창 없는 모드를 켜면 Fetcher가 같은 브라우저 버전의 실제 User-Agent를 생성합니다. User-Agent를 지정하지 않고 창 없는 모드도 켜지 않았다면 브라우저의 기본 User-Agent를 사용합니다. 최신 버전에서는 일반 브라우저와 같은 값입니다.
     4. `init_script`는 브라우저 컨텍스트에 등록되어 페이지 생성 시 실행됩니다. 스텔스 모드는 기본적으로 Patchright의 격리된 실행 컨텍스트를 사용합니다. 스크립트가 `window`에 넣은 전역 값을 `page_action`에서 읽어야 한다면, 해당 함수 안에서 `page.evaluate(..., isolated_context=False)`를 호출하세요.
 
@@ -210,6 +213,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)`는 쿠키, 로컬 스토리지, IndexedDB를 JSON 파일에 저장합니다. `load_state(path)`는 다른 세션에 복원하거나 현재 세션의 저장 상태를 바꿉니다. 두 메서드는 문자열 또는 `pathlib.Path`를 받고 `None`을 반환합니다. 형식은 Playwright의 스토리지 상태 파일과 호환됩니다.
 
+`SCRAPLING_STATE_DIR`은 브라우저 fetcher를 가져올 때 한 번만 읽습니다. fetcher를 가져오거나 MCP 서버를 시작하기 전에 설정하세요. 설정되지 않았거나 비어 있으면 가져오는 시점의 작업 디렉터리 아래에 있는 `.scrapling_sessions/`를 사용합니다. 이후 환경 변수나 작업 디렉터리를 바꿔도 영향을 주지 않습니다. 저장하거나 불러올 때 선택한 폴더와 없는 상위 폴더를 생성합니다. 다른 폴더를 지정하려면 다음과 같이 설정하세요.
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` 또는 `pathlib.Path("state.json")`처럼 디렉터리 경로 없이 파일 이름만 전달하세요. 입력한 파일 이름과 링크를 해석한 파일 이름은 모두 `.json`으로 끝나야 하며 대소문자는 구분하지 않습니다. 상태 폴더 밖을 가리키는 링크는 거부됩니다. 이 규칙은 원격 세션을 포함한 동기 및 비동기 브라우저 세션과 MCP 상태 도구에 적용됩니다.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +250,7 @@ async def restore_session():
 
 이 메서드들은 공유 브라우저 컨텍스트만 저장하고 복원합니다. 요청별 프록시의 임시 컨텍스트에는 영향을 주지 않습니다. `proxy_rotator`를 사용하는 세션에는 공유 컨텍스트가 없으므로 `RuntimeError`가 발생합니다. 고정된 세션 `proxy`는 평소처럼 사용할 수 있습니다.
 
-파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 파일을 덮어쓰며, 상위 디렉터리는 미리 있어야 합니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
+파일에는 `sessionStorage`, 열린 탭, 브라우저 설정이 포함되지 않습니다. 저장하면 설정된 상태 폴더 안의 파일을 덮어씁니다. 파일과 JSON 오류는 호출한 코드에 전달됩니다.
 
 ### 세션의 장점 {#session-benefits}
 
@@ -433,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 이 옵션을 켜면 응답을 반환하기 전에 지정한 조건을 기다립니다. `wait_selector`에 CSS 선택자를 전달하면 `wait_selector_state`로 지정한 상태가 될 때까지 기다립니다. 상태를 생략하면 기본값인 `attached`를 사용해 요소가 DOM에 나타날 때까지 기다립니다.
 
-그 후 `load_dom`이 켜져 있다면(기본값), 모든 JavaScript 파일의 로드와 실행이 끝났는지, 즉 `domcontentloaded` 상태인지 다시 확인하고 필요하면 계속 기다립니다. `network_idle`도 켜져 있다면 앞서 설명한 `network_idle` 조건을 다시 기다립니다.
+그 후 페이지의 로드 상태(`load_dom`이 켜져 있으면 `load`와 `domcontentloaded`, 기본값은 `domcontentloaded`)를 다시 확인하고 필요하면 계속 기다립니다. `network_idle`도 켜져 있다면 앞서 설명한 `network_idle` 조건을 다시 기다립니다.
 
 기다릴 수 있는 상태는 다음과 같습니다([출처](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)).
 

@@ -33,6 +33,12 @@ Die folgende Tabelle hilft Ihnen bei der Auswahl.
 
 Auf den nächsten Seiten erklären wir die einzelnen Fetcher genauer.
 
+## Interne IP-Adressen prüfen {#internal-ip-checks}
+
+Setzen Sie `SCRAPLING_INTERNAL_REQUESTS=0` vor dem Import der Fetcher, um nicht öffentliche IPs in Anfrage-URLs zu blockieren. `1` oder eine nicht gesetzte Variable deaktiviert die Prüfungen. MCP aktiviert sie immer.
+
+Geprüft werden nur IPs in URLs, ohne DNS-Auflösung oder Tests am Ziel. Browser-Prüfungen erfassen nur abgefangene Anfragen, keine Weiterleitungen, ersten Popup-Anfragen oder Service-Worker-Anfragen. `follow_redirects` bleibt unverändert.
+
 ## Parser für alle Fetcher konfigurieren {#parser-configuration-in-all-fetchers}
 Alle Fetcher werden auf dieselbe Weise importiert, wie Sie auf den nächsten Seiten sehen:
 ```python
