@@ -635,31 +635,35 @@ class Selector(SelectorsGeneration):
             return Selectors()
 
         try:
-            if not self.__adaptive_enabled or "," not in selector:
-                # No need to split selectors in this case, let's save some CPU cycles :)
-                xpath_selector = _css_to_xpath(selector)
-                return self.xpath(
-                    xpath_selector,
-                    identifier or selector,
-                    adaptive,
-                    auto_save,
-                    percentage,
-                )
+            if not (self.__adaptive_enabled and (adaptive or auto_save)) or "," not in selector:
+                return self.xpath(_css_to_xpath(selector), identifier or selector, adaptive, auto_save, percentage)
 
+            parts = split_selectors(selector)
+            if len(parts) == 1:
+                return self.xpath(_css_to_xpath(selector), identifier or selector, adaptive, auto_save, percentage)
+
+            relocated = False
             results = Selectors()
-            for single_selector in split_selectors(selector):
-                # I'm doing this only so the `save` function saves data correctly for combined selectors
-                # Like using the ',' to combine two different selectors that point to different elements.
-                xpath_selector = _css_to_xpath(single_selector.canonical())
-                results += self.xpath(
-                    xpath_selector,
-                    identifier or single_selector.canonical(),
-                    adaptive,
-                    auto_save,
-                    percentage,
-                )
+            for part in parts:
+                canonical = part.canonical()
+                part_xpath = _css_to_xpath(canonical)
+                if adaptive and not self._root.xpath(part_xpath):
+                    relocated = True
+                results += self.xpath(part_xpath, identifier or canonical, adaptive, auto_save, percentage)
 
-            return Selectors(results)
+            if not relocated:
+                return self.xpath(_css_to_xpath(selector))
+
+            seen: Dict[Any, Selector] = {}
+            for sel in results:
+                node = sel._root
+                key: Any = (
+                    (node.getparent(), node.is_attribute, node.attrname, node.is_tail)
+                    if isinstance(node, _ElementUnicodeResult)
+                    else node
+                )
+                seen.setdefault(key, sel)
+            return Selectors(seen.values())
         except (
             SelectorError,
             SelectorSyntaxError,
