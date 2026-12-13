@@ -7,6 +7,45 @@ description: "새 기능, 수정 사항, 호환성에 영향을 주는 변경 �
 
 [GitHub 릴리스](https://github.com/D4Vinci/Scrapling/releases)에서 가져온 Scrapling의 주요 변경 사항을 모두 모았습니다.
 
+## [v0.5.4](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.4) - 2026-12-13 {#v0.5.4}
+
+**더 빨라진 브라우저 페칭과 파싱, 보안 수정, 그리고 페처, 스파이더, 셸 전반의 여러 버그 수정을 담은 유지보수 릴리스입니다 🚀**
+
+!!! danger "경고"
+
+    12월 10일, 이전 버전의 Scrapling에서 사용하던 `orjson`의 치명적인 취약점 다섯 건이 [온라인에 공개](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)되었습니다. 이번 업데이트에서는 더 이상 `orjson`을 사용하지 않으므로 모든 사용자에게 필수 업데이트입니다. 새로 추가된 속도 개선도 함께 누려 보세요. :)
+
+!!! warning "주의"
+
+    **브라우저 페이지 대기(`load_dom`)와 자동 Google `Referer` 헤더에 호환성을 깨는 기본값 변경이 두 가지 있습니다.** 업데이트하기 전에 [마이그레이션 가이드](migrating-to-v0.5.md#quick-migration-checklist)를 확인하세요.
+
+### ⚠️ 호환성에 영향을 주는 변경 사항 {#v0.5.4-breaking-changes}
+
+- **브라우저 페처가 이제 기본적으로 `domcontentloaded`만 기다립니다(`load_dom=False`).** 대부분의 사이트는 더 빠르게 로드되고 타임아웃 오류도 줄어듭니다. 사이트에서 불완전한 콘텐츠가 반환되면 `load_dom=True`를 전달해 전체 `load` 상태와 `domcontentloaded`를 모두 기다리도록 복원하세요. ([마이그레이션 가이드](migrating-to-v0.5.md#review-load_dom-page-load-defaults))
+- **모든 페처에서 자동 Google `Referer` 헤더가 이제 기본적으로 꺼져 있습니다.** 일부 사이트에서의 차단을 피하기 위해 브라우저 페처의 `google_search` 기본값이 `False`로 바뀌었고, HTTP 페처의 `stealthy_headers`도 더 이상 Google referer를 추가하지 않습니다. 필요한 사이트에서는 브라우저 페처에 `google_search=True`를, HTTP 페처에 `headers={"referer": "https://www.google.com/"}`를 전달하세요. ([마이그레이션 가이드](migrating-to-v0.5.md#check-form-data-headers-and-cli-json))
+
+### 🚀 새 기능과 사용 편의 개선 {#v0.5.4-new-stuff-and-quality-of-life-changes}
+
+- **JSON 처리를 `orjson`에서 `msgspec`으로 교체했습니다**. `orjson`의 미해결 취약점을 피하고 핵심 의존성을 줄였습니다. ([#620](https://github.com/D4Vinci/Scrapling/issues/620) 수정)
+- **브라우저 요청 라우팅 속도를 높였습니다**. [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker)를 v1.2로 업데이트해 광고 차단이나 내부 IP 검사가 켜져 있고 `disable_resources=False`일 때 일치하지 않는 요청이 Python 콜백을 건너뛰도록 했습니다.
+- **반복되는 속성이 많은 페이지에서 `find_similar()` 속도를 크게 높였습니다**. 유사도 점수는 동일하게 유지됩니다. @g4lb의 [#599](https://github.com/D4Vinci/Scrapling/pull/599).
+
+### 🐛 버그 수정 {#v0.5.4-bug-fixes}
+
+- **내부 IP 검사(`SCRAPLING_INTERNAL_REQUESTS=0` 또는 MCP)가 켜져 있을 때 브라우저 페처가 이동을 시작하기 전에 대상 URL의 비공개 IP를 검사합니다**.
+- **HTTP 페처와 세션의 요청별 `proxy_rotator`를 수정했습니다**. 개별 요청에 `proxy_rotator`를 전달하면 예기치 않은 키워드 오류 대신 프록시를 순환하며, 같은 요청에 `proxy_rotator`와 `proxy` 또는 `proxies`를 함께 전달하면 `ValueError`를 발생시킵니다. @thejesh23의 기여 포함 [#596](https://github.com/D4Vinci/Scrapling/pull/596).
+
+- **잘못된 형식의 URL이 `LinkExtractor` 일치 검사와 `SitemapSpider` 크롤링을 중단시키던 문제를 수정했습니다**. 페이지, `robots.txt`, 사이트맵의 잘못된 URL은 이제 뒤에 오는 정상 항목을 중단시키지 않고 깔끔하게 건너뜁니다. @xunguangzlj-cloud, @AbdullahY36의 기여 포함 [#560](https://github.com/D4Vinci/Scrapling/pull/560). ([#603](https://github.com/D4Vinci/Scrapling/issues/603) 수정)
+- **Windows 및 macOS 같은 대소문자를 구분하지 않는 파일 시스템에서 두 URL이 대소문자만 다를 때 `ContentSpider`가 저장된 Markdown 파일을 덮어쓰던 문제를 수정했습니다**. @Lupin133의 [#589](https://github.com/D4Vinci/Scrapling/pull/589).
+- **일부 유니코드 항목 키에 대해 `ItemList.to_xml()`이 유효하지 않은 XML 태그를 작성하던 문제를 수정했습니다**. 내보낸 XML이 `ElementTree`와 `lxml` 모두에서 정상적으로 파싱됩니다. @xixihaha-ha의 기여 포함 [#547](https://github.com/D4Vinci/Scrapling/pull/547).
+
+- **적응형 모드가 켜져 있을 때 쉼표로 구분된 CSS 선택자가 중복 요소나 순서가 바뀐 요소를 반환하던 문제를 수정했습니다**. ([#611](https://github.com/D4Vinci/Scrapling/issues/611) 수정)
+- **`libxml2`가 직접 인식하지 못하는 인코딩 별칭(`euc_kr`, `latin_1`, `ms949` 등)이 있는 페이지를 파싱할 때 발생하던 `LookupError`를 수정했습니다**. 또한 `Selector.json()`이 UTF-8을 가정하지 않고 선택자의 인코딩으로 원시 응답 바이트를 디코딩하도록 했습니다. ([#577](https://github.com/D4Vinci/Scrapling/issues/577) 수정)
+- **`find()`와 `find_all()`의 타입 힌트를 수정해** 허용되는 태그 이름 컬렉션 타입(`list`, `tuple`, `set`)과 일치시켰습니다. ([#617](https://github.com/D4Vinci/Scrapling/issues/617) 수정)
+
+- **curl 데이터 플래그가 반복될 때 `uncurl`과 `curl2fetcher()`가 마지막 값만 유지하던 문제를 수정했습니다**. 반복된 `-d`, `--data-raw`, `--data-binary` 옵션은 이제 `curl`처럼 `&`로 이어 붙입니다. @jayhemnani9910의 [#553](https://github.com/D4Vinci/Scrapling/pull/553).
+- **브라우저 DevTools에서 복사한 명령 등에 포함된 bash `$'...'` 따옴표 값에서 `uncurl`과 `curl2fetcher()`가 실패하던 문제를 수정하고**, `--data-raw` 값 맨 앞의 `$` 문자를 유지하도록 했습니다. @jayhemnani9910의 기여 포함 [#594](https://github.com/D4Vinci/Scrapling/pull/594).
+
 ## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
 
 **브라우저 상태 파일의 안전성을 높이고, 선택적 IP 검사와 Python 3.14 지원을 추가하며, 파싱과 크롤링 문제를 수정한 유지보수 릴리스입니다 🚀**

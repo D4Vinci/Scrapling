@@ -7,6 +7,45 @@ description: "Scrapling 各版本的发布说明，包括新功能、问题修�
 
 Scrapling 的所有重要变更，整理自 [GitHub 发布记录](https://github.com/D4Vinci/Scrapling/releases)。
 
+## [v0.5.4](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.4) - 2026-12-13 {#v0.5.4}
+
+**这是一次维护更新，带来更快的浏览器获取与解析速度、安全修复，以及获取器、Spider 和 Shell 的多项问题修复 🚀**
+
+!!! danger "注意"
+
+    12 月 10 日，`orjson` 的五个严重漏洞已在[网上公开](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)，而 Scrapling 在此前版本中使用了它。本次更新已不再使用 `orjson`，因此所有用户都必须升级。同时也顺便享受这次带来的各项速度提升吧。 :)
+
+!!! warning "警告"
+
+    **本次更新有两项不兼容的默认值变更，涉及浏览器页面等待（`load_dom`）和自动 Google `Referer` 请求头。** 更新前请查看[迁移指南](migrating-to-v0.5.md#quick-migration-checklist)。
+
+### ⚠️ 不兼容变更 {#v0.5.4-breaking-changes}
+
+- **浏览器获取器现在默认仅等待 `domcontentloaded`（`load_dom=False`）**。大多数网站的加载速度会更快，超时错误也会减少。如果某些网站返回的内容不完整，请传入 `load_dom=True` 以恢复同时等待完整 `load` 状态和 `domcontentloaded`。（[迁移指南](migrating-to-v0.5.md#review-load_dom-page-load-defaults)）
+- **所有获取器现已默认关闭自动 Google `Referer` 请求头**。浏览器获取器中 `google_search` 默认变为 `False`，HTTP 获取器中的 `stealthy_headers` 也不再自动添加 Google referer，以避免在部分网站上被拦截。如果某些网站需要该请求头，请在浏览器获取器中传入 `google_search=True`，或在 HTTP 获取器中传入 `headers={"referer": "https://www.google.com/"}`。（[迁移指南](migrating-to-v0.5.md#check-form-data-headers-and-cli-json)）
+
+### 🚀 新功能与使用体验改进 {#v0.5.4-new-stuff-and-quality-of-life-changes}
+
+- **将 JSON 处理从 `orjson` 替换为 `msgspec`**，以规避 `orjson` 中未修复的漏洞并减少核心依赖。（修复 [#620](https://github.com/D4Vinci/Scrapling/issues/620)）
+- **更快的浏览器请求路由**：通过将 [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) 更新到 v1.2，在启用广告拦截或内部 IP 检查且 `disable_resources=False` 时，不匹配的请求会跳过 Python 回调。
+- **大幅提升 `find_similar()` 在包含重复属性页面上的速度**，同时保持完全相同的相似度评分，由 @g4lb 在 [#599](https://github.com/D4Vinci/Scrapling/pull/599) 中贡献。
+
+### 🐛 问题修复 {#v0.5.4-bug-fixes}
+
+- **在启用内部 IP 检查（`SCRAPLING_INTERNAL_REQUESTS=0` 或 MCP）时，浏览器获取器现在会在开始导航前校验目标 URL 是否为非公网 IP**。
+- **修复了 HTTP 获取器和会话中单次请求的 `proxy_rotator` 问题**。在单次请求中传入 `proxy_rotator` 现在会正常轮换代理，而不再报未知关键字参数错误；同时在同一请求中混用 `proxy_rotator` 与 `proxy` 或 `proxies` 现在会抛出 `ValueError`，包含 @thejesh23 在 [#596](https://github.com/D4Vinci/Scrapling/pull/596) 中的贡献。
+
+- **修复了格式错误的 URL 中断 `LinkExtractor` 匹配和 `SitemapSpider` 爬取的问题**。页面、`robots.txt` 和站点地图中的无效 URL 现在会被妥善跳过，不再导致后续有效条目中断，包含 @xunguangzlj-cloud 和 @AbdullahY36 在 [#560](https://github.com/D4Vinci/Scrapling/pull/560) 中的贡献。（修复 [#603](https://github.com/D4Vinci/Scrapling/issues/603)）
+- **修复了在 Windows 和 macOS 等不区分大小写的文件系统上，两个 URL 仅大小写不同时 `ContentSpider` 覆盖已保存 Markdown 文件的问题**，由 @Lupin133 在 [#589](https://github.com/D4Vinci/Scrapling/pull/589) 中修复。
+- **修复了 `ItemList.to_xml()` 为部分 Unicode 键生成无效 XML 标签的问题**，导出的 XML 现在可以在 `ElementTree` 和 `lxml` 中正常解析，包含 @xixihaha-ha 在 [#547](https://github.com/D4Vinci/Scrapling/pull/547) 中的贡献。
+
+- **修复了启用自适应模式时，逗号分隔的 CSS 选择器返回重复元素或顺序错乱的问题**。（修复 [#611](https://github.com/D4Vinci/Scrapling/issues/611)）
+- **修复了解析包含 `libxml2` 无法直接识别的编码别名（如 `euc_kr`、`latin_1` 或 `ms949`）页面时抛出 `LookupError` 的问题**，同时让 `Selector.json()` 使用选择器的编码解码原始响应字节，而不再默认假定 UTF-8。（修复 [#577](https://github.com/D4Vinci/Scrapling/issues/577)）
+- **修复了 `find()` 和 `find_all()` 的类型注解**，使其与实际支持的标签名集合类型（`list`、`tuple` 或 `set`）一致。（修复 [#617](https://github.com/D4Vinci/Scrapling/issues/617)）
+
+- **修复了重复传入 curl 数据参数时 `uncurl` 和 `curl2fetcher()` 只保留最后一个值的问题**。重复的 `-d`、`--data-raw` 和 `--data-binary` 参数现在会像 `curl` 一样用 `&` 拼接，由 @jayhemnani9910 在 [#553](https://github.com/D4Vinci/Scrapling/pull/553) 中修复。
+- **修复了 `uncurl` 和 `curl2fetcher()` 无法解析 bash `$'...'` 引号值（例如从浏览器 DevTools 复制的命令）的问题**，并保留 `--data-raw` 内容开头的 `$` 字符，包含 @jayhemnani9910 在 [#594](https://github.com/D4Vinci/Scrapling/pull/594) 中的贡献。
+
 ## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
 
 **这是一次维护更新，带来了更安全的浏览器状态文件、可选的 IP 检查、Python 3.14 支持，以及解析和爬取方面的问题修复 🚀**
