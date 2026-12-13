@@ -347,7 +347,7 @@ Die Methoden `find_all` und `find` sind von der Funktion `find_all` aus Beautifu
 Dabei gilt:
 
 * Eine Zeichenkette wird als Tag-Name behandelt.
-* Ein iterierbares Objekt wie List, Tuple oder Set wird als Sammlung von Tag-Namen behandelt.
+* Jede List, jedes Tuple und jedes Set aus Strings wird als Sammlung von Tag-Namen behandelt.
 * Ein Dictionary ordnet Attributnamen den gesuchten Werten von HTML-Elementen zu.
 * Regex-Muster filtern Elemente nach ihrem Inhalt, ähnlich wie `find_by_regex`.
 * Funktionen filtern die Elemente nach eigenen Bedingungen.

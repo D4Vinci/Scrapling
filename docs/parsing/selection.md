@@ -347,7 +347,7 @@ Inspired by BeautifulSoup's `find_all` function, you can find elements using the
 To be more specific:
 
 * Any string passed is considered a tag name.
-* Any iterable passed, like List/Tuple/Set, will be considered as an iterable of tag names.
+* Any list, tuple, or set of strings passed will be considered as tag names.
 * Any dictionary is considered a mapping of HTML element(s), attribute names, and attribute values.
 * Any regex patterns passed are used to filter elements by content, like the `find_by_regex` method
 * Any functions passed are used to filter elements

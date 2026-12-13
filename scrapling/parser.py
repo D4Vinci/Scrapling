@@ -748,12 +748,12 @@ class Selector(SelectorsGeneration):
 
     def find_all(
         self,
-        *args: str | Iterable[str] | Pattern | Callable | Dict[str, str],
+        *args: str | List[str] | Tuple[str, ...] | Set[str] | Pattern | Callable | Dict[str, str],
         **kwargs: str,
     ) -> "Selectors":
         """Find elements by filters of your creations for ease.
 
-        :param args: Tag name(s), iterable of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
+        :param args: Tag name(s), a list/tuple/set of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
         :param kwargs: The attributes you want to filter elements based on it.
         :return: The `Selectors` object of the elements or empty list
         """
@@ -774,10 +774,10 @@ class Selector(SelectorsGeneration):
                 tags.add(arg)
 
             elif type(arg) in (list, tuple, set):
-                arg = cast(Iterable, arg)  # Type narrowing for type checkers like pyright
-                if not all(map(lambda x: isinstance(x, str), arg)):
+                items = cast(List[str] | Tuple[str, ...] | Set[str], arg)
+                if not all(isinstance(x, str) for x in items):
                     raise TypeError("Nested Iterables are not accepted, only iterables of tag names are accepted")
-                tags.update(set(arg))
+                tags.update(items)
 
             elif isinstance(arg, dict):
                 if not all([(isinstance(k, str) and isinstance(v, str)) for k, v in arg.items()]):
@@ -846,12 +846,12 @@ class Selector(SelectorsGeneration):
 
     def find(
         self,
-        *args: str | Iterable[str] | Pattern | Callable | Dict[str, str],
+        *args: str | List[str] | Tuple[str, ...] | Set[str] | Pattern | Callable | Dict[str, str],
         **kwargs: str,
     ) -> Optional["Selector"]:
         """Find elements by filters of your creations for ease, then return the first result. Otherwise return `None`.
 
-        :param args: Tag name(s), iterable of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
+        :param args: Tag name(s), a list/tuple/set of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
         :param kwargs: The attributes you want to filter elements based on it.
         :return: The `Selector` object of the element or `None` if the result didn't match
         """
