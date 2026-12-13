@@ -262,9 +262,11 @@ class _SyncSessionLogic(_ConfigurationLogic):
         max_retries = max(1, self._get_param(kwargs, "retries", self._default_retries) or 1)
         retry_delay = self._get_param(kwargs, "retry_delay", self._default_retry_delay)
         static_proxy = kwargs.pop("proxy", None)
-        # A per-request rotator takes precedence over the session's one
-        proxy_rotator = kwargs.pop("proxy_rotator", None) or self._proxy_rotator
-        if proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies):
+        request_rotator = kwargs.pop("proxy_rotator", None)
+        proxy_rotator = request_rotator or self._proxy_rotator
+        if (request_rotator and static_proxy is not None) or (
+            proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies)
+        ):
             raise ValueError(
                 "Cannot use 'proxy_rotator' together with 'proxy' or 'proxies'. "
                 "Use either a static proxy or proxy rotation, not both."
@@ -487,9 +489,11 @@ class _ASyncSessionLogic(_ConfigurationLogic):
         max_retries = max(1, self._get_param(kwargs, "retries", self._default_retries) or 1)
         retry_delay = self._get_param(kwargs, "retry_delay", self._default_retry_delay)
         static_proxy = kwargs.pop("proxy", None)
-        # A per-request rotator takes precedence over the session's one
-        proxy_rotator = kwargs.pop("proxy_rotator", None) or self._proxy_rotator
-        if proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies):
+        request_rotator = kwargs.pop("proxy_rotator", None)
+        proxy_rotator = request_rotator or self._proxy_rotator
+        if (request_rotator and static_proxy is not None) or (
+            proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies)
+        ):
             raise ValueError(
                 "Cannot use 'proxy_rotator' together with 'proxy' or 'proxies'. "
                 "Use either a static proxy or proxy rotation, not both."

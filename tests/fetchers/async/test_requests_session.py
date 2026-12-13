@@ -84,6 +84,11 @@ class TestFetcherSession:
         [
             ({"proxies": {"http": "http://p1:8080"}}, {"proxy_rotator": ProxyRotator(["http://p2:8080"])}),
             ({}, {"proxies": {"http": "http://p1:8080"}, "proxy_rotator": ProxyRotator(["http://p2:8080"])}),
+            ({}, {"proxy": "http://p1:8080", "proxy_rotator": ProxyRotator(["http://p2:8080"])}),
+            (
+                {"proxies": {"http": "http://p1:8080"}},
+                {"proxy": "http://p2:8080", "proxy_rotator": ProxyRotator(["http://p3:8080"])},
+            ),
             ({"proxy_rotator": ProxyRotator(["http://p2:8080"])}, {"proxies": {"http": "http://p1:8080"}}),
         ],
     )
@@ -95,6 +100,19 @@ class TestFetcherSession:
                     await session.get("http://example.com", **request_kwargs)
 
             mocked_request.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_async_fetcher_client_accepts_per_request_proxy_rotator(self):
+        rotator = ProxyRotator(["http://p1:8080"])
+
+        with (
+            patch("scrapling.engines.static.AsyncCurlSession.request", new=AsyncMock()) as mocked_request,
+            patch("scrapling.engines.static.ResponseFactory.from_http_request", return_value=MagicMock()),
+        ):
+            await AsyncFetcherClient().get("http://example.com", proxy_rotator=rotator)
+
+        assert "proxy_rotator" not in mocked_request.call_args.kwargs
+        assert mocked_request.call_args.kwargs["proxy"] == "http://p1:8080"
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("retries", [0, -1, None])

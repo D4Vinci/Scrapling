@@ -108,6 +108,11 @@ class TestFetcherSession:
         [
             ({"proxies": {"http": "http://p1:8080"}}, {"proxy_rotator": ProxyRotator(["http://p2:8080"])}),
             ({}, {"proxies": {"http": "http://p1:8080"}, "proxy_rotator": ProxyRotator(["http://p2:8080"])}),
+            ({}, {"proxy": "http://p1:8080", "proxy_rotator": ProxyRotator(["http://p2:8080"])}),
+            (
+                {"proxies": {"http": "http://p1:8080"}},
+                {"proxy": "http://p2:8080", "proxy_rotator": ProxyRotator(["http://p3:8080"])},
+            ),
             ({"proxy_rotator": ProxyRotator(["http://p2:8080"])}, {"proxies": {"http": "http://p1:8080"}}),
         ],
     )
