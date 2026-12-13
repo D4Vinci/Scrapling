@@ -22,7 +22,7 @@ from logging import (
 )
 
 from lxml.etree import XPath
-from orjson import loads as json_loads, JSONDecodeError
+from scrapling.core._json import loads as json_loads, JSONDecodeError
 
 from ._shell_signatures import Signatures_map
 from scrapling import __version__
@@ -178,6 +178,7 @@ class CurlParser:
         # Connection/Security
         _parser.add_argument("-k", "--insecure", action="store_true")
         _parser.add_argument("--compressed", action="store_true")  # Very common from browsers
+        _parser.add_argument("-L", "--location", action="store_true")  # Redirects are followed anyway
 
         # Other flags often included but may not map directly to request args
         _parser.add_argument("-i", "--include", action="store_true")

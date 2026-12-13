@@ -33,6 +33,12 @@ The following table compares them and can be quickly used for guidance.
 
 In the following pages, we will talk about each one in detail.
 
+## Internal IP checks
+
+Set `SCRAPLING_INTERNAL_REQUESTS=0` before importing fetchers to block non-public IPs in request URLs. `1` or unset disables the checks. MCP always enables them.
+
+Checks only inspect IPs written in URLs, without DNS or target probes. Browser checks cover intercepted requests only, excluding redirects, first popup requests and Service Worker traffic. `follow_redirects` stays unchanged.
+
 ## Parser configuration in all fetchers
 All fetchers share the same import method, as you will see in the upcoming pages
 ```python

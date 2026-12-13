@@ -7,6 +7,113 @@ description: "Notes des versions de Scrapling, avec les nouvelles fonctionnalit�
 
 Tous les changements importants de Scrapling, tirés des [versions publiées sur GitHub](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**Une version de maintenance avec des fichiers d’état du navigateur plus sûrs, des vérifications d’IP facultatives, la prise en charge de Python 3.14 et des corrections pour l’analyse et l’exploration 🚀**
+
+### 🚀 Nouveautés et améliorations d’utilisation {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- La logique de blocage des publicités et de routage a été déplacée dans une nouvelle bibliothèque appelée [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1, avec les ajustements suivants :
+
+    - **Conservation des gestionnaires de routes existants pour les requêtes autorisées** grâce à `fallback()` plutôt qu’à `continue()`, ce qui évite aussi de ralentir la navigation.
+    - **Correction de l’ouverture des sites figurant dans la liste de publicités intégrée lorsque le blocage des publicités est activé.** Vous pouvez désormais visiter ces sites directement. Les domaines que vous bloquez explicitement avec `blocked_domains` restent bloqués.
+    - **Ajout de vérifications facultatives des IP non publiques dans les URL des requêtes.** Définissez `SCRAPLING_INTERNAL_REQUESTS=0` avant d’importer les fetchers ou de démarrer la CLI. Ces vérifications sont désactivées par défaut en Python et dans la CLI ; MCP les active toujours. Seules les IP écrites dans les URL sont vérifiées, sans résolution DNS, et la couverture dans le navigateur a des limites. (Consultez la [documentation](fetching/choosing.md#internal-ip-checks))
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **Les fichiers d’état du navigateur sont désormais limités à un seul dossier.** Passez un nom de fichier `.json`, comme dans `save_state("login.json")`, pour sauvegarder ou charger l’état en Python ou dans MCP. Déplacez les fichiers existants dans `.scrapling_sessions/`, ou définissez `SCRAPLING_STATE_DIR` sur leur dossier avant d’importer les fetchers ou de démarrer MCP. (Consultez la [documentation](fetching/stealthy.md#save-and-load-session-state))
+
+- **Déclaration de la prise en charge officielle de Python 3.14**, par @therealityreport dans [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 Corrections de bugs {#v0.5.3-bug-fixes}
+
+- **Correction du parent incorrect pour le texte placé après un élément en ligne.** `.parent` renvoie désormais l’élément qui contient le texte, par @Zacharon dans [#591](https://github.com/D4Vinci/Scrapling/pull/591). (Corrige [#590](https://github.com/D4Vinci/Scrapling/issues/590))
+- **Les sitemaps contenant des caractères `&` non échappés dans les URL ou des espaces blancs avant la déclaration XML ne sont plus ignorés**, par @leomattos7 dans [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**Une version de maintenance qui apporte son lot de corrections et d’améliorations, avec plusieurs correctifs de sécurité en prime 🚀**
+
+!!! warning "Avertissement"
+
+    **Trois changements incompatibles concernent les spiders, les envois de données par HTTP et le choix du chemin de l’exécutable du navigateur.** Consultez le [guide de migration](migrating-to-v0.5.md#quick-migration-checklist) avant la mise à jour.
+
+### ⚠️ Changements incompatibles {#v0.5.2-breaking-changes}
+
+- **`response.follow()` crée une nouvelle requête.** Transmettez les en-têtes, les cookies, les paramètres de proxy ou les métadonnées propres à la requête dont la page suivante a besoin, même sur le même site. L’identifiant de session, le callback et la priorité sont conservés. Les paramètres partagés de la session et les cookies enregistrés continuent de s’appliquer. Corrige [#558](https://github.com/D4Vinci/Scrapling/issues/558).
+- **Préparez le corps des requêtes avant l’envoi.** Les fetchers HTTP et les requêtes des spiders refusent désormais les flux dans `data` ou `content`, ainsi que les options `files` et `multipart`. Passez les octets encodés dans `content` avec le `Content-Type` correspondant. Si une exploration sauvegardée contient des corps de requête sous forme de flux, lancez une nouvelle exploration. [Guide de migration des envois de données](migrating-to-v0.5.md#prepare-upload-bodies-before-sending).
+- **Le choix d’un exécutable Chromium personnalisé passe désormais uniquement par `SCRAPLING_EXECUTABLE_PATH`.** Affectez son chemin absolu à cette variable d’environnement. Elle remplace l’argument `executable_path` en Python et dans MCP, ainsi que l’option `--executable-path` en ligne de commande. Si vous hébergez le serveur MCP, vous gardez la maîtrise de l’exécutable qu’il lance, sans risquer de laisser ce choix à un client.
+
+### 🐛 Corrections de bugs {#v0.5.2-bug-fixes}
+
+- **Les liens relatifs tiennent désormais compte du `<base href>` de la page.** `urljoin()`, `response.follow()` et `LinkExtractor` résolvent les liens à partir de l’URL de base, même si elle est elle-même relative. Corrige [#563](https://github.com/D4Vinci/Scrapling/issues/563).
+- **Correction de la sauvegarde et de la relocalisation d’éléments dans les pages récupérées.** Vous pouvez passer directement un élément sélectionné à `response.save()` ou à `response.relocate()`. Corrige [#600](https://github.com/D4Vinci/Scrapling/issues/600).
+- **Les spiders distinguent deux requêtes POST même si seul leur corps brut diffère.** La détection des doublons et la recherche dans le cache utilisent désormais l’URL, la méthode et le corps préparés par le client HTTP, y compris les valeurs répétées dans les formulaires.
+- **`LinkExtractor` ignore les liens `file://` trouvés sur les pages web.** Un lien découvert sur une page ne peut donc pas diriger le spider vers un fichier local. Vous pouvez toujours fournir vous-même l’URL d’un flux local. Merci à @sirteggun pour sa contribution dans [#542](https://github.com/D4Vinci/Scrapling/pull/542).
+- **Les spiders ne sautent plus d’entrées de sitemap, de flux XML ou de flux CSV lorsqu’un serveur indique à tort que le contenu est compressé avec gzip.** Ils vérifient désormais les octets de la réponse avant de la décompresser. Merci à @yetval pour [#565](https://github.com/D4Vinci/Scrapling/pull/565).
+- **AutoThrottle interprète désormais en UTC les dates de `Retry-After` écrites dans l’ancien format.** Le fuseau horaire de la machine ne modifie donc plus le délai avant la prochaine tentative. Merci à @mschoi0411 pour [#561](https://github.com/D4Vinci/Scrapling/pull/561).
+- **Correction des URL de proxys IPv6 dans les fetchers de navigateur.** Scrapling conserve les crochets autour de l’adresse IPv6. Les URL de proxy fonctionnent ainsi avec ou sans numéro de port. Merci à @HEOJUNFO pour [#598](https://github.com/D4Vinci/Scrapling/pull/598).
+- **`scrapling install` télécharge désormais la version de Chromium attendue par Patchright**, grâce à @karasakalmt dans [#585](https://github.com/D4Vinci/Scrapling/pull/585). Si l’exécutable du navigateur est introuvable après la mise à jour, lancez `scrapling install --force`.
+- **OpenClaw n’ignore plus l’Agent Skill de Scrapling sur les machines qui utilisent `uv` sans `pip` ni `pip3`**, grâce à @stealthybear dans [#586](https://github.com/D4Vinci/Scrapling/pull/586).
+- Mise à jour de tous les navigateurs et des empreintes. Exécutez `scrapling install --force` après la mise à jour pour les actualiser.
+
+### Documentation {#v0.5.2-docs}
+
+- **Le site de Scrapling a désormais un blog.** Dans le nouvel article, j’explique pourquoi je choisis Scrapling MCP plutôt que Playwright MCP pour le scraping web et l’automatisation, et comment j’enchaîne plusieurs actions du navigateur en un seul appel. [Visiter le blog](blog/index.md) · [Lire l’article](blog/posts/why-scrapling-mcp.md).
+- **Vous pouvez désormais configurer Scrapling avec un seul prompt.** Collez-le dans Codex, Claude Code ou tout agent IA disposant d’un accès au shell. L’agent installe Scrapling avec la prise en charge du navigateur, ajoute l’Agent Skill officiel et connecte le serveur MCP. [Copier le prompt d’installation](index.md#set-up-scrapling-with-your-ai-agent).
+
+## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
+
+**Petit changement de version, grande avancée pour le navigateur ! Cette version permet aux agents IA de suivre les mouvements et de contrôler le glisser-déposer, ajoute des sessions dédiées aux navigateurs distants et corrige l’analyse, les spiders, les proxys et le shell 🚀**
+
+!!! warning "Avertissement"
+
+    **Cette version introduit des changements incompatibles dans les connexions aux navigateurs distants. La connexion aux navigateurs distants nécessite désormais une nouvelle classe de session de navigateur. Consultez le [guide de migration des sessions distantes](migrating-to-v0.5.md#move-cdp-connections-to-remote-sessions) avant de mettre à jour.**
+
+### 🚀 Nouveautés et améliorations d’utilisation {#v0.5.1-new-stuff-and-quality-of-life-changes}
+
+- **Les agents IA peuvent désormais suivre les mouvements et contrôler la souris plus finement** (consultez la [documentation](ai/mcp-server.md)) :
+
+    - **Observez la page en mouvement** : une courte séquence d’images aide l’agent à comprendre les animations, les commandes mobiles et les changements qu’une seule capture d’écran peut manquer.
+    - **Glissez, inspectez, ajustez et déposez** : maintenez un bouton de souris enfoncé, déplacez un élément ou un curseur, inspectez la page sans relâcher le bouton, puis ajustez et relâchez. Prend en charge les boutons gauche, droit et central.
+    - **Réutilisez un navigateur distant déjà connecté à un compte** ou démarrez avec un contexte de navigateur séparé, pour que l’agent puisse choisir la session adaptée à la tâche.
+    - **Consommez moins de tokens pour les descriptions d’outils**, grâce à des textes plus courts et moins d’instructions répétées.
+
+- **Des sessions dédiées aux navigateurs distants, avec le choix de réutiliser les connexions aux comptes**. `RemoteSession` et `AsyncRemoteSession` se connectent à un navigateur Chromium existant via un point de terminaison CDP HTTP ou WebSocket. Elles prennent en charge les fonctions habituelles des sessions discrètes, y compris la résolution des défis Cloudflare. Les deux classes sont aussi disponibles dans le shell interactif. (Consultez la [documentation](fetching/stealthy.md#3-cdp-connection))
+
+    ```python
+    from scrapling.fetchers import RemoteSession
+
+    with RemoteSession(cdp_url="http://localhost:9222", new_context=False) as session:
+        page = session.fetch("https://example.com")
+    ```
+
+    - `new_context=False` réutilise le contexte par défaut existant du navigateur et son état de connexion. Les réglages de ce contexte restent actifs et ses onglets existants restent ouverts lorsque Scrapling se déconnecte.
+    - La valeur par défaut, `new_context=True`, crée un contexte séparé et le ferme à la fin de la session. Scrapling utilise ses propres onglets dans les deux modes.
+
+- **Choisissez l’encodage du fichier journal de votre spider** avec `log_file_encoding="utf-8"` ou un autre encodage. La valeur par défaut, `None`, conserve l’encodage par défaut de Python. (Consultez la [documentation](spiders/advanced.md#logging))
+
+### 🐛 Corrections de bugs {#v0.5.1-bug-fixes}
+
+- **Les expressions XPath renvoient désormais leurs valeurs correctement**, notamment `string()`, `count()` et `boolean()`. Les chaînes vides, zéro et faux restent accessibles via l’API habituelle des sélecteurs, par @jayhemnani9910 dans [#552](https://github.com/D4Vinci/Scrapling/pull/552).
+- **Correction de l’analyse du HTML sans élément racine**, y compris les entrées qui contiennent uniquement des espaces blancs, des commentaires ou une déclaration doctype, par @rushilnimbalker250 dans [#536](https://github.com/D4Vinci/Scrapling/pull/536).
+- **Correction de `find_similar(similarity_threshold=0)` lorsque la référence n’a aucun attribut à comparer**, par @Master-Norna dans [#539](https://github.com/D4Vinci/Scrapling/pull/539).
+
+- **Correction des récupérations en double de robots.txt lorsque des requêtes simultanées atteignent le même domaine**, par @RayenMlayeh dans [#538](https://github.com/D4Vinci/Scrapling/pull/538).
+- **Correction des collisions de fichiers temporaires lors d’écritures simultanées dans le cache de développement**, par @xixihaha-ha dans [#546](https://github.com/D4Vinci/Scrapling/pull/546).
+- **Les liens mal formés n’arrêtent plus l’extraction des liens valides sur la même page**, par @dajiaohuang dans [#548](https://github.com/D4Vinci/Scrapling/pull/548).
+- **Correction des flux CSV qui utilisent des retours chariot comme séparateurs de lignes**, tout en conservant les sauts de ligne dans les champs entre guillemets, par @xunguangzlj-cloud dans [#551](https://github.com/D4Vinci/Scrapling/pull/551).
+- **Les flux gzip tronqués ou endommagés suivent maintenant le traitement habituel avec avertissement puis omission** dans les spiders de sitemap, de flux XML et de flux CSV, par @cangen185-sudo dans [#522](https://github.com/D4Vinci/Scrapling/pull/522).
+
+- **Correction de l’authentification auprès des proxys du navigateur avec des noms d’utilisateur et mots de passe encodés en pourcentage**, par @kevin9327 dans [#545](https://github.com/D4Vinci/Scrapling/pull/545).
+- **Amélioration du nettoyage des ressources du navigateur en cas d’échec de la configuration de session ou de la fermeture du contexte**, en libérant les ressources détenues tout en gardant ouverts les contextes distants empruntés.
+- **L’analyse des cookies dans le shell et la CLI HTTP ne supprime plus les valeurs de cookies du navigateur contenant des espaces ou des guillemets**, ni les cookies qui les suivent, par @waw666waw666 dans [#541](https://github.com/D4Vinci/Scrapling/pull/541). Corrige [#540](https://github.com/D4Vinci/Scrapling/issues/540).
+- **La conversion de commandes curl accepte désormais `-L` et `--location`**, tout en conservant le comportement existant des redirections, par @jayhemnani9910 dans [#554](https://github.com/D4Vinci/Scrapling/pull/554).
+- **Correction de `scrapling extract fetch --ai-targeted`, qui n’activait pas le blocage des publicités comme indiqué dans la documentation**, par @postoso dans [#527](https://github.com/D4Vinci/Scrapling/pull/527).
+
 ## [v0.5](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5) - 2026-10-17 {#v0.5}
 
 **Scrapling v0.5 améliore presque tout : la récupération, l’analyse, les spiders, l’automatisation du navigateur, les outils IA et la documentation en dix langues 🚀**

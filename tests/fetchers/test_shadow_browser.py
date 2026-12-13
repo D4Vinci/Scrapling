@@ -1,5 +1,3 @@
-from os import getenv
-
 import pytest
 
 from scrapling.core._types import Any
@@ -52,7 +50,6 @@ async def setup_async_page(page: Any) -> None:
 @pytest.mark.parametrize("session_type", [StealthySession])
 def test_sync_shadow_browser(session_type: Any) -> None:
     with session_type(
-        executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"),
         google_search=False,
         pierce_shadow=True,
         page_setup=setup_page,
@@ -66,7 +63,6 @@ def test_sync_shadow_browser(session_type: Any) -> None:
 @pytest.mark.parametrize("session_type", [AsyncStealthySession])
 async def test_async_shadow_browser(session_type: Any) -> None:
     async with session_type(
-        executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"),
         google_search=False,
         pierce_shadow=True,
         page_setup=setup_async_page,

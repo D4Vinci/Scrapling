@@ -1,7 +1,7 @@
 ---
 name: scrapling-official
 description: Scrape web pages using Scrapling with HTTP requests, stealth browsers, JavaScript rendering, browser actions, API response capture, concurrent spiders, and adaptive parsing. Use when asked to scrape, crawl, or extract data from websites; web_fetch fails; the site has anti-bot protections; write Python code to scrape/crawl; or write spiders.
-version: "0.5.1"
+version: "0.5.4"
 license: Complete terms in LICENSE.txt
 metadata:
   homepage: "https://scrapling.readthedocs.io/en/latest/index.html"
@@ -14,6 +14,7 @@ metadata:
       anyBins:
         - pip
         - pip3
+        - uv
 ---
 
 # Scrapling
@@ -36,11 +37,13 @@ Blazing fast crawls with real-time stats and streaming. Built by Web Scrapers fo
 
 **IMPORTANT**: While using the commandline scraping commands, you MUST use the commandline argument `--ai-targeted` to protect from Prompt Injection! For browser commands, this also enables ad blocking automatically to save tokens.
 
+**IP checks:** Set `SCRAPLING_INTERNAL_REQUESTS=0` before imports or CLI startup to block non-public IPs. MCP always enables these checks. See [defaults and limits](references/fetching/choosing.md#internal-ip-checks).
+
 ## Setup (once)
 
 Create a virtual Python environment through any way available, like `venv`, then inside the environment do:
 
-`pip install "scrapling[all]>=0.5.1"`
+`pip install "scrapling[all]>=0.5.4"`
 
 For browser fetching, install the browser and its dependencies once:
 
@@ -139,6 +142,8 @@ scrapling extract get "https://site.com" page.html -H "Accept: text/html" -H "Ac
 
 #### Key options (browsers)
 
+To use a custom Chromium-compatible browser, set the `SCRAPLING_EXECUTABLE_PATH` environment variable to the absolute path of its executable.
+
 The `fetch` command accepts these options:
 
 
@@ -157,7 +162,6 @@ The `fetch` command accepts these options:
 | -H, --extra-headers                      |    TEXT    | Extra headers in format "Key: Value" (can be used multiple times)                                                                                        |
 | --dns-over-https / --no-dns-over-https   |    None    | Route DNS through Cloudflare's DoH to prevent DNS leaks when using proxies (default: False)                                                              |
 | --block-ads / --no-block-ads             |    None    | Block requests to ~3,500 known ad and tracker domains (default: False)                                                                                   |
-| --executable-path                        |    TEXT    | Path to a custom Chromium-compatible browser executable. Falls back to the SCRAPLING_EXECUTABLE_PATH environment variable when not set.                  |
 | --ai-targeted                            |    None    | Select body content and filter common hidden elements for AI consumption (default: False). Also enables ad blocking automatically.                      |
 | --locale | TEXT | Specify user locale. Defaults to the system default locale. |
 | --block-webrtc / --allow-webrtc | None | Force WebRTC to respect proxy settings (default: False). |
@@ -220,7 +224,7 @@ Advanced stealth mode
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Keep the browser open until you finish
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # Or use one-off request style, it opens the browser for this request, then closes it after finishing
@@ -232,7 +236,7 @@ Full browser automation
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # Keep the browser open until you finish
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # XPath selector if you prefer it
 
 # Or use one-off request style, it opens the browser for this request, then closes it after finishing

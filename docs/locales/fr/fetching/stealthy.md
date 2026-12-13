@@ -7,6 +7,8 @@ description: "Chargez des pages, attendez les données, réutilisez l’état de
 
 `StealthyFetcher` charge les pages JavaScript et automatise Chromium ou Google Chrome avec des fonctions contre la détection de bots. Il utilise l’[API de Playwright](https://playwright.dev/python/docs/intro) avec des correctifs pour masquer l’automatisation.
 
+Pour bloquer les IP non publiques, consultez [Vérification des adresses IP internes](choosing.md#internal-ip-checks).
+
 Pour automatiser une page, vous aurez besoin de connaître un peu l’[API Page de Playwright](https://playwright.dev/python/docs/api/class-page), comme nous le verrons plus loin.
 
 !!! success "Avant de commencer"
@@ -108,7 +110,7 @@ Ce fetcher et ses classes de session proposent de nombreuses options. Avant les 
 |        cookies        | Cookies de la prochaine requête. |    ✔️    |
 |       useragent       | Chaîne de user agent à utiliser. **Sans valeur personnalisée, le fetcher en génère une réelle pour le même navigateur et la même version.** |    ✔️    |
 |     network_idle      | Attend que la page passe au moins 500 ms sans connexion réseau. |    ✔️    |
-|       load_dom        | Attend l’état `domcontentloaded` pour le chargement et l’exécution de JavaScript. Activé par défaut. |    ✔️    |
+|       load_dom        | Désactivé par défaut. Par défaut, attend l’état `domcontentloaded` ; activez-le pour attendre à la fois l’état complet `load` de la page (toutes les ressources et les scripts) et `domcontentloaded`. |    ✔️    |
 |     pierce_shadow     | Inclut le contenu du Shadow DOM ouvert dans le HTML de la réponse. Vaut `False` par défaut. Peut être défini pour la session ou modifié par requête. |    ✔️    |
 |        timeout        | Délai maximal en millisecondes pour les opérations et les attentes de la page. Par défaut : 30 000 ms, soit 30 secondes. |    ✔️    |
 |         wait          | Millisecondes d’attente après toutes les opérations, avant de fermer la page et de renvoyer `Response`. |    ✔️    |
@@ -117,7 +119,7 @@ Ce fetcher et ses classes de session proposent de nombreuses options. Avant les 
 |     wait_selector     | Attend qu’un sélecteur CSS atteigne un état précis. |    ✔️    |
 |      init_script      | Chemin absolu d’un fichier JavaScript exécuté à la création de chaque page de la session. |    ✔️    |
 |  wait_selector_state  | État que doit atteindre le sélecteur fourni à `wait_selector`. _Par défaut : `attached`._ |    ✔️    |
-|     google_search     | Définit un referer Google. Activé par défaut. |    ✔️    |
+|     google_search     | Désactivé par défaut. Définit un referer Google. |    ✔️    |
 |     extra_headers     | Dictionnaire d’en-têtes supplémentaires. _Le referer défini par `google_search` a priorité sur celui indiqué ici._ |    ✔️    |
 |         proxy         | Proxy des requêtes. Accepte une chaîne ou un dictionnaire avec les clés 'server', 'username' et 'password'. |    ✔️    |
 |      real_chrome      | Activez cette option pour ouvrir et utiliser le Google Chrome installé sur votre appareil. |    ✔️    |
@@ -139,14 +141,15 @@ Ce fetcher et ses classes de session proposent de nombreuses options. Avant les 
 |      retry_delay      | Secondes d’attente entre les tentatives. 1 par défaut. |    ✔️    |
 |    record_requests    | Conserve les requêtes terminées et les réponses enregistrées dans `session.network`. Réservé aux sessions. Vaut `False` par défaut. |    ✔️    |
 | max_recorded_requests | Nombre maximal de requêtes conservées par session. 1 000 par défaut. Le contenu enregistré a aussi des limites de taille fixes. |    ✔️    |
-|    executable_path    | Chemin absolu d’un exécutable de navigateur personnalisé à utiliser à la place du Chromium inclus. Utile pour les installations ou versions particulières. |    ✔️    |
 
 Dans les classes de session, vous pouvez définir ces arguments pour toute la session. Vous pouvez aussi modifier par requête les réglages propres à l’onglet : `google_search`, `timeout`, `wait`, `page_action`, `page_setup`, `extra_headers`, `disable_resources`, `wait_selector`, `wait_selector_state`, `network_idle`, `load_dom`, `pierce_shadow`, `solve_cloudflare`, `blocked_domains`, `proxy` et `selector_config`.
+
+Pour utiliser un navigateur personnalisé compatible avec Chromium, définissez la variable d’environnement `SCRAPLING_EXECUTABLE_PATH` avec le chemin absolu de son exécutable.
 
 !!! note "Notes"
 
     1. Dans mes tests, `disable_resources` a accéléré les requêtes d’environ 25 % sur certains sites. Il peut aussi réduire le trafic du proxy. Utilisez-le avec prudence : certains sites pourraient ne jamais finir de charger.
-    2. `google_search` est activé par défaut et définit le referer sur `https://www.google.com/`. Si vous utilisez aussi `extra_headers`, il a priorité sur le referer indiqué dans ce dictionnaire.
+    2. `google_search` est désactivé par défaut. Lorsqu’il est activé, il définit le referer sur `https://www.google.com/`. Si vous utilisez aussi `extra_headers`, il a priorité sur le referer indiqué dans ce dictionnaire.
     3. Si vous ne définissez pas de user agent et utilisez le mode sans interface, un user agent réel est généré pour la même version du navigateur. Sans user agent personnalisé et avec un navigateur visible, celui du navigateur est utilisé, comme dans les versions actuelles des navigateurs ordinaires.
     4. `init_script` est enregistré dans le contexte du navigateur et exécuté à la création des pages. Le mode discret utilise par défaut l’environnement isolé de Patchright. Si `page_action` doit lire des variables que le script place dans `window`, appelez `page.evaluate(..., isolated_context=False)` dans l’action.
 
@@ -210,6 +213,14 @@ Les versions 0.3.2 à 0.4.14 fermaient chaque onglet à la fin de la requête, c
 
 Utilisez `save_state(path)` pour enregistrer les cookies, le stockage local et IndexedDB dans un fichier JSON. Utilisez `load_state(path)` pour le restaurer dans une autre session ou remplacer l’état de la session actuelle. Les deux méthodes acceptent une chaîne ou un `pathlib.Path` et renvoient `None`. Le format est compatible avec les fichiers d’état de Playwright.
 
+`SCRAPLING_STATE_DIR` est lue une seule fois lors de l’import des fetchers de navigateur. Définissez-la avant cet import ou avant de démarrer le serveur MCP. Si elle est absente ou vide, le dossier utilisé est `.scrapling_sessions/` dans le répertoire de travail au moment de l’import. Les changements ultérieurs de l’environnement ou du répertoire de travail sont sans effet. L’enregistrement ou le chargement crée le dossier choisi et ses dossiers parents manquants. Pour choisir un dossier :
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+Passez uniquement un nom de fichier, comme `"state.json"` ou `pathlib.Path("state.json")`, sans chemin de dossier. Le nom fourni et le nom résolu doivent tous deux se terminer par `.json`, sans distinction de majuscules et de minuscules. Les liens dont la cible se trouve hors du dossier d’état sont refusés. Ces règles s’appliquent aux sessions de navigateur synchrones et asynchrones, y compris les sessions distantes, ainsi qu’aux outils d’état MCP.
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +250,7 @@ async def restore_session():
 
 Ces méthodes enregistrent et restaurent seulement le contexte partagé du navigateur. Elles ne touchent pas les contextes temporaires de proxy par requête. Les sessions avec `proxy_rotator` n’ont pas de contexte partagé : ces méthodes lèvent donc `RuntimeError`. Un `proxy` fixe pour la session fonctionne normalement.
 
-Le fichier ne contient ni `sessionStorage`, ni les onglets ouverts, ni les réglages du navigateur. L’enregistrement remplace le fichier existant et exige que son dossier parent existe. Les erreurs de fichier ou de JSON sont transmises au code appelant.
+Le fichier ne contient ni `sessionStorage`, ni les onglets ouverts, ni les réglages du navigateur. L’enregistrement remplace le fichier dans le dossier d’état configuré. Les erreurs de fichier ou de JSON sont transmises au code appelant.
 
 ### Avantages des sessions {#session-benefits}
 
@@ -433,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 Si activée, cette condition est la dernière attente avant de renvoyer la réponse. Passez un sélecteur CSS à `wait_selector` et un état à `wait_selector_state`. Par défaut, l’état attendu est `attached`, qui signifie que l’élément est présent dans le DOM.
 
-Ensuite, si `load_dom` est activé, comme par défaut, le fetcher attend de nouveau l’état `domcontentloaded` pour vérifier le chargement et l’exécution de JavaScript. Si vous avez activé `network_idle`, il attend aussi de nouveau `network_idle`.
+Ensuite, le fetcher vérifie de nouveau l’état de chargement de la page (`load` et `domcontentloaded` si `load_dom` est activé, ou `domcontentloaded` par défaut) et continue d’attendre si nécessaire. Si vous avez activé `network_idle`, il attend aussi de nouveau `network_idle`.
 
 Voici les états disponibles ([source](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)) :
 

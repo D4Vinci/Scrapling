@@ -9,16 +9,21 @@ description: "انتقل من Scrapling v0.4.15 إلى v0.5. حدّث استير
 
 ## قائمة سريعة للانتقال {#quick-migration-checklist}
 
-| إذا كنت تستخدم... | ما يجب تغييره |
-| --- | --- |
-| `DynamicFetcher` أو `DynamicSession` أو `AsyncDynamicSession` | استخدم فئة التخفي المقابلة. |
-| `capture_xhr` أو `response.captured_xhr` | استخدم جلسة متصفح مع `record_requests=True` و`session.network`. |
-| `keep_cdata` | احذفه من إعدادات المحلّل وFetcher. |
-| `scrapling extract stealthy-fetch` أو `stealthy_fetch()` في البيئة التفاعلية | استخدم `fetch` بدلًا منه. |
-| أدوات MCP | حدّث أسماء الأدوات واستدعاءات لقطات الشاشة وطريقة التعامل مع استجابة إنشاء الجلسة. |
-| `response.follow()` بعد طلب POST أو طلب يحتوي على معاملات استعلام | مرّر الطريقة والاستعلام والمحتوى من جديد عند الحاجة إليها. |
-| نقاط استئناف الزحف أو ذاكرة الاستجابات المؤقتة المحفوظة | ابدأ زحفًا جديدًا إذا كانت طلباتك تستخدم مدخلات بصمة الطلب التي تغيّرت. |
-| `robots_txt_obey=True` | تعامل مع فشل جلب robots.txt، فهو يمنع الزحف إلى ذلك النطاق الآن. |
+| إذا كنت تستخدم...                                                            | ما يجب تغييره                                                                      |
+|------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| `DynamicFetcher` أو `DynamicSession` أو `AsyncDynamicSession`                | استخدم فئة التخفي المقابلة.                                                        |
+| `cdp_url` في استدعاءات المتصفح في Python                                     | استخدم `RemoteSession` أو `AsyncRemoteSession`.                                    |
+| `executable_path` في Python أو MCP، أو `--executable-path` في سطر الأوامر | اضبط متغير البيئة على المسار المطلق لملف تشغيل المتصفح، مثل `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
+| `capture_xhr` أو `response.captured_xhr`                                     | استخدم جلسة متصفح مع `record_requests=True` و`session.network`.                    |
+| `keep_cdata`                                                                 | احذفه من إعدادات المحلّل وFetcher.                                                 |
+| `scrapling extract stealthy-fetch` أو `stealthy_fetch()` في البيئة التفاعلية | استخدم `fetch` بدلًا منه.                                                          |
+| أدوات MCP                                                                    | حدّث أسماء الأدوات واستدعاءات لقطات الشاشة وطريقة التعامل مع استجابة إنشاء الجلسة. |
+| `response.follow()` مع خيارات طلب أو بيانات وصفية موروثة                      | مرّر الخيارات المطلوبة والبيانات الوصفية المحددة صراحة.                          |
+| محتوى متدفق في `data` أو `content`، أو كائنات `multipart`                     | جهّز bytes المحتوى ومرّرها عبر `content` مع `Content-Type`.                         |
+| نقاط استئناف الزحف أو ذاكرة الاستجابات المؤقتة المحفوظة                      | ابدأ زحفًا جديدًا إذا كانت طلباتك تستخدم مدخلات بصمة الطلب التي تغيّرت.            |
+| `robots_txt_obey=True`                                                       | تعامل مع فشل جلب robots.txt، فهو يمنع الزحف إلى ذلك النطاق الآن.                   |
+| `load_dom` أو الصفحات التي تحتاج تحميل الموارد بالكامل                       | أصبحت القيمة الافتراضية لـ `load_dom` هي `False` (`domcontentloaded`). مرّر `load_dom=True` للانتظار حتى `load` و`domcontentloaded`. |
+| المواقع التي تتوقع ترويسة `Referer` من Google                                | تم تعطيل ترويسة Google referer التلقائية افتراضيًا في جميع أدوات الجلب. مرّر `google_search=True` (للمتصفح) أو `headers={"referer": "https://www.google.com/"}` (لـ HTTP) عند الحاجة. |
 
 ## الجلب بالمتصفح {#browser-fetching}
 
@@ -26,13 +31,13 @@ description: "انتقل من Scrapling v0.4.15 إلى v0.5. حدّث استير
 
 حُذف محرك المتصفح الذي يستخدم Playwright مباشرة. كل عمليات الجلب بالمتصفح تستخدم الآن محرك التخفي المبني على Patchright.
 
-| واجهة API المحذوفة | البديل |
-| --- | --- |
-| `scrapling.DynamicFetcher` | `scrapling.StealthyFetcher` |
-| `scrapling.fetchers.DynamicFetcher` | `scrapling.fetchers.StealthyFetcher` |
-| `scrapling.fetchers.chrome.PlayWrightFetcher` | `scrapling.fetchers.StealthyFetcher` |
-| `scrapling.fetchers.DynamicSession` | `scrapling.fetchers.StealthySession` |
-| `scrapling.fetchers.AsyncDynamicSession` | `scrapling.fetchers.AsyncStealthySession` |
+| واجهة API المحذوفة                            | البديل                                    |
+|-----------------------------------------------|-------------------------------------------|
+| `scrapling.DynamicFetcher`                    | `scrapling.StealthyFetcher`               |
+| `scrapling.fetchers.DynamicFetcher`           | `scrapling.fetchers.StealthyFetcher`      |
+| `scrapling.fetchers.chrome.PlayWrightFetcher` | `scrapling.fetchers.StealthyFetcher`      |
+| `scrapling.fetchers.DynamicSession`           | `scrapling.fetchers.StealthySession`      |
+| `scrapling.fetchers.AsyncDynamicSession`      | `scrapling.fetchers.AsyncStealthySession` |
 
 حُذفت وحدة `scrapling.fetchers.chrome` والوحدة الخاصة `_browsers._controllers`. استخدم الاستيرادات العامة المذكورة أعلاه.
 
@@ -61,6 +66,40 @@ page = StealthyFetcher.fetch("https://example.com", headless=True)
 يتغيّر سلوك المتصفح إلى جانب اسم الاستيراد. راجع خيارات المتصفح وإعدادات البصمة. ما زال حل Cloudflare يتطلب `solve_cloudflare=True`؛ فهو غير مفعّل افتراضيًا. كذلك، يضيف `extra_flags` الآن إلى خيارات التخفي المدمجة بدلًا من استبدالها.
 
 راجع [الجلب بالمتصفح](fetching/stealthy.md) لمعرفة الخيارات الحالية.
+
+### انقل اتصالات CDP إلى الجلسات البعيدة {#move-cdp-connections-to-remote-sessions}
+
+يضيف v0.5.1 الفئتين `RemoteSession` و`AsyncRemoteSession` للاتصال بمتصفح Chromium يعمل بالفعل عبر Chrome DevTools Protocol (CDP). استوردهما من `scrapling.fetchers`، ومرّر عنوان HTTP أو WebSocket الخاص بالمتصفح في `cdp_url`.
+
+لم تعد `StealthyFetcher` و`StealthySession` و`AsyncStealthySession` تقبل `cdp_url`. انقل استدعاءات المتصفح البعيد إلى فئات الجلسات الجديدة، حتى لعملية جلب واحدة.
+
+**قبل:**
+
+```python
+from scrapling.fetchers import StealthySession
+
+with StealthySession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+**الآن:**
+
+```python
+from scrapling.fetchers import RemoteSession
+
+with RemoteSession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+للكود غير المتزامن، استخدم `AsyncRemoteSession` مع `async with` و`await session.fetch(...)`.
+
+- القيمة الافتراضية هي `new_context=True`. تنشئ سياق متصفح منفصلًا، وتغلقه عند انتهاء الجلسة.
+- استخدم `new_context=False` لإعادة استخدام السياق الافتراضي الموجود وحالة تسجيل الدخول فيه. يظل هذا السياق وتبويباته الموجودة مفتوحة عند انتهاء الجلسة. يغلق Scrapling التبويبات التي ينشئها فقط.
+- عند إعادة استخدام سياق، يتم تجاهل `useragent` و`locale` و`timezone_id` و`proxy` و`proxy_rotator` و`additional_args`، بما فيها `proxy` على مستوى الطلب. يؤثر `cookies` و`init_script` في السياق المشترك.
+
+ترث الفئتان الجديدتان خيارات وميزات `StealthySession` و`AsyncStealthySession`، بما فيها حل اختبارات Cloudflare باستخدام `solve_cloudflare=True`، مع مراعاة قيود السياق هذه. لا تُطبّق خيارات تشغيل المتصفح، ولا يُقبل `real_chrome` لأن `cdp_url` يحدد المتصفح.
+
+راجع [الجلسات البعيدة](fetching/stealthy.md#3-cdp-connection) لمزيد من الأمثلة والخيارات.
 
 ### استبدل التقاط XHR بسجل شبكة الجلسة {#replace-xhr-capture-with-session-network-history}
 
@@ -103,6 +142,12 @@ with StealthySession(record_requests=True) as session:
 - لا تنتظر قراءة السجل أو إغلاق الجلسة عمليات التسجيل المعلّقة. انتظر البيانات التي تحتاج إليها قبل قراءتها. يظل سجل Python المحفوظ قابلًا للقراءة بعد إغلاق الجلسة.
 
 راجع [سجل الشبكة](fetching/stealthy.md#network-history) لمعرفة المرشحات والحدود.
+
+### راجع إعدادات تحميل الصفحة الافتراضية في `load_dom` {#review-load_dom-page-load-defaults}
+
+قبل v0.5.4، كانت أدوات جلب المتصفح تنتظر حالة `load` افتراضيًا، ثم حالة `domcontentloaded` عند تفعيل `load_dom` (وكانت قيمته الافتراضية `True`). منذ v0.5.4، أصبحت القيمة الافتراضية لـ `load_dom` هي `False`، وتنتظر أدوات جلب المتصفح حالة `domcontentloaded` فقط افتراضيًا.
+
+ستُحمَّل معظم المواقع بسرعة أكبر ومع أخطاء مهلة أقل. وإذا أعاد أحد المواقع محتوى غير مكتمل بإعداداتك السابقة، فمرّر `load_dom=True` لاستعادة الانتظار السابق لحالتي `load` و`domcontentloaded`.
 
 ## إعدادات المحلّل {#parser-settings}
 
@@ -162,14 +207,14 @@ scrapling extract fetch "https://example.com" page.md
 
 ### حدّث أسماء الأدوات والاستدعاءات المجمّعة {#update-tool-names-and-bulk-calls}
 
-| أداة v0.4.15 | البديل في v0.5 |
-| --- | --- |
-| `fetch`, `stealthy_fetch` | `browser_fetch_once` |
-| `open_session` | `browser_open` |
-| `session_fetch` | `browser_fetch` |
-| `screenshot` | `browser_screenshot` |
+| أداة v0.4.15                        | البديل في v0.5                                                                                     |
+|-------------------------------------|----------------------------------------------------------------------------------------------------|
+| `fetch`, `stealthy_fetch`           | `browser_fetch_once`                                                                               |
+| `open_session`                      | `browser_open`                                                                                     |
+| `session_fetch`                     | `browser_fetch`                                                                                    |
+| `screenshot`                        | `browser_screenshot`                                                                               |
 | `bulk_fetch`, `bulk_stealthy_fetch` | استدعاء واحد لـ`browser_fetch_once` لكل URL، أو استدعاءات متكررة لـ`browser_fetch` عبر جلسة مفتوحة |
-| `bulk_get` | استدعاء واحد لـ`make_request` أو `session_make_request` لكل URL |
+| `bulk_get`                          | استدعاء واحد لـ`make_request` أو `session_make_request` لكل URL                                    |
 
 حُذفت كل أدوات العمليات المجمّعة. تعيد أدوات جلب URL واحد كائن `ResponseModel` واحدًا يحتوي على `status` و`content` و`url`، وليس قائمة استجابات. ما زال `content` نفسه قائمة نصوص.
 
@@ -221,13 +266,13 @@ scrapling extract fetch "https://example.com" page.md
 
 ## Spiders وطلبات HTTP {#spiders-and-http-requests}
 
-### مرّر بيانات الطلب من جديد عند متابعة رابط {#pass-request-data-again-when-following-a-link}
+### مرّر خيارات الطلب والبيانات الوصفية عند متابعة رابط {#pass-request-data-again-when-following-a-link}
 
-لم تعد `response.follow()` تنسخ `method` أو `params` أو `data` أو `json` أو `files` أو `multipart` من الطلب السابق. وتحذف أيضًا ترويسات `Content-Length` الموروثة من `headers` و`extra_headers`.
+تنشئ `response.follow()` الآن كائن `Request` جديدًا. لم تعد تنسخ خيارات الجلب من الطلب السابق أو تدمج `response.meta`. يشمل ذلك الترويسات وملفات تعريف الارتباط والمصادقة وإعدادات Proxy والمهل وخيارات المتصفح والطريقة ومعاملات الاستعلام والمحتوى. تنطبق القاعدة على روابط الموقع نفسه والروابط إلى مواقع أخرى.
 
-يبدأ الرابط الذي تتابعه الآن بطلب GET عادي ما لم تمرّر بيانات الطلب صراحة. ما زالت الإعدادات المشتركة الأخرى، مثل الجلسة وProxy ودوال callback، تتبع قواعد التوريث الحالية.
+تأخذ `sid` و`callback` و`priority` فقط قيم الطلب المرتبط افتراضيًا عند تمرير `""` و`None` و`None` على الترتيب. تتجاوز القيمة الصريحة `priority=0` أولوية الطلب السابق. تبدأ البيانات الوصفية فارغة، وتكون القيمة الافتراضية لـ`dont_filter` هي `False`.
 
-إذا كان كودك القديم يعتمد على بيانات POST الموروثة، غيّر:
+يرسل الرابط الذي تتابعه طلب GET ما لم تمرّر طريقة أخرى. إذا كان كودك القديم يعتمد على خيارات طلب أو بيانات وصفية موروثة، غيّر:
 
 ```python
 yield response.follow("/next")
@@ -236,10 +281,38 @@ yield response.follow("/next")
 إلى:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-مرّر `params` صراحة أيضًا عندما يحتاج إليها الطلب التالي. اترك عميل HTTP يحسب `Content-Length` الجديد.
+مرّر فقط الخيارات والبيانات الوصفية التي يحتاج إليها الطلب التالي. مرّر `params` صراحة أيضًا عند الحاجة، واترك عميل HTTP يحسب `Content-Length`. ما زالت إعدادات الجلسة المشتركة وملفات تعريف الارتباط المخزنة تُطبّق.
+
+يظل تمرير Referer مفعّلًا: تضبط الدالة عنوان URL للاستجابة الحالية في `Referer` وتضبط `google_search=False`. استخدم `referer_flow=False` لمنعها من إضافة هاتين القيمتين؛ تظل القيم الافتراضية للجلسة مطبّقة.
+
+راجع [الطلبات والاستجابات](spiders/requests-responses.md) لمزيد من الأمثلة.
+
+### جهّز محتوى الرفع قبل الإرسال {#prepare-upload-bodies-before-sending}
+
+يؤدي تمرير كائنات الملفات أو `BytesIO` أو أدوات التكرار عبر `data` أو `content` الآن إلى الخطأ `TypeError`. تُرفض أيضًا كائنات `multipart` والخيار `files`. ينطبق ذلك على `Fetcher` و`AsyncFetcher`، والوضعين المتزامن وغير المتزامن في `FetcherSession`، وطلبات Spider. تظل النماذج العادية و`json` مدعومة.
+
+اقرأ المحتوى أو رمّزه أولًا، ثم مرّر bytes المحتوى عبر `content` مع `Content-Type` المطابق:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+يُحفظ المحتوى كاملًا في الذاكرة. جهّزه مرة واحدة وأعد استخدامه للطلبات المتكررة، حتى تستخدم تصفية الطلبات المكررة والتخزين المؤقت البصمة نفسها. تؤدي نقاط الاستئناف القديمة التي تحتوي على محتوى متدفق أيضًا إلى الخطأ `TypeError` عند تحميلها؛ ابدأ زحفًا جديدًا بمحتوى جاهز.
+
+راجع [رفع الملفات](fetching/static.md#file-uploads).
 
 ### راجع بصمات الطلبات وحالة الزحف المحفوظة {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -272,9 +345,11 @@ yield response.follow("/next", method="POST", json={"page": 2})
 
 توسّع بيانات النماذج في القواميس الآن قيم القوائم وtuples إلى مفاتيح متكررة. مثلًا، ترسل `data={"tag": ["a", "b"]}` القيمة `tag=a&tag=b`. لا يُرسل المفتاح إذا كانت قيمته قائمة فارغة. تُضاف الترويسة الافتراضية `Content-Type: application/x-www-form-urlencoded` إذا لم توفّرها.
 
-إذا كنت تحتاج إلى تنسيق إرسال مختلف، مرّر نصًا أو bytes مرمّزة صراحة. تحتفظ `json` و`content` الخام وعمليات رفع multipart بطريقة معالجة محتواها. قيم `None` **لا تُحذف** من بيانات النماذج أو معاملات الاستعلام؛ وتظل النص `None`.
+إذا كنت تحتاج إلى تنسيق إرسال مختلف، مرّر نصًا أو bytes مرمّزة صراحة. تحتفظ `json` و`content` الخام بطريقة معالجة محتواها. قيم `None` **لا تُحذف** من بيانات النماذج أو معاملات الاستعلام؛ وتظل النص `None`.
 
 تتجاوز ترويسات HTTP لكل طلب الآن ترويسات الجلسة بصرف النظر عن حالة الأحرف. تستبدل ترويسة الطلب المسماة `authorization` ترويسة الجلسة `Authorization` بدلًا من إرسال الاثنتين. احذف الكود الذي كان يعالج تكرار أسماء الترويسات.
+
+منذ v0.5.4، أصبحت ترويسات `Referer` التلقائية من Google معطّلة افتراضيًا في جميع أدوات الجلب (`google_search=False` في أدوات جلب المتصفح، ولم يعد `stealthy_headers` يضيفها في أدوات جلب HTTP) لتجنب الحظر على بعض المواقع. مرّر `google_search=True` في أدوات جلب المتصفح أو `headers={"referer": "https://www.google.com/"}` في أدوات جلب HTTP إذا كان الموقع يحتاج إليها.
 
 تُرسل الآن قيم JSON في CLI مثل `{}` و`[]` و`false` و`0` و`""` بدلًا من حذفها بصمت. كذلك، تطبّق `curl2fetcher()` الآن User-Agent المحدد بخيار curl ‏`-A`، وتمرّر Proxy المحدد بخيار `-x` بشكل صحيح كنص URL. ما زالت ترويسة curl الصريحة `-H 'User-Agent: ...'` لها الأولوية على `-A`.
 

@@ -7,6 +7,113 @@ description: "Versionshinweise zu Scrapling mit neuen Funktionen, Fehlerbehebung
 
 Alle wichtigen Änderungen an Scrapling aus den [GitHub-Releases](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**Ein Wartungsupdate mit sichereren Dateien für den Browserzustand, optionalen IP-Prüfungen, Unterstützung für Python 3.14 und Korrekturen beim Parsen und Crawlen 🚀**
+
+### 🚀 Neuerungen und Verbesserungen der Bedienung {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- Die Logik zum Blockieren von Werbung und zum Weiterleiten von Anfragen wurde in die neue Bibliothek [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1 ausgelagert. Dabei wurden folgende Änderungen vorgenommen:
+
+    * **Vorhandene Route-Handler bleiben für erlaubte Anfragen erhalten.** Dafür wird `fallback()` statt `continue()` verwendet, damit auch das Browsen nicht verlangsamt wird.
+    * **Websites auf der integrierten Werbeliste lassen sich jetzt bei aktiviertem Werbeblocker öffnen.** Sie können diese Websites nun direkt besuchen. Domains, die Sie ausdrücklich mit `blocked_domains` blockieren, bleiben gesperrt.
+    * **Optionale Prüfungen für nicht öffentliche IP-Adressen in Anfrage-URLs wurden hinzugefügt.** Setzen Sie `SCRAPLING_INTERNAL_REQUESTS=0`, bevor Sie Fetcher importieren oder die CLI starten. In Python und der CLI sind die Prüfungen standardmäßig deaktiviert; MCP aktiviert sie immer. Die Prüfungen untersuchen nur IP-Adressen, die direkt in URLs stehen, ohne DNS-Abfrage. Die Abdeckung im Browser ist begrenzt. (Siehe [Dokumentation](fetching/choosing.md#internal-ip-checks))
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **Dateien für den Browserzustand sind jetzt auf einen Ordner beschränkt.** Übergeben Sie beim Speichern oder Laden des Zustands in Python oder MCP einen Dateinamen mit der Endung `.json`, etwa `save_state("login.json")`. Verschieben Sie vorhandene Dateien nach `.scrapling_sessions/`, oder setzen Sie `SCRAPLING_STATE_DIR` auf deren Ordner, bevor Sie Fetcher importieren oder MCP starten. (Siehe [Dokumentation](fetching/stealthy.md#save-and-load-session-state))
+
+- **Python 3.14 wird nun offiziell als unterstützt ausgewiesen.** Änderung von @therealityreport in [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 Fehlerbehebungen {#v0.5.3-bug-fixes}
+
+- **Das falsche Elternelement für Text nach einem Inline-Element wurde korrigiert.** `.parent` liefert jetzt das Element, das den Text enthält. Änderung von @Zacharon in [#591](https://github.com/D4Vinci/Scrapling/pull/591). (Behebt [#590](https://github.com/D4Vinci/Scrapling/issues/590))
+- **Sitemaps mit nicht maskierten `&`-Zeichen in URLs oder Leerraum vor der XML-Deklaration werden nicht mehr übersprungen.** Änderung von @leomattos7 in [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**Ein Wartungsupdate mit vielen Fehlerbehebungen, Verbesserungen und einigen Sicherheitsupdates 🚀**
+
+!!! warning "Warnung"
+
+    **Drei inkompatible Änderungen betreffen Spider, HTTP-Uploads und die Angabe eines eigenen Browserpfads.** Lesen Sie vor dem Update den [Migrationsleitfaden](migrating-to-v0.5.md#quick-migration-checklist).
+
+### ⚠️ Inkompatible Änderungen {#v0.5.2-breaking-changes}
+
+- **`response.follow()` erstellt eine neue Anfrage.** Übergeben Sie anfragespezifische Header, Cookies, Proxy-Einstellungen und Metadaten ausdrücklich, wenn die nächste Seite sie benötigt. Das gilt auch für Links innerhalb derselben Website. Sitzungs-ID, Callback und Priorität werden weiterhin übernommen. Gemeinsame Sitzungseinstellungen und gespeicherte Cookies gelten weiterhin. Behebt [#558](https://github.com/D4Vinci/Scrapling/issues/558).
+- **Bereiten Sie die Upload-Daten vor dem Senden vor.** HTTP-Fetcher und Spider-Anfragen akzeptieren keine Streams mehr in `data` oder `content`. Auch die Optionen `files` und `multipart` entfallen. Übergeben Sie die kodierten Bytes in `content` und setzen Sie den passenden `Content-Type`. Enthält ein gespeicherter Crawl Anfragen mit Streams als Body, starten Sie einen neuen Crawl. [Migrationsleitfaden für Uploads](migrating-to-v0.5.md#prepare-upload-bodies-before-sending).
+- **Eine eigene Chromium-Programmdatei lässt sich jetzt nur über `SCRAPLING_EXECUTABLE_PATH` festlegen.** Setzen Sie die Umgebungsvariable auf den absoluten Pfad der Datei. Sie ersetzt das Argument `executable_path` in Python und MCP sowie die CLI-Option `--executable-path`. Wenn Sie den MCP-Server betreiben, bestimmen Sie damit selbst, welche Datei er startet. Das Sicherheitsrisiko durch einen vom Client vorgegebenen Pfad entfällt.
+
+### 🐛 Fehlerbehebungen {#v0.5.2-bug-fixes}
+
+- **Relative Links berücksichtigen jetzt das `<base href>` der Seite.** `urljoin()`, `response.follow()` und `LinkExtractor` lösen Links anhand der Basis-URL auf, auch wenn diese selbst relativ ist. Behebt [#563](https://github.com/D4Vinci/Scrapling/issues/563).
+- **Das Speichern und Wiederfinden von Elementen auf abgerufenen Seiten wurde korrigiert.** Sie können ein ausgewähltes Element direkt an `response.save()` oder `response.relocate()` übergeben. Behebt [#600](https://github.com/D4Vinci/Scrapling/issues/600).
+- **Spider erkennen zwei POST-Anfragen jetzt als verschieden, wenn nur die Rohdaten im Body abweichen.** Die Duplikaterkennung und die Suche im Cache verwenden URL, Methode und Body in der Form, die der HTTP-Client für den Versand vorbereitet. Das gilt auch für Formularfelder mit mehreren Werten.
+- **`LinkExtractor` überspringt `file://`-Links auf Webseiten.** Gefundene Links können den Spider damit nicht mehr auf lokale Dateien verweisen. Sie können die URL eines lokalen Feeds weiterhin selbst angeben. Vielen Dank an @sirteggun für [#542](https://github.com/D4Vinci/Scrapling/pull/542).
+- **Einträge in Sitemaps sowie XML- und CSV-Feeds werden jetzt auch dann gelesen, wenn der Server unkomprimierte Daten als gzip kennzeichnet.** Spider prüfen vor dem Entpacken die Bytes der Antwort. Vielen Dank an @yetval für [#565](https://github.com/D4Vinci/Scrapling/pull/565).
+- **AutoThrottle interpretiert `Retry-After`-Datumsangaben im alten Format jetzt als UTC.** Die Zeitzone des Rechners beeinflusst die Wartezeit bis zum nächsten Versuch dadurch nicht mehr. Änderung von @mschoi0411 in [#561](https://github.com/D4Vinci/Scrapling/pull/561).
+- **IPv6-Proxy-URLs funktionieren jetzt in den Browser-Fetchern.** Scrapling behält die eckigen Klammern um die IPv6-Adresse bei. Proxy-URLs funktionieren dadurch mit und ohne Portangabe. Vielen Dank an @HEOJUNFO für [#598](https://github.com/D4Vinci/Scrapling/pull/598).
+- **`scrapling install` lädt jetzt die von Patchright erwartete Chromium-Version herunter**, dank @karasakalmt in [#585](https://github.com/D4Vinci/Scrapling/pull/585). Fehlt die Browser-Programmdatei nach dem Update, führen Sie `scrapling install --force` aus.
+- **OpenClaw überspringt den Scrapling-Skill nicht mehr auf Rechnern, auf denen nur `uv`, aber weder `pip` noch `pip3` verfügbar ist.** Änderung von @stealthybear in [#586](https://github.com/D4Vinci/Scrapling/pull/586).
+- Alle Browser und Fingerprints wurden aktualisiert. Führen Sie nach dem Update `scrapling install --force` aus, um sie zu erneuern.
+
+### Dokumentation {#v0.5.2-docs}
+
+- **Die Scrapling-Website hat jetzt einen Blog.** Im neuen Artikel erkläre ich, warum ich für Web-Scraping und Automatisierung Scrapling MCP gegenüber Playwright MCP bevorzuge und wie ich mehrere Browseraktionen in einem Aufruf ausführe. [Zum Blog](blog/index.md) · [Artikel lesen](blog/posts/why-scrapling-mcp.md).
+- **Scrapling lässt sich jetzt mit einem einzigen Prompt einrichten.** Fügen Sie ihn in Codex, Claude Code oder einen anderen KI-Agenten mit Shell-Zugriff ein. Der Agent installiert Scrapling mit Browserunterstützung, fügt den offiziellen Agent Skill hinzu und stellt die Verbindung zum MCP-Server her. [Einrichtungsprompt kopieren](index.md#set-up-scrapling-with-your-ai-agent).
+
+## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
+
+**Kleiner Versionssprung, großes Browser-Upgrade! Mit dieser Version können KI-Agenten Bewegungen verfolgen und Drag-and-drop steuern. Dazu kommen eigene Klassen für entfernte Browser-Sitzungen und Korrekturen für Parser, Spider, Proxys und die Shell 🚀**
+
+!!! warning "Warnung"
+
+    **Diese Version enthält inkompatible Änderungen an Verbindungen zu entfernten Browsern. Für Verbindungen zu entfernten Browsern ist jetzt eine neue Browser-Sitzungsklasse erforderlich. Lesen Sie vor dem Update den [Migrationsleitfaden für entfernte Sitzungen](migrating-to-v0.5.md#move-cdp-connections-to-remote-sessions).**
+
+### 🚀 Neuerungen und Verbesserungen der Bedienung {#v0.5.1-new-stuff-and-quality-of-life-changes}
+
+- **KI-Agenten können jetzt Bewegungen verfolgen und die Maus genauer steuern** (siehe [Dokumentation](ai/mcp-server.md)):
+
+    - **Die Seite in Bewegung beobachten**: Eine kurze Bildfolge hilft dem Agenten, Animationen, bewegte Bedienelemente und Änderungen zu verstehen, die ein einzelner Screenshot übersehen kann.
+    - **Ziehen, prüfen, anpassen und ablegen**: Eine Maustaste gedrückt halten, ein Element oder einen Schieberegler bewegen, die Seite bei gedrückter Taste prüfen, dann die Position anpassen und loslassen. Unterstützt die linke, rechte und mittlere Maustaste.
+    - **Einen entfernten Browser mit bestehender Anmeldung wiederverwenden** oder mit einem getrennten Browser-Kontext starten. So kann der Agent die passende Sitzung für die Aufgabe wählen.
+    - **Weniger Tokens für Werkzeugbeschreibungen verbrauchen**, dank kürzerer Texte und weniger wiederholter Hinweise.
+
+- **Eigene Klassen für entfernte Browser-Sitzungen mit Kontrolle über die Wiederverwendung von Anmeldungen**. `RemoteSession` und `AsyncRemoteSession` verbinden sich über einen HTTP- oder WebSocket-CDP-Endpunkt mit einem bestehenden Chromium-Browser. Sie unterstützen die üblichen Funktionen der Stealth-Sitzungen, einschließlich des Lösens von Cloudflare-Prüfungen. Beide Klassen sind auch in der interaktiven Shell verfügbar. (Siehe [Dokumentation](fetching/stealthy.md#3-cdp-connection))
+
+    ```python
+    from scrapling.fetchers import RemoteSession
+
+    with RemoteSession(cdp_url="http://localhost:9222", new_context=False) as session:
+        page = session.fetch("https://example.com")
+    ```
+
+    - `new_context=False` verwendet den bestehenden Standardkontext des Browsers und dessen Anmeldestatus. Seine Kontexteinstellungen bleiben aktiv, und seine vorhandenen Tabs bleiben offen, wenn Scrapling die Verbindung trennt.
+    - Der Standardwert `new_context=True` erstellt einen getrennten Kontext und schließt ihn am Ende der Sitzung. Scrapling verwendet in beiden Modi eigene Tabs.
+
+- **Die Kodierung der Protokolldatei eines Spiders wählen**, mit `log_file_encoding="utf-8"` oder einer anderen Kodierung. Der Standardwert `None` behält Pythons Standardkodierung bei. (Siehe [Dokumentation](spiders/advanced.md#logging))
+
+### 🐛 Fehlerbehebungen {#v0.5.1-bug-fixes}
+
+- **XPath-Ausdrücke geben ihre Werte jetzt korrekt zurück**, einschließlich `string()`, `count()` und `boolean()`. Leere Zeichenfolgen, null und falsch bleiben über die übliche Selektor-API verfügbar, von @jayhemnani9910 in [#552](https://github.com/D4Vinci/Scrapling/pull/552).
+- **Das Parsen von HTML ohne Wurzelelement korrigiert**, einschließlich Eingaben, die nur aus Leerraum, Kommentaren oder einer Doctype-Deklaration bestehen, von @rushilnimbalker250 in [#536](https://github.com/D4Vinci/Scrapling/pull/536).
+- **`find_similar(similarity_threshold=0)` korrigiert, wenn die Referenz keine Attribute zum Vergleichen hat**, von @Master-Norna in [#539](https://github.com/D4Vinci/Scrapling/pull/539).
+
+- **Doppelte robots.txt-Abrufe bei gleichzeitigen Anfragen an dieselbe Domain behoben**, von @RayenMlayeh in [#538](https://github.com/D4Vinci/Scrapling/pull/538).
+- **Kollisionen temporärer Dateien bei gleichzeitigen Schreibvorgängen in den Entwicklungs-Cache behoben**, von @xixihaha-ha in [#546](https://github.com/D4Vinci/Scrapling/pull/546).
+- **Fehlerhafte Links stoppen nicht mehr die Extraktion gültiger Links auf derselben Seite**, von @dajiaohuang in [#548](https://github.com/D4Vinci/Scrapling/pull/548).
+- **CSV-Feeds mit Wagenrücklaufzeichen als Zeilentrenner korrigiert**, wobei Zeilenumbrüche innerhalb von Feldern in Anführungszeichen erhalten bleiben, von @xunguangzlj-cloud in [#551](https://github.com/D4Vinci/Scrapling/pull/551).
+- **Abgeschnittene oder beschädigte gzip-Feeds werden jetzt wie üblich mit einer Warnung übersprungen**, in Sitemap-, XML-Feed- und CSV-Feed-Spidern, von @cangen185-sudo in [#522](https://github.com/D4Vinci/Scrapling/pull/522).
+
+- **Proxy-Authentifizierung im Browser mit prozentkodierten Benutzernamen und Passwörtern korrigiert**, von @kevin9327 in [#545](https://github.com/D4Vinci/Scrapling/pull/545).
+- **Die Ressourcenbereinigung des Browsers verbessert, wenn das Einrichten einer Sitzung oder das Schließen eines Kontexts fehlschlägt**. Eigene Ressourcen werden freigegeben, während übernommene entfernte Kontexte offen bleiben.
+- **Behoben: Das Parsen von Cookies in der Shell und der HTTP-CLI verwarf Browser-Cookie-Werte mit Leerzeichen oder Anführungszeichen**, einschließlich der nachfolgenden Cookies, von @waw666waw666 in [#541](https://github.com/D4Vinci/Scrapling/pull/541). Behebt [#540](https://github.com/D4Vinci/Scrapling/issues/540).
+- **Die Curl-Konvertierung akzeptiert jetzt `-L` und `--location`**, unter Beibehaltung des bisherigen Weiterleitungsverhaltens, von @jayhemnani9910 in [#554](https://github.com/D4Vinci/Scrapling/pull/554).
+- **Behoben: `scrapling extract fetch --ai-targeted` aktivierte die Werbeblockierung nicht wie dokumentiert**, von @postoso in [#527](https://github.com/D4Vinci/Scrapling/pull/527).
+
 ## [v0.5](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5) - 2026-10-17 {#v0.5}
 
 **Scrapling v0.5 verbessert fast alles: Abrufen, Parsen, Spider, Browser-Automatisierung, KI-Werkzeuge und Dokumentation in zehn Sprachen 🚀**

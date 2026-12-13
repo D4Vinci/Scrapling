@@ -39,8 +39,6 @@ nav:
   - 集成和迁移:
     - 集成 Scrapy: integrations/scrapy.md
     - 从 BeautifulSoup 迁移: tutorials/migrating_from_beautifulsoup.md
-- 教程:
-  - 免费替代 AI 数据提取服务: tutorials/replacing_ai.md
 - 开发:
   - API 参考:
     - Selector: api-reference/selector.md
@@ -79,6 +77,7 @@ plugins:
   mkdocstrings:
     locale: zh
 extra:
+  blog_label: 博客
   analytics:
     feedback:
       title: 这页内容有帮助吗？

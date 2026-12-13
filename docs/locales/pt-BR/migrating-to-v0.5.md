@@ -12,13 +12,18 @@ Este guia cobre as mudanças que você precisa verificar ao passar da **v0.4.15 
 | Se você usa... | O que mudar |
 | --- | --- |
 | `DynamicFetcher`, `DynamicSession` ou `AsyncDynamicSession` | Use a classe de navegação furtiva correspondente. |
+| `cdp_url` nas chamadas de navegador em Python | Use `RemoteSession` ou `AsyncRemoteSession`. |
+| `executable_path` no Python ou no MCP, ou `--executable-path` na linha de comando | Defina a variável de ambiente com o caminho absoluto do executável do navegador, por exemplo com `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
 | `capture_xhr` ou `response.captured_xhr` | Use uma sessão de navegador com `record_requests=True` e `session.network`. |
 | `keep_cdata` | Remova das configurações do parser e do fetcher. |
 | `scrapling extract stealthy-fetch` ou `stealthy_fetch()` do shell | Use `fetch` no lugar. |
 | Ferramentas MCP | Atualize os nomes das ferramentas, as chamadas de captura de tela e o tratamento da resposta de criação de sessão. |
-| `response.follow()` após um POST ou uma solicitação com parâmetros de consulta | Passe o método, a consulta e o corpo novamente quando precisar deles. |
+| `response.follow()` com opções de solicitação ou metadados herdados | Passe explicitamente as opções necessárias e os metadados selecionados. |
+| Fluxos em `data` ou `content`, ou objetos `multipart` | Prepare os bytes do corpo e passe-os por `content` com `Content-Type`. |
 | Checkpoints de rastreamento ou caches de respostas salvos | Inicie um novo rastreamento se suas solicitações usarem os dados de entrada da impressão digital que mudaram. |
 | `robots_txt_obey=True` | Trate as falhas ao obter robots.txt, que agora bloqueiam o rastreamento daquele domínio. |
+| `load_dom` ou páginas que precisam carregar todos os recursos | `load_dom` agora tem padrão `False` (`domcontentloaded`). Passe `load_dom=True` para esperar por `load` e `domcontentloaded`. |
+| Sites que esperam um cabeçalho `Referer` do Google | O referer automático do Google agora fica desativado por padrão em todos os fetchers. Passe `google_search=True` (navegador) ou `headers={"referer": "https://www.google.com/"}` (HTTP) se precisar. |
 
 ## Obtenção com navegador {#browser-fetching}
 
@@ -62,6 +67,40 @@ Isso muda o comportamento do navegador além do nome de importação. Revise as 
 
 Veja [Obtenção com navegador](fetching/stealthy.md) para conhecer as opções atuais.
 
+### Mova as conexões CDP para sessões remotas {#move-cdp-connections-to-remote-sessions}
+
+A v0.5.1 adiciona `RemoteSession` e `AsyncRemoteSession` para se conectar a um navegador Chromium já aberto pelo Chrome DevTools Protocol (CDP). Importe as classes de `scrapling.fetchers` e passe o endpoint HTTP ou WebSocket do navegador em `cdp_url`.
+
+`StealthyFetcher`, `StealthySession` e `AsyncStealthySession` não aceitam mais `cdp_url`. Mova as chamadas de navegador remoto para as novas classes de sessão, mesmo para uma única obtenção.
+
+**Antes:**
+
+```python
+from scrapling.fetchers import StealthySession
+
+with StealthySession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+**Agora:**
+
+```python
+from scrapling.fetchers import RemoteSession
+
+with RemoteSession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+Para código assíncrono, use `AsyncRemoteSession` com `async with` e `await session.fetch(...)`.
+
+- `new_context=True` é o padrão. Cria um contexto de navegador separado e fecha esse contexto ao encerrar a sessão.
+- Use `new_context=False` para reutilizar o contexto padrão existente e seu estado de login. Esse contexto e suas abas existentes ficam abertos ao encerrar a sessão. Scrapling fecha apenas as abas que cria.
+- Ao reutilizar um contexto, `useragent`, `locale`, `timezone_id`, `proxy`, `proxy_rotator` e `additional_args` são ignorados, incluindo o `proxy` por requisição. `cookies` e `init_script` afetam o contexto compartilhado.
+
+As novas classes herdam as opções e funcionalidades de `StealthySession` e `AsyncStealthySession`, incluindo a resolução de desafios do Cloudflare com `solve_cloudflare=True`, respeitando essas limitações de contexto. As opções de inicialização do navegador não se aplicam, e `real_chrome` não é aceito porque `cdp_url` seleciona o navegador.
+
+Veja [Sessões remotas](fetching/stealthy.md#3-cdp-connection) para mais exemplos e opções.
+
 ### Substitua a captura XHR pelo histórico de rede da sessão {#replace-xhr-capture-with-session-network-history}
 
 O parâmetro `capture_xhr` e o atributo `Response.captured_xhr` foram removidos. Remova o parâmetro mesmo quando seu valor for `None`. Uma obtenção avulsa não tem mais uma lista XHR anexada à resposta.
@@ -103,6 +142,12 @@ Há algumas diferenças importantes:
 - A leitura do histórico e o fechamento da sessão não aguardam as capturas pendentes. Espere os dados necessários antes de lê-los. O histórico em Python salvo continua disponível após fechar a sessão.
 
 Veja [Histórico de rede](fetching/stealthy.md#network-history) para conhecer os filtros e limites.
+
+### Revise o padrão de carregamento de `load_dom` {#review-load_dom-page-load-defaults}
+
+Antes da v0.5.4, os fetchers de navegador esperavam pelo estado `load` por padrão e depois por `domcontentloaded` quando `load_dom` estava ativado (`True` por padrão). Desde a v0.5.4, `load_dom` tem padrão `False` e os fetchers de navegador esperam apenas por `domcontentloaded` por padrão.
+
+A maioria dos sites vai carregar mais rápido e com menos erros de tempo limite. Se algum site passar a retornar conteúdo incompleto com suas configurações antigas, passe `load_dom=True` para restaurar a espera anterior por `load` e `domcontentloaded`.
 
 ## Configurações do parser {#parser-settings}
 
@@ -221,13 +266,13 @@ Veja o [guia MCP](ai/mcp-server.md) e a [referência da API](api-reference/mcp-s
 
 ## Spiders e solicitações HTTP {#spiders-and-http-requests}
 
-### Passe os dados da solicitação novamente ao seguir um link {#pass-request-data-again-when-following-a-link}
+### Passe as opções de solicitação e os metadados ao seguir um link {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` não copia mais `method`, `params`, `data`, `json`, `files` ou `multipart` da solicitação anterior. Também remove os cabeçalhos `Content-Length` herdados de `headers` e `extra_headers`.
+`response.follow()` agora cria um novo `Request`. Ele não copia mais as opções de busca da solicitação anterior nem mescla `response.meta`. Isso inclui cabeçalhos, cookies, autenticação, configurações de proxy, tempos limite, opções do navegador, método, parâmetros de consulta e corpo. A regra se aplica tanto a links do mesmo site quanto de outros sites.
 
-Um link seguido agora começa como uma solicitação GET simples, a menos que você passe os dados da solicitação explicitamente. Outras configurações compartilhadas, como a sessão, o proxy e os callbacks, ainda seguem as regras de herança existentes.
+Somente `sid`, `callback` e `priority` usam por padrão os valores da solicitação anexada quando passados como `""`, `None` e `None`, respectivamente. Um `priority=0` explícito substitui a prioridade da solicitação anterior. Os metadados começam vazios, e `dont_filter` usa `False` por padrão.
 
-Se seu código antigo dependia de dados POST herdados, troque:
+Ao seguir um link, a solicitação usa GET, a menos que você passe outro método. Se seu código antigo dependia de opções de solicitação ou metadados herdados, troque:
 
 ```python
 yield response.follow("/next")
@@ -236,10 +281,38 @@ yield response.follow("/next")
 por:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-Passe `params` explicitamente também quando a próxima solicitação precisar deles. Deixe o cliente HTTP calcular o novo `Content-Length`.
+Passe apenas as opções e os metadados de que a próxima solicitação precisa. Passe `params` explicitamente também quando necessário e deixe o cliente HTTP calcular `Content-Length`. As configurações compartilhadas da sessão e os cookies salvos continuam sendo aplicados.
+
+O fluxo de Referer continua ativado: o método define a URL da resposta atual como `Referer` e define `google_search=False`. Use `referer_flow=False` para impedir a adição desses valores; os padrões da sessão continuam sendo aplicados.
+
+Veja [Solicitações e respostas](spiders/requests-responses.md) para mais exemplos.
+
+### Prepare os corpos dos uploads antes de enviar {#prepare-upload-bodies-before-sending}
+
+Objetos de arquivo, `BytesIO` e iteradores passados por `data` ou `content` agora geram `TypeError`. Objetos `multipart` e a opção `files` também são rejeitados. Isso se aplica a `Fetcher`, `AsyncFetcher`, aos dois modos de `FetcherSession` e às solicitações dos spiders. Formulários comuns e `json` continuam funcionando.
+
+Primeiro leia ou codifique o corpo e depois passe seus bytes por `content` com o `Content-Type` correspondente:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+O corpo inteiro fica na memória. Prepare-o uma vez e reutilize-o nas solicitações repetidas para que o filtro de duplicatas e o cache usem a mesma impressão digital. Checkpoints antigos que contêm corpos em fluxo também geram `TypeError` ao serem carregados; inicie um novo rastreamento com corpos preparados.
+
+Veja [Upload de arquivos](fetching/static.md#file-uploads).
 
 ### Verifique as impressões digitais das solicitações e o estado de rastreamento salvo {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -272,9 +345,11 @@ O resultado fica em cache durante todo o rastreamento. Corrija o problema de ace
 
 Dados de formulários em dicionários agora expandem valores de listas e tuplas em chaves repetidas. Por exemplo, `data={"tag": ["a", "b"]}` envia `tag=a&tag=b`. Uma lista vazia não envia nenhuma entrada para essa chave. O cabeçalho padrão `Content-Type: application/x-www-form-urlencoded` é adicionado quando você não fornece um.
 
-Se precisar de outro formato de envio, passe uma string ou bytes codificados explicitamente. `json`, `content` bruto e uploads multipart mantêm seu próprio tratamento do corpo. Valores `None` **não são removidos** dos dados de formulários ou parâmetros de consulta; eles continuam como a string `None`.
+Se precisar de outro formato de envio, passe uma string ou bytes codificados explicitamente. `json` e `content` bruto mantêm seu próprio tratamento do corpo. Valores `None` **não são removidos** dos dados de formulários ou parâmetros de consulta; eles continuam como a string `None`.
 
 Os cabeçalhos HTTP de cada solicitação agora substituem os cabeçalhos da sessão sem diferenciar maiúsculas de minúsculas. Um cabeçalho de solicitação chamado `authorization` substitui o `Authorization` da sessão em vez de enviar ambos. Remova o código que compensava nomes de cabeçalhos duplicados.
+
+Desde a v0.5.4, os cabeçalhos `Referer` automáticos do Google ficam desativados por padrão em todos os fetchers (`google_search=False` nos fetchers de navegador, e `stealthy_headers` não adiciona mais um nos fetchers HTTP) para evitar bloqueios em alguns sites. Passe `google_search=True` nos fetchers de navegador ou `headers={"referer": "https://www.google.com/"}` nos fetchers HTTP se algum site precisar disso.
 
 Os valores JSON da CLI `{}`, `[]`, `false`, `0` e `""` agora são enviados em vez de descartados sem aviso. Além disso, `curl2fetcher()` agora aplica o agente de usuário de `-A` do curl e passa corretamente os proxies de `-x` como uma string de URL. Um cabeçalho explícito `-H 'User-Agent: ...'` do curl ainda tem prioridade sobre `-A`.
 

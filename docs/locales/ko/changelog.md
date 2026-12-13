@@ -7,6 +7,113 @@ description: "새 기능, 수정 사항, 호환성에 영향을 주는 변경 �
 
 [GitHub 릴리스](https://github.com/D4Vinci/Scrapling/releases)에서 가져온 Scrapling의 주요 변경 사항을 모두 모았습니다.
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**브라우저 상태 파일의 안전성을 높이고, 선택적 IP 검사와 Python 3.14 지원을 추가하며, 파싱과 크롤링 문제를 수정한 유지보수 릴리스입니다 🚀**
+
+### 🚀 새 기능과 사용 편의 개선 {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- 광고 차단과 요청 라우팅 로직을 새 라이브러리 [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1로 옮기고 다음과 같이 조정했습니다:
+
+    - **허용된 요청에도 기존 라우트 핸들러가 적용되도록 했습니다**. `continue()` 대신 `fallback()`을 사용하므로 브라우징 속도 저하도 막습니다.
+    - **광고 차단이 켜져 있을 때 내장 광고 목록에 있는 사이트를 열지 못하던 문제를 수정했습니다**. 이제 해당 사이트를 직접 방문할 수 있습니다. `blocked_domains`로 직접 차단한 도메인은 계속 차단됩니다.
+    - **요청 URL의 비공개 IP를 확인하는 선택적 검사를 추가했습니다**. 페처를 가져오거나 CLI를 시작하기 전에 `SCRAPLING_INTERNAL_REQUESTS=0`을 설정하세요. Python과 CLI에서는 기본적으로 꺼져 있고, MCP에서는 항상 켜져 있습니다. URL에 직접 쓰인 IP만 검사하며 DNS 조회는 하지 않습니다. 브라우저에서 검사하는 범위에도 제한이 있습니다. ([문서](fetching/choosing.md#internal-ip-checks) 참고)
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **브라우저 상태 파일을 하나의 폴더로 제한했습니다**. Python이나 MCP에서 상태를 저장하거나 불러올 때 `save_state("login.json")`처럼 `.json` 파일 이름을 전달하세요. 기존 파일을 `.scrapling_sessions/`로 옮기거나, 페처를 가져오거나 MCP를 시작하기 전에 `SCRAPLING_STATE_DIR`를 해당 파일이 있는 폴더로 설정하세요. ([문서](fetching/stealthy.md#save-and-load-session-state) 참고)
+
+- **Python 3.14 공식 지원을 선언했습니다**. @therealityreport의 [#593](https://github.com/D4Vinci/Scrapling/pull/593).
+
+### 🐛 버그 수정 {#v0.5.3-bug-fixes}
+
+- **인라인 요소 뒤에 있는 텍스트의 부모 요소가 잘못 반환되던 문제를 수정했습니다**. `.parent`는 이제 해당 텍스트를 포함하는 요소를 반환합니다. @Zacharon의 [#591](https://github.com/D4Vinci/Scrapling/pull/591). ([#590](https://github.com/D4Vinci/Scrapling/issues/590) 수정)
+- **URL에 이스케이프하지 않은 `&`가 있거나 XML 선언 앞에 공백이 있을 때 사이트맵을 건너뛰던 문제를 수정했습니다**. @leomattos7의 [#571](https://github.com/D4Vinci/Scrapling/pull/571).
+
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**여러 기능을 개선하고 버그와 보안 문제를 수정한 유지보수 릴리스입니다 🚀**
+
+!!! warning "주의"
+
+    **스파이더, HTTP 업로드, 사용자 지정 브라우저 경로에 호환성을 깨는 변경 사항이 세 가지 있습니다.** 업데이트하기 전에 [마이그레이션 가이드](migrating-to-v0.5.md#quick-migration-checklist)를 확인하세요.
+
+### ⚠️ 호환성에 영향을 주는 변경 사항 {#v0.5.2-breaking-changes}
+
+- **`response.follow()`는 새 요청을 만듭니다**. 같은 사이트 안에서 링크를 따라갈 때도 다음 페이지에 필요한 요청별 헤더, 쿠키, 프록시 설정, 메타데이터를 직접 전달하세요. 세션 ID, 콜백, 우선순위는 새 요청에 이어집니다. 공통 세션 설정과 저장된 쿠키도 계속 적용됩니다. [#558](https://github.com/D4Vinci/Scrapling/issues/558)을 수정했습니다.
+- **업로드할 본문은 보내기 전에 준비하세요**. HTTP 페처와 스파이더 요청은 이제 `data`나 `content`에 스트림을 전달하면 거부합니다. `files`와 `multipart` 옵션도 사용할 수 없습니다. 인코딩한 바이트를 `content`에 전달하고 그에 맞는 `Content-Type`을 지정하세요. 저장한 크롤링에 스트림 본문이 있다면 새 크롤링을 시작하세요. [업로드 마이그레이션 가이드](migrating-to-v0.5.md#prepare-upload-bodies-before-sending)
+- **사용자 지정 Chromium 실행 파일은 이제 `SCRAPLING_EXECUTABLE_PATH`로만 지정할 수 있습니다**. 이 환경 변수에 실행 파일의 절대 경로를 설정하세요. Python과 MCP의 `executable_path` 인수와 CLI의 `--executable-path` 플래그를 대체합니다. MCP 서버 운영자가 실행 파일을 지정하므로 클라이언트가 임의의 실행 파일을 선택할 위험을 막을 수 있습니다.
+
+### 🐛 버그 수정 {#v0.5.2-bug-fixes}
+
+- **상대 링크를 해석할 때 페이지의 `<base href>`를 사용합니다**. `urljoin()`, `response.follow()`, `LinkExtractor`는 기준 URL 자체가 상대 경로인 경우에도 그 URL을 기준으로 링크 주소를 구합니다. [#563](https://github.com/D4Vinci/Scrapling/issues/563)을 수정했습니다.
+- **가져온 페이지에서 요소를 저장하거나 다시 찾을 때 발생하던 문제를 수정했습니다**. 선택한 요소를 `response.save()` 또는 `response.relocate()`에 직접 전달할 수 있습니다. [#600](https://github.com/D4Vinci/Scrapling/issues/600)을 수정했습니다.
+- **스파이더가 본문의 바이트만 다른 두 POST 요청을 구분합니다**. 중복 요청을 걸러내거나 캐시를 조회할 때 HTTP 클라이언트가 전송을 위해 준비한 URL, 메서드, 본문을 사용합니다. 같은 폼 필드에 여러 값을 지정한 경우도 반영합니다.
+- **`LinkExtractor`가 웹 페이지에서 발견한 `file://` 링크를 건너뜁니다**. 따라서 스파이더가 페이지의 링크를 따라 로컬 파일에 접근하는 일을 막을 수 있습니다. 로컬 피드 URL은 여전히 직접 지정할 수 있습니다. @sirteggun의 [#542](https://github.com/D4Vinci/Scrapling/pull/542).
+- **서버가 압축하지 않은 내용을 gzip으로 표시할 때 사이트맵, XML, CSV 항목을 건너뛰던 문제를 수정했습니다**. 스파이더가 압축을 풀기 전에 응답 바이트를 확인합니다. @yetval의 [#565](https://github.com/D4Vinci/Scrapling/pull/565).
+- **AutoThrottle이 예전 형식의 `Retry-After` 날짜를 UTC로 해석합니다**. 이제 시스템 시간대에 따라 재시도 대기 시간이 달라지지 않습니다. @mschoi0411의 [#561](https://github.com/D4Vinci/Scrapling/pull/561).
+- **브라우저 페처의 IPv6 프록시 URL 처리를 수정했습니다**. Scrapling이 IPv6 주소를 감싸는 대괄호를 유지하므로 포트 번호가 있어도 없어도 프록시 URL이 작동합니다. @HEOJUNFO의 [#598](https://github.com/D4Vinci/Scrapling/pull/598).
+- **`scrapling install`이 Patchright에 필요한 Chromium 빌드를 다운로드합니다**. 업데이트 후 브라우저 실행 파일을 찾을 수 없다면 `scrapling install --force`를 실행하세요. @karasakalmt의 [#585](https://github.com/D4Vinci/Scrapling/pull/585).
+- **`uv`는 있지만 `pip`와 `pip3`는 없는 환경에서 OpenClaw가 Scrapling 스킬을 건너뛰던 문제를 수정했습니다**. @stealthybear의 [#586](https://github.com/D4Vinci/Scrapling/pull/586).
+- 모든 브라우저와 지문을 갱신했습니다. 업데이트 후 `scrapling install --force`를 실행해 적용하세요.
+
+### 문서 {#v0.5.2-docs}
+
+- **Scrapling 웹사이트에 블로그를 열었습니다**. 새 글에서는 제가 웹 스크래핑과 자동화에 Playwright MCP보다 Scrapling MCP를 선호하는 이유와 한 번의 호출로 여러 브라우저 동작을 이어서 실행하는 방법을 소개합니다. [블로그 보기](blog/index.md) · [글 읽기](blog/posts/why-scrapling-mcp.md)
+- **이제 프롬프트 하나로 Scrapling을 설정할 수 있습니다**. Codex, Claude Code 또는 셸을 사용할 수 있는 AI 에이전트에 붙여넣으세요. 에이전트가 브라우저 지원을 포함해 Scrapling을 설치하고, 공식 Agent Skill을 추가하고, MCP 서버에 연결합니다. [설정 프롬프트 복사](index.md#set-up-scrapling-with-your-ai-agent)
+
+## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
+
+**버전 숫자는 조금 바뀌었지만, 브라우저 기능은 크게 좋아졌습니다! 이 버전은 AI 에이전트가 움직임을 따라가며 드래그 앤 드롭을 제어하게 하고, 전용 원격 브라우저 세션을 추가하며, 파싱, 스파이더, 프록시, 셸의 문제를 수정합니다 🚀**
+
+!!! warning "주의"
+
+    **이 릴리스에는 원격 브라우저 연결의 호환성에 영향을 주는 변경 사항이 있습니다. 원격 브라우저에 연결하려면 이제 새로운 브라우저 세션 클래스가 필요합니다. 업데이트 전에 [원격 세션 마이그레이션 가이드](migrating-to-v0.5.md#move-cdp-connections-to-remote-sessions)를 확인하세요.**
+
+### 🚀 새 기능과 사용 편의 개선 {#v0.5.1-new-stuff-and-quality-of-life-changes}
+
+- **AI 에이전트가 움직임을 따라가고 마우스를 더 세밀하게 제어할 수 있습니다**([문서](ai/mcp-server.md) 참고):
+
+    - **움직이는 페이지를 관찰합니다**. 짧은 연속 이미지로 에이전트가 애니메이션, 움직이는 컨트롤, 스크린샷 한 장으로 놓칠 수 있는 변화를 이해할 수 있습니다.
+    - **드래그하고, 확인하고, 조정한 뒤 놓습니다**. 마우스 버튼을 누른 채 항목이나 슬라이더를 옮기고, 계속 누른 상태에서 페이지를 확인한 다음 위치를 조정하고 버튼을 놓을 수 있습니다. 왼쪽, 오른쪽, 가운데 버튼을 지원합니다.
+    - **로그인된 원격 브라우저를 재사용하거나 별도의 브라우저 컨텍스트로 시작합니다**. 에이전트가 작업에 맞는 세션을 선택할 수 있습니다.
+    - **도구 설명에 쓰는 토큰을 줄였습니다**. 설명을 짧게 하고 반복되는 지침을 줄였습니다.
+
+- **로그인 상태 재사용을 제어할 수 있는 전용 원격 브라우저 세션을 추가했습니다**. `RemoteSession`과 `AsyncRemoteSession`은 HTTP 또는 WebSocket CDP 엔드포인트를 통해 실행 중인 Chromium 브라우저에 연결합니다. Cloudflare 해결을 포함한 일반적인 스텔스 세션 기능을 지원합니다. 두 클래스 모두 대화형 셸에서도 사용할 수 있습니다([문서](fetching/stealthy.md#3-cdp-connection) 참고).
+
+    ```python
+    from scrapling.fetchers import RemoteSession
+
+    with RemoteSession(cdp_url="http://localhost:9222", new_context=False) as session:
+        page = session.fetch("https://example.com")
+    ```
+
+    - `new_context=False`는 브라우저의 기존 기본 컨텍스트와 로그인 상태를 재사용합니다. 해당 컨텍스트의 설정을 계속 사용하며, Scrapling이 연결을 끊어도 기존 탭은 열린 상태로 유지됩니다.
+    - 기본값인 `new_context=True`는 별도의 컨텍스트를 만들고 세션이 끝나면 닫습니다. 두 모드 모두 Scrapling이 직접 만든 탭을 사용합니다.
+
+- **스파이더의 로그 파일 인코딩을 선택할 수 있습니다**. `log_file_encoding="utf-8"`이나 다른 인코딩을 지정하세요. 기본값인 `None`은 Python의 기본 인코딩을 유지합니다([문서](spiders/advanced.md#logging) 참고).
+
+### 🐛 버그 수정 {#v0.5.1-bug-fixes}
+
+- **XPath 표현식이 값을 올바르게 반환합니다**. `string()`, `count()`, `boolean()`을 포함하며, 빈 문자열, 0, false도 기존 선택자 API로 가져올 수 있습니다. @jayhemnani9910의 [#552](https://github.com/D4Vinci/Scrapling/pull/552).
+- **루트 요소가 없는 HTML의 파싱을 수정했습니다**. 공백만 있는 입력, 주석만 있는 입력, doctype만 있는 입력을 포함합니다. @rushilnimbalker250의 [#536](https://github.com/D4Vinci/Scrapling/pull/536).
+- **기준 요소에 비교할 속성이 없을 때의 `find_similar(similarity_threshold=0)`를 수정했습니다**. @Master-Norna의 [#539](https://github.com/D4Vinci/Scrapling/pull/539).
+
+- **동시 요청이 같은 도메인에 접근할 때 robots.txt를 중복으로 가져오는 문제를 수정했습니다**. @RayenMlayeh의 [#538](https://github.com/D4Vinci/Scrapling/pull/538).
+- **개발용 캐시에 동시에 쓸 때 발생하는 임시 파일 충돌을 수정했습니다**. @xixihaha-ha의 [#546](https://github.com/D4Vinci/Scrapling/pull/546).
+- **잘못된 형식의 링크가 있어도 같은 페이지의 유효한 링크 추출이 멈추지 않습니다**. @dajiaohuang의 [#548](https://github.com/D4Vinci/Scrapling/pull/548).
+- **캐리지 리턴을 행 구분자로 사용하는 CSV 피드를 수정했습니다**. 따옴표로 묶인 필드 안의 줄바꿈은 유지합니다. @xunguangzlj-cloud의 [#551](https://github.com/D4Vinci/Scrapling/pull/551).
+- **잘리거나 손상된 gzip 피드는 이제 정상적인 경고 후 건너뛰기 경로로 처리합니다**. 사이트맵, XML 피드, CSV 피드 스파이더에 적용됩니다. @cangen185-sudo의 [#522](https://github.com/D4Vinci/Scrapling/pull/522).
+
+- **퍼센트 인코딩된 사용자 이름과 비밀번호를 사용하는 브라우저 프록시 인증을 수정했습니다**. @kevin9327의 [#545](https://github.com/D4Vinci/Scrapling/pull/545).
+- **세션 설정이나 컨텍스트 닫기가 실패할 때 브라우저 정리를 개선했습니다**. 직접 소유한 리소스는 해제하고, 빌려 쓰는 원격 컨텍스트는 열린 상태로 유지합니다.
+- **셸과 HTTP CLI의 쿠키 파싱에서 공백이나 따옴표가 있는 브라우저 쿠키 값과 그 뒤의 쿠키가 사라지지 않도록 했습니다**. @waw666waw666의 [#541](https://github.com/D4Vinci/Scrapling/pull/541). [#540](https://github.com/D4Vinci/Scrapling/issues/540)을 수정합니다.
+- **curl 변환에서 `-L`과 `--location`을 허용합니다**. 기존 리다이렉트 동작은 유지합니다. @jayhemnani9910의 [#554](https://github.com/D4Vinci/Scrapling/pull/554).
+- **`scrapling extract fetch --ai-targeted`가 문서에 나온 대로 광고 차단을 켜지 않던 문제를 수정했습니다**. @postoso의 [#527](https://github.com/D4Vinci/Scrapling/pull/527).
+
 ## [v0.5](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5) - 2026-10-17 {#v0.5}
 
 **Scrapling v0.5는 가져오기, 파싱, 스파이더, 브라우저 자동화, AI 도구, 10개 언어로 된 문서까지 거의 모든 부분을 개선한 릴리스입니다 🚀**

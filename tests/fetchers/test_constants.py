@@ -1,15 +1,8 @@
-from scrapling.engines.constants import EXTRA_RESOURCES, STEALTH_ARGS, HARMFUL_ARGS, DEFAULT_ARGS
+from scrapling.engines.constants import STEALTH_ARGS, HARMFUL_ARGS, DEFAULT_ARGS
 
 
 class TestConstants:
     """Test constant values"""
-
-    def test_default_disabled_resources(self):
-        """Test default disabled resources"""
-        assert "image" in EXTRA_RESOURCES
-        assert "font" in EXTRA_RESOURCES
-        assert "stylesheet" in EXTRA_RESOURCES
-        assert "media" in EXTRA_RESOURCES
 
     def test_harmful_default_args(self):
         """Test harmful default arguments"""

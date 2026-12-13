@@ -63,12 +63,12 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
     headless: bool = True
     disable_resources: bool = False
     network_idle: bool = False
-    load_dom: bool = True
+    load_dom: bool = False
     pierce_shadow: bool = False
     wait_selector: Optional[str] = None
     wait_selector_state: SelectorWaitStates = "attached"
     cookies: Sequence[SetCookieParam] | None = []
-    google_search: bool = True
+    google_search: bool = False
     wait: Seconds = 0
     timezone_id: str | None = ""
     page_action: Optional[Callable] = None
@@ -91,7 +91,6 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
     retry_delay: Seconds = 1
     record_requests: bool = False
     max_recorded_requests: Annotated[int, Meta(ge=1)] = 1000
-    executable_path: Optional[str] = None
     dns_over_https: bool = False
 
     def __post_init__(self):  # pragma: no cover
@@ -121,19 +120,6 @@ class PlaywrightConfig(Struct, kw_only=True, frozen=False, weakref=True):
             validation_msg = _is_invalid_file_path(self.init_script)
             if validation_msg:
                 raise ValueError(validation_msg)
-
-        if self.executable_path is not None:
-            validation_msg = _is_invalid_file_path(self.executable_path, "Browser executable")
-            if validation_msg:
-                raise ValueError(validation_msg)
-
-        if self.block_ads:
-            from scrapling.engines.toolbelt.ad_domains import AD_DOMAINS
-
-            if self.blocked_domains:
-                self.blocked_domains = self.blocked_domains | set(AD_DOMAINS)
-            else:
-                self.blocked_domains = set(AD_DOMAINS)
 
 
 class StealthConfig(PlaywrightConfig, kw_only=True, frozen=False, weakref=True):

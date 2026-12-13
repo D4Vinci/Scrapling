@@ -7,6 +7,113 @@ description: "Scrapling 各版本的发布说明，包括新功能、问题修�
 
 Scrapling 的所有重要变更，整理自 [GitHub 发布记录](https://github.com/D4Vinci/Scrapling/releases)。
 
+## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
+
+**这是一次维护更新，带来了更安全的浏览器状态文件、可选的 IP 检查、Python 3.14 支持，以及解析和爬取方面的问题修复 🚀**
+
+### 🚀 新功能与使用体验改进 {#v0.5.3-new-stuff-and-quality-of-life-changes}
+
+- 将广告拦截和请求路由逻辑移到了新库 [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.1，并在其中做了以下调整：
+
+    - **为允许通过的请求保留现有路由处理器**，使用 `fallback()` 代替 `continue()`，同时避免拖慢浏览。
+    - **修复了启用广告拦截时无法打开内置广告列表中网站的问题**。现在可以直接访问这些网站。通过 `blocked_domains` 显式屏蔽的域名仍会被拦截。
+    - **新增对请求 URL 中非公网 IP 的可选检查**。在导入获取器或启动 CLI 前设置 `SCRAPLING_INTERNAL_REQUESTS=0`。Python 和 CLI 默认关闭检查，MCP 则始终启用。检查只针对 URL 中直接写出的 IP，不查询 DNS，浏览器中的覆盖范围也有限。（参见[文档](fetching/choosing.md#internal-ip-checks)）
+
+        ```bash
+        export SCRAPLING_INTERNAL_REQUESTS=0
+        scrapling extract get "https://example.com" page.html
+        ```
+
+- **浏览器状态文件现在限定在同一个文件夹内**。在 Python 或 MCP 中保存或加载状态时，请传入 `.json` 文件名，例如 `save_state("login.json")`。将现有文件移到 `.scrapling_sessions/`，或在导入获取器或启动 MCP 前，将 `SCRAPLING_STATE_DIR` 设为这些文件所在的文件夹。（参见[文档](fetching/stealthy.md#save-and-load-session-state)）
+
+- **宣布正式支持 Python 3.14**，由 @therealityreport 在 [#593](https://github.com/D4Vinci/Scrapling/pull/593) 中贡献。
+
+### 🐛 问题修复 {#v0.5.3-bug-fixes}
+
+- **修复了内联元素后方文本的父元素不正确的问题**。`.parent` 现在会返回包含该文本的元素，由 @Zacharon 在 [#591](https://github.com/D4Vinci/Scrapling/pull/591) 中修复。（修复 [#590](https://github.com/D4Vinci/Scrapling/issues/590)）
+- **修复了 URL 中包含未转义的 `&` 或 XML 声明前有空白时，站点地图被跳过的问题**，由 @leomattos7 在 [#571](https://github.com/D4Vinci/Scrapling/pull/571) 中修复。
+
+## [v0.5.2](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.2) - 2026-11-29 {#v0.5.2}
+
+**这是一次维护更新，修复了多处问题，改进了多项功能，也带来了一些安全补丁 🚀**
+
+!!! warning "警告"
+
+    **本次更新有三项不兼容变更，涉及 Spider、HTTP 上传和自定义浏览器路径。** 更新前请查看[迁移指南](migrating-to-v0.5.md#quick-migration-checklist)。
+
+### ⚠️ 不兼容变更 {#v0.5.2-breaking-changes}
+
+- **`response.follow()` 现在会创建全新的请求**。即使跟进的是同一网站内的链接，也要显式传入下一个页面所需的请求级标头、Cookie、代理设置或元数据。会话 ID、回调函数和优先级仍会继承，共享会话设置和已保存的 Cookie 也会继续生效。修复 [#558](https://github.com/D4Vinci/Scrapling/issues/558)。
+- **请在发送前准备好上传的请求体**。HTTP 获取器和 Spider 请求不再接受传给 `data` 或 `content` 的流，也不再接受 `files` 和 `multipart` 选项。请将编码后的字节传入 `content`，并指定相应的 `Content-Type`。如果已保存的抓取任务包含流式请求体，请重新开始抓取。[上传迁移指南](migrating-to-v0.5.md#prepare-upload-bodies-before-sending)
+- **现在只能通过 `SCRAPLING_EXECUTABLE_PATH` 指定自定义 Chromium 可执行文件**。请将这个环境变量设为可执行文件的绝对路径。它取代了 Python 和 MCP 的 `executable_path` 参数以及 CLI 的 `--executable-path` 选项。如果你托管 MCP 服务器，现在可以自行决定服务器启动哪个可执行文件，避免客户端任意指定程序带来的风险。
+
+### 🐛 问题修复 {#v0.5.2-bug-fixes}
+
+- **解析相对链接时会使用页面的 `<base href>`**。`urljoin()`、`response.follow()` 和 `LinkExtractor` 都会根据基准 URL 解析链接，即使基准 URL 本身也是相对地址。修复 [#563](https://github.com/D4Vinci/Scrapling/issues/563)。
+- **修复了在抓取的页面上保存和重新定位元素的问题**。现在可以将选中的元素直接传给 `response.save()` 或 `response.relocate()`。修复 [#600](https://github.com/D4Vinci/Scrapling/issues/600)。
+- **即使两个 POST 请求只有原始请求体不同，Spider 也能区分它们**。请求去重和缓存查找现在使用 HTTP 客户端为发送准备的 URL、方法和请求体，也会考虑同一表单字段的多个值。
+- **`LinkExtractor` 会跳过在网页中发现的 `file://` 链接**，防止 Spider 顺着网页上的链接访问本地文件。你仍然可以自行提供本地数据源的 URL。感谢 @sirteggun 的贡献 [#542](https://github.com/D4Vinci/Scrapling/pull/542)。
+- **修复了服务器将未压缩的内容标记为 gzip 时，Spider 跳过站点地图、XML 和 CSV 条目的问题**。Spider 现在会在解压前检查响应的实际字节。感谢 @yetval 的贡献 [#565](https://github.com/D4Vinci/Scrapling/pull/565)。
+- **AutoThrottle 现在会将旧格式的 `Retry-After` 日期按 UTC 解析**，机器的时区不再影响重试前的等待时间。由 @mschoi0411 在 [#561](https://github.com/D4Vinci/Scrapling/pull/561) 中修复。
+- **修复了浏览器获取器对 IPv6 代理 URL 的处理**。Scrapling 会保留 IPv6 地址两侧的方括号，无论是否指定端口，代理 URL 都能正常使用。感谢 @HEOJUNFO 的贡献 [#598](https://github.com/D4Vinci/Scrapling/pull/598)。
+- **`scrapling install` 现在会下载 Patchright 所需的 Chromium 构建版本**。如果升级后找不到浏览器可执行文件，请运行 `scrapling install --force`。由 @karasakalmt 在 [#585](https://github.com/D4Vinci/Scrapling/pull/585) 中修复。
+- **修复了机器上装有 `uv` 但没有 `pip` 或 `pip3` 时，OpenClaw 跳过 Scrapling 技能的问题**。由 @stealthybear 在 [#586](https://github.com/D4Vinci/Scrapling/pull/586) 中修复。
+- 更新所有浏览器和指纹。更新后运行 `scrapling install --force` 以刷新它们。
+
+### 文档 {#v0.5.2-docs}
+
+- **Scrapling 网站开设了博客**。在新文章中，我解释了为什么在网页抓取和自动化任务中选择 Scrapling MCP 而非 Playwright MCP，也介绍了如何通过一次调用连续执行多个浏览器操作。[访问博客](blog/index.md) · [阅读文章](blog/posts/why-scrapling-mcp.md)
+- **现在只需一条提示词就能配置好 Scrapling**。将提示词粘贴到 Codex、Claude Code 或任何能使用 Shell 的 AI 智能体中。它会安装 Scrapling 及其浏览器支持组件，添加官方 Agent Skill，并连接 MCP 服务器。[复制配置提示词](index.md#set-up-scrapling-with-your-ai-agent)
+
+## [v0.5.1](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.1) - 2026-11-04 {#v0.5.1}
+
+**版本号小升级，浏览器能力大提升！此版本让 AI 智能体跟踪动态变化、控制拖放操作，新增专用远程浏览器会话，并修复了解析、Spider、代理和 Shell 中的多项问题 🚀**
+
+!!! warning "警告"
+
+    **此版本对远程浏览器连接引入了不兼容变更。连接远程浏览器现在需要使用新的浏览器会话类。更新前请查看[远程会话迁移指南](migrating-to-v0.5.md#move-cdp-connections-to-remote-sessions)。**
+
+### 🚀 新功能与使用体验改进 {#v0.5.1-new-stuff-and-quality-of-life-changes}
+
+- **AI 智能体现在可以跟踪动态变化，更精细地控制鼠标**（参见[文档](ai/mcp-server.md)）：
+
+    - **观察页面的运动过程**：通过一组短时连续图像，智能体可以理解动画、移动控件，以及单张截图可能遗漏的变化。
+    - **拖动、检查、调整，再放下**：按住鼠标按钮，移动项目或滑块，在保持按住的同时检查页面，然后调整位置并松开。支持左键、右键和中键。
+    - **复用已登录的远程浏览器**，或使用独立的浏览器上下文，让智能体选择适合当前任务的会话。
+    - **减少工具描述的 token 消耗**：缩短说明文字，减少重复指导。
+
+- **新增专用远程浏览器会话，可控制是否复用登录状态**。`RemoteSession` 和 `AsyncRemoteSession` 通过 HTTP 或 WebSocket CDP 端点连接到已运行的 Chromium 浏览器。它们支持常规隐身会话功能，包括 Cloudflare 验证处理。这两个类也可在交互式 Shell 中使用。（参见[文档](fetching/stealthy.md#3-cdp-connection)）
+
+    ```python
+    from scrapling.fetchers import RemoteSession
+
+    with RemoteSession(cdp_url="http://localhost:9222", new_context=False) as session:
+        page = session.fetch("https://example.com")
+    ```
+
+    - `new_context=False` 复用浏览器现有的默认上下文和登录状态。该上下文的设置继续生效，Scrapling 断开连接时，原有标签页保持打开。
+    - 默认的 `new_context=True` 会创建独立上下文，并在会话结束时关闭它。两种模式下，Scrapling 都使用自己创建的标签页。
+
+- **可选择 Spider 日志文件的编码**，设置 `log_file_encoding="utf-8"` 或其他编码即可。默认值 `None` 保留 Python 的默认编码。（参见[文档](spiders/advanced.md#logging)）
+
+### 🐛 问题修复 {#v0.5.1-bug-fixes}
+
+- **XPath 表达式现在能正确返回值**，包括 `string()`、`count()` 和 `boolean()`。空字符串、零和 false 也能通过常规选择器 API 获取。由 @jayhemnani9910 在 [#552](https://github.com/D4Vinci/Scrapling/pull/552) 中修复。
+- **修复了没有根元素的 HTML 的解析**，包括仅含空白、注释或 doctype 的输入。由 @rushilnimbalker250 在 [#536](https://github.com/D4Vinci/Scrapling/pull/536) 中修复。
+- **修复了参考元素没有可比较属性时的 `find_similar(similarity_threshold=0)`**。由 @Master-Norna 在 [#539](https://github.com/D4Vinci/Scrapling/pull/539) 中修复。
+
+- **修复了并发请求访问同一域名时重复获取 robots.txt 的问题**。由 @RayenMlayeh 在 [#538](https://github.com/D4Vinci/Scrapling/pull/538) 中修复。
+- **修复了并发写入开发缓存时的临时文件冲突**。由 @xixihaha-ha 在 [#546](https://github.com/D4Vinci/Scrapling/pull/546) 中修复。
+- **格式错误的链接不再中断同一页面中有效链接的提取**。由 @dajiaohuang 在 [#548](https://github.com/D4Vinci/Scrapling/pull/548) 中修复。
+- **修复了使用回车符作为行分隔符的 CSV 数据源**，同时保留引号内字段中的换行。由 @xunguangzlj-cloud 在 [#551](https://github.com/D4Vinci/Scrapling/pull/551) 中修复。
+- **被截断或损坏的 gzip 数据源现在会按正常流程发出警告并跳过**，适用于站点地图、XML 数据源和 CSV 数据源 Spider。由 @cangen185-sudo 在 [#522](https://github.com/D4Vinci/Scrapling/pull/522) 中修复。
+
+- **修复了用户名和密码包含百分号编码时的浏览器代理认证**。由 @kevin9327 在 [#545](https://github.com/D4Vinci/Scrapling/pull/545) 中修复。
+- **改进了会话设置或上下文关闭失败时的浏览器清理**，释放自身拥有的资源，同时保持借用的远程上下文打开。
+- **Shell 和 HTTP CLI 的 Cookie 解析不再丢弃含空格或引号的浏览器 Cookie 值，以及它们后面的 Cookie**。由 @waw666waw666 在 [#541](https://github.com/D4Vinci/Scrapling/pull/541) 中修复。解决 [#540](https://github.com/D4Vinci/Scrapling/issues/540)。
+- **curl 转换现在接受 `-L` 和 `--location`**，并保持原有的重定向行为。由 @jayhemnani9910 在 [#554](https://github.com/D4Vinci/Scrapling/pull/554) 中修复。
+- **修复了 `scrapling extract fetch --ai-targeted` 未按文档说明启用广告拦截的问题**。由 @postoso 在 [#527](https://github.com/D4Vinci/Scrapling/pull/527) 中修复。
+
 ## [v0.5](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5) - 2026-10-17 {#v0.5}
 
 **Scrapling v0.5 几乎全面升级：页面获取、解析、Spider、浏览器自动化、AI 工具，以及十种语言的文档 🚀**

@@ -7,6 +7,8 @@ description: "브라우저 모방, 쿠키, 프록시, 재사용 가능한 세션
 
 `Fetcher`는 고성능 라이브러리 `curl_cffi`를 사용해 빠르고 가벼운 HTTP 요청을 보냅니다. 탐지를 피하는 기능도 다양하게 제공합니다.
 
+비공인 IP를 차단하려면 [내부 IP 검사](choosing.md#internal-ip-checks)를 참고하세요.
+
 !!! success "사전 준비"
 
     1. [Fetcher 기초](../fetching/choosing.md)를 읽고 [Response 객체](../fetching/choosing.md#response-object)와 Fetcher를 고르는 방법을 알아두세요.
@@ -25,7 +27,7 @@ from scrapling.fetchers import Fetcher
 모든 요청 메서드에서 사용하는 공통 인수부터 살펴보겠습니다.
 
 - **url**: 대상 URL입니다.
-- **stealthy_headers**: 켜면 실제 브라우저의 헤더를 생성해 추가합니다. Google Referer 헤더도 설정합니다. 기본적으로 켜져 있습니다.
+- **stealthy_headers**: 켜면 실제 브라우저의 헤더를 생성해 추가합니다. 기본적으로 켜져 있습니다.
 - **follow_redirects**: 리디렉션을 제어합니다. **기본값은 `"safe"`**입니다. 리디렉션을 따르되 내부 또는 사설 IP로 가는 리디렉션은 차단해 SSRF를 방지합니다. `True`는 제한 없이 모두 따르고, `False`는 리디렉션을 모두 끕니다.
 - **timeout**: 각 요청의 완료를 기다리는 시간입니다. **기본값은 30초**입니다.
 - **retries**: 실패한 요청의 최대 시도 횟수이며 첫 번째 시도도 포함합니다. **기본값은 3**입니다.
@@ -49,7 +51,7 @@ from scrapling.fetchers import Fetcher
     2. 브라우저와 버전 목록은 인수 자동 완성에 표시되며 `curl_cffi`가 업데이트될 때 함께 갱신됩니다.<br/>
     3. `impersonate` 또는 `stealthy_headers`가 켜져 있으면 Fetcher가 해당 브라우저 버전에 맞는 실제 헤더를 자동 생성합니다.
 
-더 세밀하게 설정하려면 각 메서드가 직접 지원하지 않는 인수도 전달할 수 있습니다. `curl_cffi`가 지원하는 인수여야 합니다.
+스트림 본문과 `multipart`를 제외한 다른 `curl_cffi` 요청 옵션도 전달할 수 있습니다. 미리 준비한 바이트를 보내는 방법은 [파일 업로드](#file-uploads)를 참고하세요.
 
 ### 텍스트 인코딩 {#text-encoding}
 
@@ -176,6 +178,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### 파일 업로드 {#file-uploads}
+
+파일은 보내기 전에 읽으세요. `data`나 `content`에 파일 객체, `BytesIO`, 이터레이터를 전달하면 `TypeError`가 발생합니다. `multipart` 객체도 마찬가지입니다. 일반 폼 데이터와 `json`은 계속 사용할 수 있습니다.
+
+파일을 그대로 업로드하려면 파일의 바이트와 콘텐츠 유형을 보내세요.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+같은 인수를 `AsyncFetcher`, `FetcherSession`의 동기 및 비동기 모드, 스파이더 요청에서도 사용할 수 있습니다.
+
+업로드할 내용 전체가 메모리에 저장됩니다. 같은 요청을 반복할 때는 본문을 한 번 준비해서 재사용하세요. 그러면 중복 필터링과 캐시가 같은 지문을 사용할 수 있습니다.
 
 ## 세션 관리 {#session-management}
 

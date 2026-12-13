@@ -9,16 +9,21 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 
 ## Quick migration checklist {#quick-migration-checklist}
 
-| If you use... | What to change |
-| --- | --- |
-| `DynamicFetcher`, `DynamicSession`, or `AsyncDynamicSession` | Use the matching stealthy class. |
-| `capture_xhr` or `response.captured_xhr` | Use a browser session with `record_requests=True` and `session.network`. |
-| `keep_cdata` | Remove it from parser and fetcher settings. |
-| `scrapling extract stealthy-fetch` or the shell's `stealthy_fetch()` | Use `fetch` instead. |
-| MCP tools | Update tool names, screenshot calls, and session creation response handling. |
-| `response.follow()` after a POST or a request with query parameters | Pass the method, query, and body again when you need them. |
-| Saved crawl checkpoints or response caches | Start a fresh crawl when your requests use the changed fingerprint inputs. |
-| `robots_txt_obey=True` | Handle robots.txt fetch failures, which now block crawling for that domain. |
+| If you use...                                                        | What to change                                                               |
+|----------------------------------------------------------------------|------------------------------------------------------------------------------|
+| `DynamicFetcher`, `DynamicSession`, or `AsyncDynamicSession`         | Use the matching stealthy class.                                             |
+| `cdp_url` in Python browser calls                                    | Use `RemoteSession` or `AsyncRemoteSession`.                                 |
+| `executable_path` in Python or MCP, or `--executable-path` on the CLI | Set the environment variable to the absolute path of the browser executable, e.g. `export SCRAPLING_EXECUTABLE_PATH="/path/to/chromium"`. |
+| `capture_xhr` or `response.captured_xhr`                             | Use a browser session with `record_requests=True` and `session.network`.     |
+| `keep_cdata`                                                         | Remove it from parser and fetcher settings.                                  |
+| `scrapling extract stealthy-fetch` or the shell's `stealthy_fetch()` | Use `fetch` instead.                                                         |
+| MCP tools                                                            | Update tool names, screenshot calls, and session creation response handling. |
+| `response.follow()` with inherited request options or metadata       | Pass the needed options and selected metadata explicitly.                    |
+| Streams in `data` or `content`, or `multipart` objects                | Prepare body bytes and pass them through `content` with `Content-Type`.      |
+| Saved crawl checkpoints or response caches                           | Start a fresh crawl when your requests use the changed fingerprint inputs.   |
+| `robots_txt_obey=True`                                               | Handle robots.txt fetch failures, which now block crawling for that domain.  |
+| `load_dom` or pages that need full asset loading                     | `load_dom` now defaults to `False` (`domcontentloaded`). Pass `load_dom=True` to wait for `load` and `domcontentloaded`. |
+| Sites that expect a Google `Referer` header                          | Automatic Google referer is now disabled by default in all fetchers. Pass `google_search=True` (browser) or `headers={"referer": "https://www.google.com/"}` (HTTP) if needed. |
 
 ## Browser fetching {#browser-fetching}
 
@@ -26,13 +31,13 @@ This guide covers the changes you need to check when moving from **v0.4.15 to v0
 
 The plain Playwright browser backend has been removed. All browser fetching now uses the Patchright-based stealthy backend.
 
-| Removed API | Replacement |
-| --- | --- |
-| `scrapling.DynamicFetcher` | `scrapling.StealthyFetcher` |
-| `scrapling.fetchers.DynamicFetcher` | `scrapling.fetchers.StealthyFetcher` |
-| `scrapling.fetchers.chrome.PlayWrightFetcher` | `scrapling.fetchers.StealthyFetcher` |
-| `scrapling.fetchers.DynamicSession` | `scrapling.fetchers.StealthySession` |
-| `scrapling.fetchers.AsyncDynamicSession` | `scrapling.fetchers.AsyncStealthySession` |
+| Removed API                                   | Replacement                               |
+|-----------------------------------------------|-------------------------------------------|
+| `scrapling.DynamicFetcher`                    | `scrapling.StealthyFetcher`               |
+| `scrapling.fetchers.DynamicFetcher`           | `scrapling.fetchers.StealthyFetcher`      |
+| `scrapling.fetchers.chrome.PlayWrightFetcher` | `scrapling.fetchers.StealthyFetcher`      |
+| `scrapling.fetchers.DynamicSession`           | `scrapling.fetchers.StealthySession`      |
+| `scrapling.fetchers.AsyncDynamicSession`      | `scrapling.fetchers.AsyncStealthySession` |
 
 The `scrapling.fetchers.chrome` module and the private `_browsers._controllers` module are gone. Use the public imports above.
 
@@ -61,6 +66,40 @@ Patchright evaluates JavaScript in an isolated context by default. If a callback
 This changes the browser's behavior as well as its import name. Review your browser flags and fingerprint settings. Cloudflare solving still requires `solve_cloudflare=True`; it is not enabled by default. Also, `extra_flags` now adds to the built-in stealth flags instead of replacing them.
 
 See [Browser fetching](fetching/stealthy.md) for the current options.
+
+### Move CDP connections to remote sessions {#move-cdp-connections-to-remote-sessions}
+
+v0.5.1 adds `RemoteSession` and `AsyncRemoteSession` for connecting to an existing Chromium browser through the Chrome DevTools Protocol (CDP). Import them from `scrapling.fetchers` and pass the browser's HTTP or WebSocket endpoint as `cdp_url`.
+
+`StealthyFetcher`, `StealthySession`, and `AsyncStealthySession` no longer accept `cdp_url`. Move remote browser calls to the new session classes, even for a single fetch.
+
+**Before:**
+
+```python
+from scrapling.fetchers import StealthySession
+
+with StealthySession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+**Now:**
+
+```python
+from scrapling.fetchers import RemoteSession
+
+with RemoteSession(cdp_url="http://localhost:9222") as session:
+    page = session.fetch("https://example.com")
+```
+
+For async code, use `AsyncRemoteSession` with `async with` and `await session.fetch(...)`.
+
+- `new_context=True` is the default. It creates a separate browser context and closes it when the session ends.
+- Use `new_context=False` to reuse the existing default context and its login state. That context and its existing tabs stay open when the session ends. Scrapling closes only the tabs it creates.
+- When reusing a context, `useragent`, `locale`, `timezone_id`, `proxy`, `proxy_rotator`, and `additional_args` are ignored, including per-request `proxy`. `cookies` and `init_script` affect the shared context.
+
+The new classes inherit the options and features of `StealthySession` and `AsyncStealthySession`, including Cloudflare solving with `solve_cloudflare=True`, subject to these context limits. Browser launch options do not apply, and `real_chrome` is not accepted because `cdp_url` selects the browser.
+
+See [Remote sessions](fetching/stealthy.md#3-cdp-connection) for more examples and options.
 
 ### Replace XHR capture with session network history {#replace-xhr-capture-with-session-network-history}
 
@@ -103,6 +142,12 @@ There are a few important differences:
 - Reading history or closing the session does not wait for pending captures. Wait for the data you need before reading it. Saved Python history remains readable after session close.
 
 See [Network history](fetching/stealthy.md#network-history) for filters and limits.
+
+### Review `load_dom` page-load defaults {#review-load_dom-page-load-defaults}
+
+Before v0.5.4, browser fetchers waited for the `load` state by default, and then `domcontentloaded` when `load_dom` was enabled (`True` by default). Since v0.5.4, `load_dom` defaults to `False`, and browser fetchers wait only for `domcontentloaded` by default.
+
+Most sites will load faster with fewer timeout errors. If a site now returns incomplete content with your old settings, pass `load_dom=True` to restore the previous `load` and `domcontentloaded` wait.
 
 ## Parser settings {#parser-settings}
 
@@ -162,14 +207,14 @@ Update saved prompts, tool allowlists, wrappers, and MCP client tool definitions
 
 ### Update tool names and bulk calls {#update-tool-names-and-bulk-calls}
 
-| v0.4.15 tool | v0.5 replacement |
-| --- | --- |
-| `fetch`, `stealthy_fetch` | `browser_fetch_once` |
-| `open_session` | `browser_open` |
-| `session_fetch` | `browser_fetch` |
-| `screenshot` | `browser_screenshot` |
+| v0.4.15 tool                        | v0.5 replacement                                                                                 |
+|-------------------------------------|--------------------------------------------------------------------------------------------------|
+| `fetch`, `stealthy_fetch`           | `browser_fetch_once`                                                                             |
+| `open_session`                      | `browser_open`                                                                                   |
+| `session_fetch`                     | `browser_fetch`                                                                                  |
+| `screenshot`                        | `browser_screenshot`                                                                             |
 | `bulk_fetch`, `bulk_stealthy_fetch` | One `browser_fetch_once` call per URL, or repeated `browser_fetch` calls through an open session |
-| `bulk_get` | One `make_request` or `session_make_request` call per URL |
+| `bulk_get`                          | One `make_request` or `session_make_request` call per URL                                        |
 
 All bulk tools have been removed. Single-URL fetch tools return one `ResponseModel` with `status`, `content`, and `url`, not a list of responses. `content` itself is still a list of strings.
 
@@ -221,13 +266,13 @@ See the [MCP guide](ai/mcp-server.md) and [API reference](api-reference/mcp-serv
 
 ## Spiders and HTTP requests {#spiders-and-http-requests}
 
-### Pass request data again when following a link {#pass-request-data-again-when-following-a-link}
+### Pass request options and metadata when following a link {#pass-request-data-again-when-following-a-link}
 
-`response.follow()` no longer copies `method`, `params`, `data`, `json`, `files`, or `multipart` from the previous request. It also removes inherited `Content-Length` headers from `headers` and `extra_headers`.
+`response.follow()` now creates a fresh `Request`. It no longer copies the previous request's fetch options or merges `response.meta`. This includes headers, cookies, authentication, proxy settings, timeouts, browser options, method, query parameters, and body. The rule applies to both same-site and cross-site links.
 
-A followed link now starts as a plain GET unless you pass request data explicitly. Other shared settings, such as the session, proxy, and callbacks, still follow the existing inheritance rules.
+Only `sid`, `callback`, and `priority` default to the attached request's values when passed as `""`, `None`, and `None`, respectively. An explicit `priority=0` overrides the parent priority. Metadata starts empty, and `dont_filter` defaults to `False`.
 
-If your old code relied on inherited POST data, change:
+A followed link sends a GET unless you pass another method. If your old code relied on inherited request options or metadata, change:
 
 ```python
 yield response.follow("/next")
@@ -236,10 +281,38 @@ yield response.follow("/next")
 to:
 
 ```python
-yield response.follow("/next", method="POST", json={"page": 2})
+yield response.follow(
+    "/next",
+    method="POST",
+    json={"page": 2},
+    headers={"Accept-Language": "en"},
+    meta={"category": response.meta["category"]},
+)
 ```
 
-Pass `params` explicitly too when the next request needs them. Let the HTTP client calculate the new `Content-Length`.
+Pass only the options and metadata the next request needs. Pass `params` explicitly too when needed, and let the HTTP client calculate `Content-Length`. Shared session settings and stored cookies still apply.
+
+Referer flow remains enabled: the helper sets the current response URL as `Referer` and sets `google_search=False`. Use `referer_flow=False` to stop it from adding those values; session defaults still apply.
+
+See [Requests and responses](spiders/requests-responses.md) for more examples.
+
+### Prepare upload bodies before sending {#prepare-upload-bodies-before-sending}
+
+File objects, `BytesIO`, and iterators passed through `data` or `content` now raise `TypeError`. `multipart` objects and the `files` option are also rejected. This applies to `Fetcher`, `AsyncFetcher`, both modes of `FetcherSession`, and spider requests. Normal forms and `json` still work.
+
+Read or encode the body first, then pass its bytes through `content` with the matching `Content-Type`:
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+The full body is held in memory. Prepare it once and reuse it for repeated requests so duplicate filtering and caching use the same fingerprint. Old checkpoints that contain stream bodies also raise `TypeError` when loaded; start a fresh crawl with prepared bodies.
+
+See [File uploads](fetching/static.md#file-uploads).
 
 ### Check request fingerprints and saved crawl state {#check-request-fingerprints-and-saved-crawl-state}
 
@@ -272,9 +345,11 @@ The result is cached for the whole crawl. Fix the robots.txt access problem and 
 
 Dictionary form data now expands list and tuple values into repeated keys. For example, `data={"tag": ["a", "b"]}` sends `tag=a&tag=b`. An empty list sends no entry for that key. A default `Content-Type: application/x-www-form-urlencoded` is added when you have not supplied one.
 
-If you need a different wire format, pass an explicitly encoded string or bytes. `json`, raw `content`, and multipart uploads keep their own body handling. `None` values are **not dropped** from form data or query parameters; they remain the string `None`.
+If you need a different wire format, pass an explicitly encoded string or bytes. `json` and raw `content` keep their own body handling. `None` values are **not dropped** from form data or query parameters; they remain the string `None`.
 
 Per-request HTTP headers now override session headers regardless of letter case. A request header named `authorization` replaces the session's `Authorization` instead of sending both. Remove code that worked around duplicate header names.
+
+Since v0.5.4, automatic Google `Referer` headers are disabled by default across all fetchers (`google_search=False` in browser fetchers, and `stealthy_headers` no longer adds one in HTTP fetchers) to avoid blocks on some sites. Pass `google_search=True` in browser fetchers or `headers={"referer": "https://www.google.com/"}` in HTTP fetchers if a site needs it.
 
 CLI JSON values `{}`, `[]`, `false`, `0`, and `""` are now sent instead of silently dropped. Also, `curl2fetcher()` now applies curl's `-A` user agent and correctly passes `-x` proxies as a URL string. An explicit curl `-H 'User-Agent: ...'` still takes priority over `-A`.
 

@@ -39,8 +39,6 @@ nav:
   - 연동과 전환:
     - Scrapy 연동: integrations/scrapy.md
     - BeautifulSoup에서 옮기기: tutorials/migrating_from_beautifulsoup.md
-- 따라 하기:
-  - AI 스크래핑 서비스의 무료 대안: tutorials/replacing_ai.md
 - 개발:
   - API 참고 문서:
     - Selector: api-reference/selector.md
@@ -79,6 +77,7 @@ plugins:
   mkdocstrings:
     locale: ko
 extra:
+  blog_label: 블로그
   analytics:
     feedback:
       title: 이 페이지가 도움이 되었나요?
