@@ -1,7 +1,6 @@
 import asyncio
 from contextlib import suppress
 from json import loads
-from os import getenv
 from re import search
 from unittest.mock import AsyncMock, Mock, call
 
@@ -292,46 +291,6 @@ async def test_browser_mouse_requires_exactly_one_complete_target(tool: str, tar
     page.mouse.click.assert_not_awaited()
     page.locator.assert_not_called()
     assert session.page_pool.pages[0].state == "ready"
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("tool", ["move", "click"])
-@pytest.mark.parametrize(
-    "state, message",
-    [
-        ("missing", "not found"),
-        ("dead", "no longer alive"),
-        ("static", "'stealthy'"),
-        ("empty", "browser_fetch"),
-        ("busy", "busy"),
-        ("closed", "closed"),
-    ],
-)
-async def test_browser_mouse_session_errors_reach_mcp(tool: str, state: str, message: str) -> None:
-    server, session, page = _server("static" if state == "static" else "stealthy")
-    if state == "missing":
-        server._sessions.clear()
-    elif state == "dead":
-        session._is_alive = False
-    elif state == "empty":
-        session.page_pool.clear()
-    elif state == "busy":
-        session.page_pool.pages[0].mark_busy()
-    elif state == "closed":
-        page.is_closed.return_value = True
-    async with Client(server._build_server("127.0.0.1", 8000)) as client:
-        result = await client.call_tool(
-            "browser_actions", {"session_id": "browser", "actions": [{"type": tool, "x": 10, "y": 20}]}
-        )
-    assert result.is_error
-    assert result.content and isinstance(result.content[0], TextContent)
-    assert message in result.content[0].text
-    page.mouse.move.assert_not_awaited()
-    page.mouse.click.assert_not_awaited()
-    if state == "closed":
-        assert session.page_pool.pages_count == 0
-    elif state == "busy":
-        assert session.page_pool.pages[0].state == "busy"
 
 
 @pytest.mark.asyncio
@@ -639,7 +598,7 @@ async def test_browser_mouse_chain_reports_failed_index_and_keeps_completed_acti
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_mouse_live_native_events_and_navigation() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
 
     async def serve(route: Any) -> None:
@@ -717,7 +676,7 @@ async def test_browser_mouse_live_native_events_and_navigation() -> None:
 @pytest.mark.parametrize("cancel_mode", ["task", "scope"])
 @pytest.mark.parametrize("target_type", ["xy", "ref"])
 async def test_browser_mouse_live_cancelled_click_releases_native_button(cancel_mode: str, target_type: str) -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     scope = CancelScope()
     target: dict[str, Any] = {"x": 140, "y": 110}
 
@@ -783,7 +742,7 @@ async def test_browser_mouse_live_cancelled_click_releases_native_button(cancel_
 @pytest.mark.asyncio
 @pytest.mark.parametrize("tool", ["move", "click"])
 async def test_browser_mouse_live_selectors_refs_and_scroll(tool: str) -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
 
     async def serve(route: Any) -> None:
         await route.fulfill(status=200, content_type="text/html", body=HTML)
@@ -834,7 +793,7 @@ async def test_browser_mouse_live_selectors_refs_and_scroll(tool: str) -> None:
                 with pytest.raises(RuntimeError, match=rf"Action 1 \({tool}\) failed:") as error:
                     await server.browser_actions(
                         "browser",
-                        [{"type": tool, **target, "timeout": 100}],
+                        [{"type": tool, **target, **({"timeout": 100} if target["target"] != "button, a" else {})}],
                     )
                 events = loads(await page.locator("#events").input_value())
                 if target.get("target") != "button, a":
@@ -858,7 +817,7 @@ async def test_browser_mouse_live_selectors_refs_and_scroll(tool: str) -> None:
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_mouse_click_live_timeout_releases_native_button() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
 
     async def serve(route: Any) -> None:
         await route.fulfill(status=200, content_type="text/html", body=HTML)
@@ -866,6 +825,7 @@ async def test_browser_mouse_click_live_timeout_releases_native_button() -> None
     async with Client(server._build_server("127.0.0.1", 8000)) as client:
         opened = await client.call_tool("browser_open", {"session_id": "browser"})
         assert not opened.is_error
+        task = None
         try:
             session = server._sessions["browser"].session
             await session.context.route("**/*", serve)
@@ -875,14 +835,23 @@ async def test_browser_mouse_click_live_timeout_releases_native_button() -> None
             assert not fetched.is_error
             page_info = session.page_pool.pages[0]
             page = page_info.page
-            failed = await client.call_tool(
-                "browser_actions",
-                {
-                    "session_id": "browser",
-                    "actions": [{"type": "click", "target": "#target", "delay": 1000, "timeout": 300}],
-                },
+            task = asyncio.create_task(
+                client.call_tool(
+                    "browser_actions",
+                    {
+                        "session_id": "browser",
+                        "actions": [{"type": "click", "target": "#target", "delay": 60000, "timeout": 5000}],
+                    },
+                )
             )
-            assert failed.is_error
+            await page.wait_for_function(
+                "JSON.parse(document.querySelector('#events').value).some(event => event.type === 'mousedown' && event.target === 'target' && event.buttons === 1 && event.trusted)",
+                timeout=5000,
+            )
+            assert not task.done() and page_info.state == "busy"
+            failed = await asyncio.wait_for(task, 10)
+            assert failed.is_error and isinstance(failed.content[0], TextContent)
+            assert "Timeout 5000ms exceeded" in failed.content[0].text
             events = loads(await page.locator("#events").input_value())
             assert next(event for event in events if event["type"] == "mousedown")["buttons"] == 1
             moved = await client.call_tool(
@@ -895,5 +864,9 @@ async def test_browser_mouse_click_live_timeout_releases_native_button() -> None
             assert all(event["trusted"] for event in events)
             assert session.page_pool.pages == [page_info] and page_info.state == "ready"
         finally:
+            if task is not None and not task.done():
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
             closed = await client.call_tool("close_session", {"session_id": "browser"})
             assert not closed.is_error

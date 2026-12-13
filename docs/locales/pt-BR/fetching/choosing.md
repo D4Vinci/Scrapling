@@ -33,6 +33,12 @@ Esta tabela ajuda você a comparar e escolher:
 
 Veremos cada ferramenta em detalhes nas próximas páginas.
 
+## Verificações de IPs internos {#internal-ip-checks}
+
+Defina `SCRAPLING_INTERNAL_REQUESTS=0` antes de importar os fetchers para bloquear IPs não públicos nas URLs das solicitações. `1` ou a variável não definida desativa as verificações. O MCP sempre as ativa.
+
+Só são verificados IPs escritos nas URLs, sem consultas DNS ou conexões para testar o destino. No navegador, só são cobertas solicitações interceptadas, exceto redirecionamentos, primeiras solicitações de pop-ups e tráfego de Service Worker. `follow_redirects` não muda.
+
 ## Configurar o analisador em todos os fetchers {#parser-configuration-in-all-fetchers}
 Todos os fetchers são importados da mesma forma:
 ```python

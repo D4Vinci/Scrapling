@@ -7,6 +7,8 @@ description: "Envía solicitudes HTTP síncronas o asíncronas con imitación de
 
 `Fetcher` envía solicitudes HTTP rápidas y ligeras mediante `curl_cffi`, una biblioteca de alto rendimiento con muchas opciones para evitar la detección.
 
+Para bloquear las IP no públicas, consulta [Comprobación de direcciones IP internas](choosing.md#internal-ip-checks).
+
 !!! success "Antes de empezar"
 
     1. Lee [Conceptos básicos de las herramientas de descarga](../fetching/choosing.md) para saber qué es [Response](../fetching/choosing.md#response-object) y qué herramienta elegir.
@@ -25,7 +27,7 @@ Consulta cómo configurar el analizador [aquí](choosing.md#parser-configuration
 Todos los métodos de solicitud comparten estos argumentos:
 
 - **url**: URL de destino.
-- **stealthy_headers**: genera y añade cabeceras de un navegador real, incluido un referer de Google. Está activado por defecto.
+- **stealthy_headers**: genera y añade cabeceras de un navegador real. Está activado por defecto.
 - **follow_redirects**: controla las redirecciones. **Por defecto es `"safe"`**: las sigue, pero rechaza las que apuntan a IP internas o privadas para proteger contra SSRF. Usa `True` para seguirlas sin restricciones, o `False` para desactivarlas.
 - **timeout**: segundos de espera máxima para completar cada solicitud. **Por defecto, 30 segundos**.
 - **retries**: número máximo de intentos si una solicitud falla, incluido el primero. **Por defecto, 3**.
@@ -49,7 +51,7 @@ Todos los métodos de solicitud comparten estos argumentos:
     2. Los navegadores y sus versiones aparecen en el autocompletado del argumento y se renuevan con cada actualización de `curl_cffi`.<br/>
     3. Si activas `impersonate` o `stealthy_headers`, las herramientas generan cabeceras reales que coinciden con la versión del navegador usada.
 
-Para ajustar más opciones, puedes pasar a cualquier método otros argumentos que admita `curl_cffi` y que el método no gestione ya.
+Puedes pasar otras opciones de solicitud de `curl_cffi`, excepto cuerpos en forma de flujo y `multipart`. Consulta [Carga de archivos](#file-uploads) para enviar bytes preparados.
 
 ### Codificación del texto {#text-encoding}
 
@@ -176,6 +178,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### Carga de archivos {#file-uploads}
+
+Lee los archivos antes de enviarlos. Los objetos de archivo, `BytesIO` y los iteradores pasados mediante `data` o `content` generan `TypeError`, al igual que los objetos `multipart`. Los datos de formulario normales y `json` siguen funcionando.
+
+Para cargar un archivo sin procesar, envía sus bytes con el tipo de contenido correspondiente.
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+Los mismos argumentos funcionan con `AsyncFetcher`, ambos modos de `FetcherSession` y las solicitudes de los spiders.
+
+Todo el contenido de la carga se guarda en memoria. Prepara el cuerpo una vez y reutilízalo en las solicitudes repetidas para que el filtro de duplicados y la caché puedan usar la misma huella.
 
 ## Gestión de sesiones {#session-management}
 

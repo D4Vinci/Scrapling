@@ -115,14 +115,12 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://hypersolutions.co/?utm_source=github&utm_medium=readme&utm_campaign=scrapling" target="_blank" title="Bot Protection Bypass API for Akamai, DataDome, Incapsula & Kasada">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/HyperSolutions.png">
+      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank" title="Unlock the Power of Social Media Data & AI">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TikHub.jpg">
       </a>
     </td>
-    <td> Scrapling справляется с Cloudflare Turnstile. Для обхода защиты корпоративного уровня
-      <a href="https://hypersolutions.co?utm_source=github&utm_medium=readme&utm_campaign=scrapling">
-        <b>Hyper Solutions</b>
-      </a> предоставляет API для получения действительных antibot-токенов для <b>Akamai</b>, <b>DataDome</b>, <b>Kasada</b> и <b>Incapsula</b>. Достаточно простых вызовов API. Автоматизация браузера не нужна.
+    <td>
+      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank">TikHub.io</a> предоставляет более 900 стабильных API на 16+ платформах, включая TikTok, X, YouTube и Instagram, с доступом к более чем 40 млн наборов данных. <br /> Также предлагает <a href="https://ai.tikhub.io/?ref=KarimShoair" target="_blank">AI-модели со скидкой</a> - Claude, GPT, GEMINI и другие со скидкой до 71%.
     </td>
   </tr>
   <tr>
@@ -140,12 +138,12 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank" title="Unlock the Power of Social Media Data & AI">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TikHub.jpg">
+      <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
       </a>
     </td>
     <td>
-      <a href="https://tikhub.io/?utm_source=github.com/D4Vinci/Scrapling&utm_medium=marketing_social&utm_campaign=retargeting&utm_content=carousel_ad" target="_blank">TikHub.io</a> предоставляет более 900 стабильных API на 16+ платформах, включая TikTok, X, YouTube и Instagram, с доступом к более чем 40 млн наборов данных. <br /> Также предлагает <a href="https://ai.tikhub.io/?ref=KarimShoair" target="_blank">AI-модели со скидкой</a> - Claude, GPT, GEMINI и другие со скидкой до 71%.
+    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: веб-поиск и загрузка страниц для ИИ-агентов. Успешность 99,8% на 100 сайтах с защитой от ботов, первое место среди 17 API в собственном сравнительном тесте String.
     </td>
   </tr>
   <tr>
@@ -170,16 +168,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://proxylane.dev/scrapling?utm_source=scrapling&utm_medium=affiliate&utm_campaign=scrapling_platinum_202609&utm_content=github_readme" target="_blank" title="90% fewer CAPTCHAs on your Scrapling runs.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxylane.png">
-      </a>
-    </td>
-    <td>
-    <a href="https://proxylane.dev/scrapling?utm_source=scrapling&utm_medium=affiliate&utm_campaign=scrapling_platinum_202609&utm_content=github_readme" target="_blank">ProxyLane</a>: На 90% меньше CAPTCHA при работе со Scrapling. 28 млн реальных домашних P2P-устройств, 98,7% чистых IP-адресов, 195 стран. Выбор города/ISP/почтового индекса, сессии с постоянным или сменяемым IP, трафик без срока действия. Попробуйте 350 МБ за $1.95. Код <strong>SCRAPEANDTAKE</strong>: <em>скидка 25%</em>.
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://www.lundproxy.com/unlimited-residential-bandwidth.html?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=banner" target="_blank" title="Unlimited residential traffic, sized only by bandwidth.">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/lundproxy.png">
       </a>
@@ -200,12 +188,12 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank" title="hCaptcha solver as an API.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/Nonecap.png">
+      <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
       </a>
     </td>
     <td>
-    hCaptcha при работе со Scrapling? <a href="https://nonecap.com/solutions/scrapling/?ref=scrapling" target="_blank">NoneCap</a> возвращает действительные токены hCaptcha через единый API, в том числе для ключей сайтов Enterprise. 1 300 бесплатных кредитов при регистрации.
+    <a href="https://www.goproxies.com/" target="_blank">GoProxies</a> обеспечивает ваши проекты более чем 80 млн резидентных IP-адресов в более чем 200 локациях, предлагая быстрые и надёжные соединения, точный геотаргетинг и гибкие тарифы для компаний любого размера.
     </td>
   </tr>
   <tr>
@@ -220,7 +208,7 @@ result.items.to_json("quotes.json")
   </tr>
 </table>
 
-<i><sub>Хотите разместить здесь свою рекламу? Нажмите [здесь](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=586646)</sub></i>
+<i><sub>Хотите разместить здесь свою рекламу? Нажмите [здесь](https://github.com/sponsors/D4Vinci/sponsorships?tier_id=690180)</sub></i>
 # Спонсоры
 
 <!-- sponsors -->
@@ -229,11 +217,10 @@ result.items.to_json("quotes.json")
 
 <br/>
 
-<a href="https://serpapi.com/?utm_source=scrapling" target="_blank" title="Scrape Google and other search engines with SerpApi"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/SerpApi.png"></a>
+<a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
 <a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
-<a href="https://singaporemobileproxy.com/?utm_source=scrapling&utm_medium=sponsor&utm_campaign=paid_test_q4" target="_blank" title="Dedicated 4G/5G mobile proxies on real Singapore SIMs"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/SingaporeMobileProxy.png"></a>
 <a href="http://olostep.com/" target="_blank" title="Web Data Infrastructure for AI"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/olostep.png"></a>
 
 
@@ -269,7 +256,7 @@ result.items.to_json("quotes.json")
 - **Смена прокси**: `ProxyRotator` перебирает прокси по кругу или по вашим правилам во всех типах сессий. Для отдельного запроса можно указать другой прокси.
 - **Блокировка доменов и рекламы**: блокируйте запросы к выбранным доменам и их поддоменам. В браузерных Fetcher можно включить блокировку рекламы, которая охватывает около 3 500 рекламных и отслеживающих доменов.
 - **Защита от утечек DNS**: включите DNS-over-HTTPS, чтобы отправлять DNS-запросы через DoH от Cloudflare и не допускать утечек DNS при работе с прокси.
-- **Удалённые браузеры**: подключайтесь к уже запущенному браузеру через CDP с помощью `cdp_url`. Браузер может работать на том же компьютере, другом сервере или у провайдера браузерных услуг. Параметр `executable_path` позволяет указать собственную сборку Chromium для любого браузерного Fetcher.
+- **Удалённые браузеры**: подключайтесь к уже запущенному браузеру через CDP с помощью `cdp_url`. Браузер может работать на том же компьютере, другом сервере или у провайдера браузерных услуг. Переменная окружения `SCRAPLING_EXECUTABLE_PATH` позволяет указать собственную сборку Chromium для любого браузерного Fetcher.
 - **Запись фоновых API-ответов**: включите `record_requests=True` в браузерной сессии, затем ищите сохранённые ответы через `session.network.search(limit=None)`. Читайте API-данные и HTTP-ошибки от разных загрузок страниц без повторной отправки запросов. История имеет ограниченный размер и сохраняет текстовые тела ответов.
 - **Асинхронная работа**: все Fetcher поддерживают асинхронные вызовы. Есть и отдельные классы асинхронных сессий.
 
@@ -304,6 +291,87 @@ result.items.to_json("quotes.json")
 - 📘 **Полные аннотации типов**: удобная работа в редакторе и автодополнение. При каждом изменении весь код автоматически проверяется **PyRight** и **MyPy**.
 - 🔋 **Готовый образ Docker**: с каждым выпуском автоматически собирается и публикуется образ со всеми браузерами.
 
+## Установка
+
+Для Scrapling нужен Python 3.10 или новее:
+
+```bash
+pip install scrapling
+```
+
+> [!IMPORTANT]
+> Эта команда устанавливает только парсер и его зависимости. Fetcher и инструменты командной строки в неё не входят. Поэтому импорт из `scrapling.fetchers` или `scrapling.spiders`, как в примерах ниже, вызовет `ModuleNotFoundError`. Чтобы использовать Fetcher или Spider, сначала установите зависимости для загрузки страниц, как показано ниже.
+
+### Настройка Scrapling с помощью ИИ-агента
+
+Вставьте этот запрос в чат Claude Code, Codex, Hermes, Openclaw или любого другого агента с доступом к командной оболочке:
+
+```text
+Установи пакет scrapling[ai] со страницы https://pypi.org/project/scrapling/
+в виртуальное окружение этого проекта. Выполни `scrapling install` для
+поддержки браузеров.
+
+Скачай официальный ZIP-архив навыка и распакуй его в каталог навыков
+этого агента.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Укажи в настройках MCP этого агента полный путь к scrapling-mcp из этого
+окружения. Вызови инструмент list_sessions сервера Scrapling, чтобы проверить
+соединение. Сообщи результат или скажи, нужно ли мне перезапустить приложение.
+```
+
+Агент установит Scrapling, его навык (Agent Skill) и MCP-сервер.
+
+### Дополнительные зависимости
+
+1. Для Fetcher, их классов и дополнительных функций ниже установите зависимости для загрузки страниц и браузеров:
+    ```bash
+    pip install "scrapling[fetchers]"
+
+    scrapling install           # normal install
+    scrapling install  --force  # force reinstall
+    ```
+
+    Команда загрузит все браузеры, нужные системные пакеты и средства изменения отпечатков браузера.
+
+    Вместо команды можно запустить установку из кода:
+    ```python
+    from scrapling.cli import install
+
+    install([], standalone_mode=False)          # normal install
+    install(["--force"], standalone_mode=False) # force reinstall
+    ```
+
+2. Дополнительные возможности:
+   - MCP-сервер:
+       ```bash
+       pip install "scrapling[ai]"
+       ```
+   - Зависимости для [создания RAG-систем](https://scrapling.readthedocs.io/ru/latest/ai/building-rag-systems.html):
+       ```bash
+       pip install "scrapling[rag]"
+       ```
+   - Интерактивная оболочка и команда `extract`:
+       ```bash
+       pip install "scrapling[shell]"
+       ```
+   - Все возможности:
+       ```bash
+       pip install "scrapling[all]"
+       ```
+   Выполните `scrapling install`, если нужны браузерные Fetcher. Для HTTP-запросов устанавливать браузер не нужно.
+
+### Docker
+Образ Docker со всеми дополнениями и браузерами можно скачать из DockerHub:
+```bash
+docker pull pyd4vinci/scrapling
+```
+Или из реестра GitHub:
+```bash
+docker pull ghcr.io/d4vinci/scrapling:latest
+```
+Образ автоматически собирается и публикуется через GitHub Actions из основной ветки репозитория.
+
 ## Начало работы
 
 Вот несколько примеров того, что умеет Scrapling.
@@ -326,7 +394,7 @@ quotes = page.css('.quote .text::text').getall()
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Держите браузер открытым, пока не закончите
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # Или используйте стиль одноразового запроса - открывает браузер для этого запроса, затем закрывает его после завершения
@@ -338,7 +406,7 @@ data = page.css('#padded_content a').getall()
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # Держите браузер открытым, пока не закончите
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # XPath-селектор, если вы предпочитаете его
 
 # Или используйте стиль одноразового запроса - открывает браузер для этого запроса, затем закрывает его после завершения
@@ -517,67 +585,6 @@ Scrapling не только мощный, но и очень быстрый. С�
 
 
 > Результаты усреднены по более чем 100 запускам. Методика приведена в [benchmarks.py](https://github.com/D4Vinci/Scrapling/blob/main/benchmarks.py).
-
-## Установка
-
-Для Scrapling нужен Python 3.10 или новее:
-
-```bash
-pip install scrapling
-```
-
-> [!IMPORTANT]
-> Эта команда устанавливает только парсер и его зависимости. Fetcher и инструменты командной строки в неё не входят. Поэтому импорт из `scrapling.fetchers` или `scrapling.spiders`, как в примерах выше, вызовет `ModuleNotFoundError`. Чтобы использовать Fetcher или Spider, сначала установите зависимости для загрузки страниц, как показано ниже.
-
-### Дополнительные зависимости
-
-1. Для Fetcher, их классов и дополнительных функций ниже установите зависимости для загрузки страниц и браузеров:
-    ```bash
-    pip install "scrapling[fetchers]"
-
-    scrapling install           # normal install
-    scrapling install  --force  # force reinstall
-    ```
-
-    Команда загрузит все браузеры, нужные системные пакеты и средства изменения отпечатков браузера.
-
-    Вместо команды можно запустить установку из кода:
-    ```python
-    from scrapling.cli import install
-
-    install([], standalone_mode=False)          # normal install
-    install(["--force"], standalone_mode=False) # force reinstall
-    ```
-
-2. Дополнительные возможности:
-   - MCP-сервер:
-       ```bash
-       pip install "scrapling[ai]"
-       ```
-   - Зависимости для [создания RAG-систем](https://scrapling.readthedocs.io/ru/latest/ai/building-rag-systems.html):
-       ```bash
-       pip install "scrapling[rag]"
-       ```
-   - Интерактивная оболочка и команда `extract`:
-       ```bash
-       pip install "scrapling[shell]"
-       ```
-   - Все возможности:
-       ```bash
-       pip install "scrapling[all]"
-       ```
-   Выполните `scrapling install`, если нужны браузерные Fetcher. Для HTTP-запросов устанавливать браузер не нужно.
-
-### Docker
-Образ Docker со всеми дополнениями и браузерами можно скачать из DockerHub:
-```bash
-docker pull pyd4vinci/scrapling
-```
-Или из реестра GitHub:
-```bash
-docker pull ghcr.io/d4vinci/scrapling:latest
-```
-Образ автоматически собирается и публикуется через GitHub Actions из основной ветки репозитория.
 
 ## Участие в разработке
 

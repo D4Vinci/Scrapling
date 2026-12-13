@@ -4,8 +4,6 @@ import pytest_httpbin
 from scrapling import Fetcher
 from scrapling.fetchers import FetcherSession
 
-Fetcher.adaptive = True
-
 
 @pytest.fixture
 def _reset_fetcher_config():
@@ -20,9 +18,10 @@ def _reset_fetcher_config():
 
 @pytest_httpbin.use_class_based_httpbin
 class TestFetcher:
-    @pytest.fixture(scope="class")
-    def fetcher(self):
+    @pytest.fixture
+    def fetcher(self, monkeypatch):
         """Fixture to create a Fetcher instance for the entire test class"""
+        monkeypatch.setattr(Fetcher, "adaptive", True)
         return Fetcher
 
     @pytest.fixture(autouse=True)
@@ -42,6 +41,18 @@ class TestFetcher:
         assert fetcher.get(self.status_200).status == 200
         assert fetcher.get(self.status_404).status == 404
         assert fetcher.get(self.status_501).status == 501
+
+    def test_relocate_selected_element(self, fetcher):
+        page = fetcher.get(self.html_url)
+        heading = page.css("h1")[0]
+        assert page.relocate(heading, percentage=40, selector_type=True).getall() == [heading.get()]
+
+    def test_save_selected_element(self, fetcher):
+        page = fetcher.get(self.html_url)
+        heading = page.css("h1")[0]
+        page.save(heading, "heading")
+        saved = page.retrieve("heading")
+        assert saved is not None and saved["tag"] == "h1" and saved["text"] == heading.text
 
     def test_get_properties(self, fetcher):
         """Test if different arguments with the GET request break the code or not"""

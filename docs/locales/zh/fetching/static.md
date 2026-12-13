@@ -7,6 +7,8 @@ description: "发送支持浏览器模拟、Cookie、代理和可复用会话的
 
 `Fetcher` 基于高性能的 `curl_cffi`，提供快速、轻量的 HTTP 请求，以及多种隐身功能。
 
+如需阻止非公网 IP，请参阅[内部 IP 检查](choosing.md#internal-ip-checks)。
+
 !!! success "前提条件"
 
     1. 已阅读 [Fetcher 基础](../fetching/choosing.md)，了解 [Response 对象](../fetching/choosing.md#response-object)，并知道如何选择 Fetcher。
@@ -25,7 +27,7 @@ from scrapling.fetchers import Fetcher
 这些请求方法共有一些参数，先介绍它们。
 
 - **url**：目标 URL。
-- **stealthy_headers**：生成并添加真实浏览器请求头，包括 Google referer，默认开启。
+- **stealthy_headers**：生成并添加真实浏览器请求头，默认开启。
 - **follow_redirects**：控制重定向。**默认为 `"safe"`**，跟随重定向，但拒绝指向内部或私有 IP 的目标，以防范 SSRF。传入 `True` 可不受限制地跟随所有重定向，传入 `False` 则完全关闭重定向。
 - **timeout**：每次请求的最长等待时间，单位为秒。**默认 30 秒**。
 - **retries**：失败请求的最大尝试次数，包含首次尝试。**默认 3 次**。
@@ -49,7 +51,7 @@ from scrapling.fetchers import Fetcher
     2. 可用浏览器及其版本会自动显示在参数补全中，并随 `curl_cffi` 更新。<br/>
     3. 启用 `impersonate` 或 `stealthy_headers` 后，Fetcher 会自动生成与所用浏览器版本匹配的真实请求头。
 
-如需进一步自定义，还可以向各方法传入 `curl_cffi` 支持、而该方法尚未直接提供的参数。
+除了流式请求体和 `multipart`，还可以传入其他 `curl_cffi` 请求选项。如何发送准备好的字节数据，请参阅[文件上传](#file-uploads)。
 
 ### 文本编码 {#text-encoding}
 
@@ -176,6 +178,24 @@ page = await AsyncFetcher.delete('https://example.com/resource/123')
 page = await AsyncFetcher.delete('https://example.com/resource/123', stealthy_headers=True, impersonate="chrome")
 page = await AsyncFetcher.delete('https://example.com/resource/123', proxy='http://username:password@localhost:8030')
 ```
+
+### 文件上传 {#file-uploads}
+
+请在发送前读取文件。通过 `data` 或 `content` 传入文件对象、`BytesIO` 或迭代器会引发 `TypeError`，`multipart` 对象也一样。普通表单数据和 `json` 仍可使用。
+
+要直接上传原始文件，请发送文件的字节数据，并设置对应的内容类型。
+
+```python
+from pathlib import Path
+from scrapling.fetchers import Fetcher
+
+body = Path("report.csv").read_bytes()
+page = Fetcher.post("https://example.com/upload", content=body, headers={"Content-Type": "text/csv"})
+```
+
+相同的参数也适用于 `AsyncFetcher`、`FetcherSession` 的同步和异步模式，以及爬虫请求。
+
+上传内容会完整保存在内存中。请准备一次请求体，并在重复请求时复用，以便去重和缓存使用相同的指纹。
 
 ## 会话管理 {#session-management}
 

@@ -4,6 +4,7 @@ from time import sleep as time_sleep
 from urllib.parse import urlencode
 from asyncio import sleep as asyncio_sleep
 
+from playwright_blocker import validate_url
 from curl_cffi.curl import CurlError
 from curl_cffi import CurlHttpVersion
 from curl_cffi.requests import (
@@ -27,11 +28,21 @@ from scrapling.core._types import (
 
 from .toolbelt.custom import Response
 from .toolbelt.convertor import ResponseFactory
+from .toolbelt.navigation import _INTERNAL_REQUESTS
 from .toolbelt.proxy_rotation import ProxyRotator, is_proxy_error
 from ._browsers._types import RequestsSession, GetRequestParams, DataRequestParams, ImpersonateType
 from .toolbelt.fingerprints import generate_headers, __default_useragent__
 
 _NO_SESSION: Any = object()
+
+
+def _validate_request_body(kwargs: Dict[str, Any]) -> None:
+    if kwargs.get("files") is not None or kwargs.get("multipart") is not None:
+        raise TypeError("Use prepared bytes in 'content' with Content-Type instead of 'files' or 'multipart'.")
+    for name, types in (("data", (dict, list, tuple, str, bytes)), ("content", (str, bytes, bytearray))):
+        value = kwargs.get(name)
+        if value is not None and not isinstance(value, types):
+            raise TypeError(f"'{name}' does not support streams. Read or encode the body as bytes before sending.")
 
 
 def _select_random_browser(impersonate: ImpersonateType) -> Optional[BrowserTypeLiteral]:
@@ -53,6 +64,7 @@ class _ConfigurationLogic(ABC):
     __slots__ = (
         "_default_impersonate",
         "_stealth",
+        "_block_private_ips",
         "_default_proxies",
         "_default_proxy",
         "_default_proxy_auth",
@@ -73,6 +85,7 @@ class _ConfigurationLogic(ABC):
     def __init__(self, **kwargs: Unpack[RequestsSession]):
         self._default_impersonate = kwargs.get("impersonate", "chrome")
         self._stealth = kwargs.get("stealthy_headers", True)
+        self._block_private_ips = _INTERNAL_REQUESTS == "0"
         self._default_proxies = kwargs.get("proxies") or {}
         self._default_proxy = kwargs.get("proxy") or None
         self._default_proxy_auth = kwargs.get("proxy_auth") or None
@@ -102,6 +115,7 @@ class _ConfigurationLogic(ABC):
 
     def _merge_request_args(self, **method_kwargs) -> Dict[str, Any]:
         """Merge request-specific arguments with default session arguments."""
+        _validate_request_body(method_kwargs)
         url = method_kwargs.pop("url")
 
         # Get parameters from kwargs or use defaults
@@ -180,7 +194,6 @@ class _ConfigurationLogic(ABC):
         """
         1. Adds a useragent to the headers if it doesn't have one
         2. Generates real headers and append them to current headers
-        3. Sets a Google referer header.
         """
         # Merge session headers with request headers, request takes precedence (if it was set)
         # Header names are case-insensitive, so a session header spelled differently must not be sent next to it
@@ -192,9 +205,6 @@ class _ConfigurationLogic(ABC):
         final_headers = {**session_headers, **headers}
         headers_keys = {k.lower() for k in final_headers}
         if stealth:
-            if "referer" not in headers_keys:
-                final_headers["referer"] = "https://www.google.com/"
-
             if not impersonate_enabled:  # Curl will generate the suitable headers
                 extra_headers = generate_headers(browser_mode=False)
                 final_headers.update(
@@ -242,6 +252,8 @@ class _SyncSessionLogic(_ConfigurationLogic):
         """
         Perform an HTTP request using the configured session.
         """
+        if self._block_private_ips:
+            validate_url(kwargs["url"])
         stealth = self._stealth if stealth is None else stealth
 
         selector_config = self._get_param(kwargs, "selector_config", self.selector_config) or self.selector_config
@@ -458,6 +470,8 @@ class _ASyncSessionLogic(_ConfigurationLogic):
         """
         Perform an HTTP request using the configured session.
         """
+        if self._block_private_ips:
+            validate_url(kwargs["url"])
         stealth = self._stealth if stealth is None else stealth
 
         selector_config = self._get_param(kwargs, "selector_config", self.selector_config) or self.selector_config
@@ -697,7 +711,7 @@ class FetcherSession:
         """
         :param impersonate: Browser version to impersonate. Can be a single browser string or a list of browser strings for random selection. (Default: latest available Chrome version)
         :param http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
-        :param stealthy_headers: If enabled (default), it creates and adds real browser headers. It also sets a Google referer header.
+        :param stealthy_headers: If enabled (default), it creates and adds real browser headers.
         :param proxies: Dict of proxies to use. Format: {"http": proxy_url, "https": proxy_url}.
         :param proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
                      Cannot be used together with the `proxies` parameter.

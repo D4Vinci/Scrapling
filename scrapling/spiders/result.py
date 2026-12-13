@@ -9,7 +9,7 @@ from xml.etree.ElementTree import (  # nosec B405 - we only serialize items, not
     indent as indent_tree,
 )
 
-import orjson
+from scrapling.core._json import dumps
 
 from scrapling.core.utils import log
 from scrapling.core._types import Any, Iterable, Iterator, Dict, List, Optional, Tuple, Union
@@ -24,7 +24,7 @@ def _stringify(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, (dict, list, tuple)):
-        return orjson.dumps(value, option=orjson.OPT_SERIALIZE_NUMPY).decode()
+        return dumps(value).decode()
     return str(value)
 
 
@@ -43,13 +43,9 @@ class ItemList(list):
         :param path: Path to the output file
         :param indent: Pretty-print with 2-space indentation (slightly slower)
         """
-        options = orjson.OPT_SERIALIZE_NUMPY
-        if indent:
-            options |= orjson.OPT_INDENT_2
-
         file = Path(path)
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_bytes(orjson.dumps(list(self), option=options))
+        file.write_bytes(dumps(list(self), indent=indent))
         log.info("Saved %d items to %s", len(self), path)
 
     def to_jsonl(self, path: Union[str, Path]):
@@ -60,7 +56,7 @@ class ItemList(list):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
             for item in self:
-                f.write(orjson.dumps(item, option=orjson.OPT_SERIALIZE_NUMPY))
+                f.write(dumps(item))
                 f.write(b"\n")
         log.info("Saved %d items to %s", len(self), path)
 

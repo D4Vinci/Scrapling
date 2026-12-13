@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>Хотите разместить здесь рекламу? Выберите план [здесь](https://github.com/sponsors/D4Vinci) и получите все его преимущества!</sub></i>
+<i><sub>Хотите разместить здесь рекламу? Перейдите [по ссылке](https://github.com/sponsors/D4Vinci), выберите план и воспользуйтесь остальными преимуществами!</sub></i>
 
 ## Основные возможности {#key-features}
 
@@ -97,7 +97,7 @@ result.items.to_json("quotes.json")
 - **Смена прокси**: `ProxyRotator` перебирает прокси по кругу или по вашим правилам во всех типах сессий. Для отдельного запроса можно указать другой прокси.
 - **Блокировка доменов и рекламы**: блокируйте запросы к выбранным доменам и их поддоменам. В браузерных Fetcher можно включить блокировку рекламы, которая охватывает около 3 500 рекламных и отслеживающих доменов.
 - **Защита от утечек DNS**: включите DNS-over-HTTPS, чтобы отправлять DNS-запросы через DoH от Cloudflare и не допускать утечек DNS при работе с прокси.
-- **Удалённые браузеры**: подключайтесь к уже запущенному браузеру через CDP с помощью `cdp_url`. Браузер может работать на том же компьютере, другом сервере или у провайдера браузерных услуг. Параметр `executable_path` позволяет указать собственную сборку Chromium для любого браузерного Fetcher.
+- **Удалённые браузеры**: подключайтесь к уже запущенному браузеру через CDP с помощью `cdp_url`. Браузер может работать на том же компьютере, другом сервере или у провайдера браузерных услуг. Переменная окружения `SCRAPLING_EXECUTABLE_PATH` позволяет указать собственную сборку Chromium для любого браузерного Fetcher.
 - **Запись фоновых API-ответов**: включите `record_requests=True` в браузерной сессии, затем ищите сохранённые ответы через `session.network.search(limit=None)`. Читайте API-данные и HTTP-ошибки от разных загрузок страниц без повторной отправки запросов. История имеет ограниченный размер и сохраняет текстовые тела ответов.
 - **Асинхронная работа**: все Fetcher поддерживают асинхронные вызовы. Есть и отдельные классы асинхронных сессий.
 
@@ -107,7 +107,7 @@ result.items.to_json("quotes.json")
 - 🔍 **Похожие элементы**: автоматически находите элементы, похожие на уже найденные.
 
 ### Возможности для AI {#ai-features}
-- 🤖 **MCP-сервер**: AI-боты и агенты, такие как Claude и Cursor, могут собирать данные через Scrapling. Им доступны HTTP-запросы, действия в браузере, снимки экрана, сохранённый вход и фоновые API-ответы. Скрытный браузер и нужные инструменты позволяют подходящим AI-моделям проходить любые CAPTCHA во время работы, а проверки Cloudflare обрабатываются встроенным решением. Сервер уменьшает объём данных для модели, блокирует рекламу и защищает от Prompt Injection. Есть подключение к удалённым браузерам по CDP и HTTP-транспорт с настройками аутентификации. ([Демонстрация](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
+- 🤖 **MCP-сервер**: AI-боты и агенты, такие как Claude и Cursor, могут собирать данные через Scrapling. Им доступны HTTP-запросы, действия в браузере, снимки экрана, сохранённый вход и фоновые API-ответы. Скрытный браузер и нужные инструменты позволяют подходящим AI-моделям проходить любые CAPTCHA во время работы, а проверки Cloudflare обрабатываются встроенным решением. Сервер уменьшает объём данных для модели, блокирует рекламу и защищает от Prompt Injection. Всегда включает [проверку IP-адресов](fetching/choosing.md#internal-ip-checks), чтобы снизить риск SSRF. Есть подключение к удалённым браузерам по CDP и HTTP-транспорт с настройками аутентификации. ([Демонстрация](https://www.youtube.com/watch?v=qyFk3ZNwOxE))
 - 🧠 **Agent Skill**: готовый к установке [Agent Skill](ai/agent-skill.md) знакомит агента со всей библиотекой. Он помогает писать код под текущий API без догадок.
 - 📚 **Markdown для RAG**: одна строка (`page.markdown()`) превращает страницу в чистый и безопасный Markdown для LLM. Шаблон `ContentSpider` сохраняет целый сайт в набор Markdown-файлов. Для самого сбора и преобразования LLM не нужна. ([Документация](ai/building-rag-systems.md))
 
@@ -129,41 +129,30 @@ result.items.to_json("quotes.json")
 - 🔋 **Готовый образ Docker**: с каждым выпуском автоматически собирается и публикуется образ со всеми браузерами.
 
 
-## История звёзд GitHub {#star-history}
-С момента выпуска число звёзд Scrapling на GitHub постоянно растёт. Это видно на графике ниже.
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="График числа звёзд GitHub" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## Установка {#installation}
+
+### Способ 1: настройка Scrapling через ИИ-агента {#set-up-scrapling-with-your-ai-agent}
+
+Вставьте этот запрос в чат Claude Code, Codex, Hermes, Openclaw или любого другого агента с доступом к командной оболочке:
+
+```text
+Установи пакет scrapling[ai] со страницы https://pypi.org/project/scrapling/
+в виртуальное окружение этого проекта. Выполни `scrapling install` для
+поддержки браузеров.
+
+Скачай официальный ZIP-архив навыка и распакуй его в каталог навыков
+этого агента.
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+Укажи в настройках MCP этого агента полный путь к scrapling-mcp из этого
+окружения. Вызови инструмент list_sessions сервера Scrapling, чтобы проверить
+соединение. Сообщи результат или скажи, нужно ли мне перезапустить приложение.
+```
+
+Агент установит Scrapling, его навык (Agent Skill) и MCP-сервер.
+
+### Способ 2: библиотека Python {#path-2-python-library}
+
 Для Scrapling нужен Python 3.10 или новее:
 
 ```bash
@@ -174,12 +163,12 @@ pip install scrapling
 
     Эта команда устанавливает только парсер и его зависимости. Fetcher и инструменты командной строки в неё не входят. Поэтому импорт из `scrapling.fetchers` или `scrapling.spiders`, как в примерах выше, вызовет `ModuleNotFoundError`. Чтобы использовать Fetcher или Spider, сначала установите зависимости для загрузки страниц, как показано ниже.
 
-### Дополнительные зависимости {#optional-dependencies}
+#### Дополнительные зависимости {#optional-dependencies}
 
 1. Для Fetcher, их классов и дополнительных функций ниже установите зависимости для загрузки страниц и браузеров:
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -189,7 +178,7 @@ pip install scrapling
     Вместо команды можно запустить установку из кода:
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -225,6 +214,40 @@ docker pull pyd4vinci/scrapling
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 Образ автоматически собирается и публикуется через GitHub Actions из основной ветки репозитория.
+
+## История звёзд GitHub {#star-history}
+С момента выпуска число звёзд Scrapling на GitHub постоянно растёт. Это видно на графике ниже.
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="График числа звёзд GitHub" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## Как устроена документация {#how-the-documentation-is-organized}
 У Scrapling много документации, поэтому мы стараемся следовать подходу [Diátaxis](https://diataxis.fr/).

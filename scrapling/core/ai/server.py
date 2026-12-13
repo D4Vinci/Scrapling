@@ -69,8 +69,6 @@ _MCPImpersonateType = _BrowserProfile | List[_BrowserProfile] | None
 SessionType = Literal["stealthy", "static"]
 SessionExtractionType = Literal[extraction_types, "snapshot"]
 ScreenshotType = Literal["png", "jpeg"]
-MCP_EXECUTABLE_PATH_ENV = "SCRAPLING_EXECUTABLE_PATH"
-MCP_AUTH_TOKEN_ENV = "SCRAPLING_MCP_AUTH_TOKEN"  # nosec B105 - the name of the variable, not a token
 
 
 def _typed_dict_keys(typed_dict: Any) -> frozenset:
@@ -233,22 +231,15 @@ async def _stop_screencast(page: Any) -> None:
 
 
 class ScraplingMCPServer:
-    def __init__(self, executable_path: Optional[str] = None, auth_token: Optional[str] = None):
+    def __init__(self, *, auth_token: Optional[str] = None):
         """Create a Scrapling MCP server.
 
-        :param executable_path: Optional global Chromium-compatible browser executable path for browser tools.
-            If omitted, the SCRAPLING_EXECUTABLE_PATH environment variable is used when set.
         :param auth_token: Optional shared token that clients must send as `Authorization: Bearer <token>`.
             If omitted, the SCRAPLING_MCP_AUTH_TOKEN environment variable is used when set. It only applies
             to the streamable-http transport.
         """
         self._sessions: Dict[str, _SessionEntry] = {}
-        self._executable_path = executable_path or environ.get(MCP_EXECUTABLE_PATH_ENV) or None
-        self._auth_token = auth_token or environ.get(MCP_AUTH_TOKEN_ENV) or None
-
-    def _resolve_executable_path(self, executable_path: Optional[str]) -> Optional[str]:
-        """Return a per-call executable path or the server-wide default."""
-        return executable_path or self._executable_path
+        self._auth_token = auth_token or environ.get("SCRAPLING_MCP_AUTH_TOKEN") or None
 
     def _get_session(self, session_id: str, expected_type: List[SessionType]) -> _SessionEntry:
         """Look up an active session by ID and validate its type against the allowed types."""
@@ -312,10 +303,6 @@ class ScraplingMCPServer:
                 description="With cdp_url, create and close a separate context. False reuses and preserves the default context, ignoring useragent, locale, timezone_id, proxy and additional_args."
             ),
         ] = True,
-        executable_path: Annotated[
-            Optional[str],
-            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
-        ] = None,
         cookies: Annotated[
             Sequence[SetCookieParam] | None, Field(description="Initial cookies as Playwright cookie dictionaries.")
         ] = None,
@@ -344,13 +331,13 @@ class ScraplingMCPServer:
             else AsyncStealthySession(
                 headless=headless,
                 real_chrome=real_chrome,
-                executable_path=self._resolve_executable_path(executable_path),
                 hide_canvas=hide_canvas,
                 block_webrtc=block_webrtc,
                 allow_webgl=allow_webgl,
                 **options,
             )
         )
+        session._block_private_ips = True
         await session.start()
         return self._register_session(session_id, session, "stealthy")
 
@@ -360,7 +347,7 @@ class ScraplingMCPServer:
         path: Annotated[
             NonEmptyString,
             Field(
-                description="File on the MCP server host; relative to its working directory. Overwrites the file; parent must exist."
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server. Overwrites the file."
             ),
         ],
     ) -> str:
@@ -372,7 +359,10 @@ class ScraplingMCPServer:
         self,
         session_id: Annotated[str, Field(description="Browser session ID.")],
         path: Annotated[
-            NonEmptyString, Field(description="File on the MCP server host; relative to its working directory.")
+            NonEmptyString,
+            Field(
+                description="JSON file name only. Directory: SCRAPLING_STATE_DIR or .scrapling_sessions/ on the server."
+            ),
         ],
     ) -> str:
         """Replace browser cookies, local storage and IndexedDB from a Playwright-compatible JSON file.
@@ -399,7 +389,7 @@ class ScraplingMCPServer:
         """Open a reusable HTTP session for `session_make_request`, keeping cookies, connections, and request settings."""
         session_id = self._new_session_id(session_id)
         session = FetcherSession(impersonate=impersonate, proxy=proxy)
-        await session.__aenter__()
+        (await session.__aenter__())._block_private_ips = True
         return self._register_session(session_id, session, "static")
 
     async def close_session(
@@ -762,7 +752,7 @@ class ScraplingMCPServer:
         ] = False,
         stealthy_headers: Annotated[
             Optional[bool],
-            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+            Field(description="Fill missing browser headers."),
         ] = True,
     ) -> ResponseModel:
         """Make an HTTP request without JavaScript. Suitable for low-to-mid protection."""
@@ -790,6 +780,7 @@ class ScraplingMCPServer:
             request_kwargs.update(data=data, json=json)
 
         async with FetcherSession() as session:
+            session._block_private_ips = True
             page = await getattr(session, method.lower())(url, **request_kwargs)
             return _translate_response(page, extraction_type, css_selector, main_content_only)
 
@@ -806,7 +797,7 @@ class ScraplingMCPServer:
         headless: Annotated[bool, Field(description="Hide the browser window.")] = True,
         google_search: Annotated[
             bool, Field(description="Set a Google referer, overriding any supplied referer.")
-        ] = True,
+        ] = False,
         real_chrome: Annotated[bool, Field(description="Use locally installed Chrome.")] = False,
         wait: Annotated[
             int | float, Field(description="Extra milliseconds after the page is ready, before returning.")
@@ -828,10 +819,6 @@ class ScraplingMCPServer:
             Field(description="User-Agent override; otherwise generated in headless mode, native in headful mode."),
         ] = None,
         hide_canvas: Annotated[bool, Field(description="Add noise to canvas operations.")] = False,
-        executable_path: Annotated[
-            Optional[str],
-            Field(description="Absolute Chromium-compatible executable path; overrides the server default."),
-        ] = None,
         timeout: Annotated[
             int | float, Field(description="Navigation and page-operation timeout in milliseconds.")
         ] = 30000,
@@ -864,7 +851,7 @@ class ScraplingMCPServer:
         pierce_shadow: Annotated[bool, Field(description="Include open Shadow DOM content.")] = False,
     ) -> ResponseModel:
         """Fetch a page with a stealth browser and JavaScript rendering."""
-        async with AsyncStealthySession(
+        session = AsyncStealthySession(
             wait=wait,
             proxy=proxy,
             locale=locale,
@@ -884,12 +871,13 @@ class ScraplingMCPServer:
             wait_selector=wait_selector,
             google_search=google_search,
             extra_headers=extra_headers,
-            executable_path=self._resolve_executable_path(executable_path),
             additional_args=additional_args,
             solve_cloudflare=solve_cloudflare,
             disable_resources=disable_resources,
             wait_selector_state=wait_selector_state,
-        ) as session:
+        )
+        session._block_private_ips = True
+        async with session:
             page = await session.fetch(url)
 
         return _translate_response(page, extraction_type, css_selector, main_content_only)
@@ -917,11 +905,13 @@ class ScraplingMCPServer:
         ] = 30000,
         google_search: Annotated[
             bool, Field(description="Set a Google referer, overriding any supplied referer.")
-        ] = True,
+        ] = False,
         network_idle: Annotated[
             bool, Field(description="Try to wait for 500 ms without network activity; continue if the wait fails.")
         ] = False,
-        load_dom: Annotated[bool, Field(description="Wait for DOMContentLoaded.")] = True,
+        load_dom: Annotated[
+            bool, Field(description="Wait for both the full `load` state and `domcontentloaded`.")
+        ] = False,
         disable_resources: Annotated[
             bool,
             Field(
@@ -1008,7 +998,7 @@ class ScraplingMCPServer:
         ] = False,
         stealthy_headers: Annotated[
             Optional[bool],
-            Field(description="Fill missing browser headers and use a Google referer if none was supplied."),
+            Field(description="Fill missing browser headers."),
         ] = True,
     ) -> ResponseModel:
         """Make an HTTP request using the session's cookies, connections, impersonation, and proxy. Options apply to this request."""
@@ -1218,7 +1208,7 @@ class ScraplingMCPServer:
             raise ValueError(
                 f"Refusing to serve the MCP server over HTTP without authentication because anyone who can reach "
                 f"{host}:{port} would be able to use every tool, including fetching arbitrary URLs from this machine. "
-                f"Pass `--auth-token` (or set the {MCP_AUTH_TOKEN_ENV} environment variable) to require a bearer "
+                "Pass `--auth-token` (or set the SCRAPLING_MCP_AUTH_TOKEN environment variable) to require a bearer "
                 f"token, or `--no-auth` to serve it unauthenticated anyway."
             )
         else:

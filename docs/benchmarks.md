@@ -23,7 +23,7 @@ Scrapling isn't just powerful - it's also blazing fast. The following benchmarks
 
 ### Element Similarity & Text Search Performance
 
-Scrapling's adaptive element finding capabilities significantly outperform alternatives:
+Scrapling's adaptive element-finding capabilities significantly outperform alternatives:
 
 | Library     | Time (ms) | vs Scrapling |
 |-------------|:---------:|:------------:|
