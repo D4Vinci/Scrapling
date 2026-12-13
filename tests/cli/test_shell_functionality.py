@@ -81,6 +81,12 @@ class TestCurlParser:
 
         assert request.data == "say $'hello' again"
 
+        request = parser.parse("""curl 'https://example.com/api' --data-raw "$'a\\nb'" """)
+        assert request.data == "$'a\\nb'"
+
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'$100'""")
+        assert request.data == "$100"
+
     def test_curl_ansi_c_hex_bytes_decode_as_utf8(self, parser):
         """\\xHH bytes in $'...' form UTF-8 characters, as in bash"""
         request = parser.parse("""curl 'https://example.com/api' --data-raw $'caf\\xc3\\xa9'""")

@@ -320,7 +320,7 @@ class CurlParser:
                 data_payload = "&".join(parsed_args.data_binary)  # Fallback to string
 
         elif parsed_args.data_raw is not None:
-            data_payload = "&".join(parsed_args.data_raw).lstrip("$")
+            data_payload = "&".join(parsed_args.data_raw)
 
         elif parsed_args.data is not None:
             data_payload = "&".join(parsed_args.data)
