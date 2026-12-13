@@ -389,7 +389,7 @@ Modo sigiloso avanzado
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Mantén el navegador abierto hasta que termines
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # O usa el estilo de solicitud de una sola vez, abre el navegador para esta solicitud, luego lo cierra después de terminar
@@ -401,7 +401,7 @@ Automatización completa del navegador
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # Mantén el navegador abierto hasta que termines
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # Selector XPath si lo prefieres
 
 # O usa el estilo de solicitud de una sola vez, abre el navegador para esta solicitud, luego lo cierra después de terminar

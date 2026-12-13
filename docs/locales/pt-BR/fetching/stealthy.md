@@ -110,7 +110,7 @@ Este fetcher e suas classes de sessão oferecem várias opções. Antes dos [exe
 |        cookies        | Cookies para a próxima solicitação. |    ✔️    |
 |       useragent       | String de user agent a ser usada. **Se você não informar uma, o fetcher gera uma real para o mesmo navegador e versão.** |    ✔️    |
 |     network_idle      | Espera até que a página passe pelo menos 500 ms sem conexões de rede. |    ✔️    |
-|       load_dom        | Espera pelo estado `domcontentloaded` para o carregamento e a execução de JavaScript. Fica ativado por padrão. |    ✔️    |
+|       load_dom        | Desativado por padrão. Por padrão espera pelo estado `domcontentloaded`; ative para esperar tanto pelo estado completo `load` da página (todos os recursos e scripts) quanto por `domcontentloaded`. |    ✔️    |
 |     pierce_shadow     | Inclui o conteúdo de Shadow DOM aberto no HTML da resposta. O padrão é `False`. Pode ser definido para a sessão ou alterado por solicitação. |    ✔️    |
 |        timeout        | Tempo máximo, em milissegundos, para operações e esperas da página. O padrão é 30.000 ms, ou 30 segundos. |    ✔️    |
 |         wait          | Milissegundos de espera depois que tudo termina, antes de fechar a página e retornar `Response`. |    ✔️    |
@@ -119,7 +119,7 @@ Este fetcher e suas classes de sessão oferecem várias opções. Antes dos [exe
 |     wait_selector     | Espera até que um seletor CSS atinja um estado específico. |    ✔️    |
 |      init_script      | Caminho absoluto de um arquivo JavaScript executado ao criar cada página da sessão. |    ✔️    |
 |  wait_selector_state  | Estado que o seletor informado em `wait_selector` precisa atingir. _O padrão é `attached`._ |    ✔️    |
-|     google_search     | Define um referer do Google. Fica ativado por padrão. |    ✔️    |
+|     google_search     | Desativado por padrão. Define um referer do Google. |    ✔️    |
 |     extra_headers     | Dicionário de cabeçalhos extras. _Se usado com `google_search`, o referer dessa opção tem prioridade._ |    ✔️    |
 |         proxy         | Proxy das solicitações. Aceita uma string ou um dicionário com as chaves 'server', 'username' e 'password'. |    ✔️    |
 |      real_chrome      | Ative para abrir e usar o Google Chrome instalado no seu computador. |    ✔️    |
@@ -149,7 +149,7 @@ Para usar um navegador personalizado compatível com o Chromium, defina a variá
 !!! note "Notas"
 
     1. Nos meus testes, `disable_resources` acelerou as solicitações em cerca de 25% em alguns sites. Também pode reduzir o tráfego do proxy. Use com cuidado: alguns sites podem nunca terminar de carregar.
-    2. `google_search` fica ativado por padrão e define o referer como `https://www.google.com/`. Se você também usar `extra_headers`, ele terá prioridade sobre o referer informado ali.
+    2. `google_search` fica desativado por padrão. Quando ativado, define o referer como `https://www.google.com/`. Se você também usar `extra_headers`, ele terá prioridade sobre o referer informado ali.
     3. Se você não definir um user agent e usar o modo sem interface, será gerado um real para a mesma versão do navegador. Se não definir um user agent e usar o navegador visível, será usado o padrão do próprio navegador, como nas versões atuais dos navegadores comuns.
     4. `init_script` é registrado no contexto do navegador e executado quando as páginas são criadas. O modo de ocultação usa o ambiente isolado do Patchright por padrão. Se `page_action` precisar ler variáveis que o script coloca em `window`, use `page.evaluate(..., isolated_context=False)` dentro da ação.
 
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 Se estiver ativada, esta é a última condição de espera antes de retornar a resposta. Passe um seletor CSS em `wait_selector` e um estado em `wait_selector_state`. O padrão é `attached`, que indica que o elemento está presente no DOM.
 
-Depois, se `load_dom` estiver ativado, como ocorre por padrão, o fetcher volta a esperar pelo estado `domcontentloaded` para verificar o carregamento e a execução de JavaScript. Se você ativou `network_idle`, ele também espera de novo por `network_idle`.
+Depois, o fetcher verifica de novo o estado de carregamento da página (`load` e `domcontentloaded` se `load_dom` estiver ativado, ou `domcontentloaded` por padrão) e continua esperando se precisar. Se você ativou `network_idle`, ele também espera de novo por `network_idle`.
 
 Os estados disponíveis são estes ([fonte](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)):
 

@@ -110,7 +110,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | cookies | 为下一次请求设置 Cookie。 | ✔️ |
 | useragent | 指定 User-Agent 字符串。**未指定时，Fetcher 会生成并使用相同浏览器及版本的真实 User-Agent。** | ✔️ |
 | network_idle | 等待页面至少连续 500 ms 没有网络连接。 | ✔️ |
-| load_dom | 等待页面上的所有 JavaScript 加载并执行，即等待 `domcontentloaded` 状态。默认开启。 | ✔️ |
+| load_dom | 默认关闭。默认等待 `domcontentloaded` 状态；开启后同时等待页面完整的 `load` 状态（所有资源和脚本）和 `domcontentloaded`。 | ✔️ |
 | pierce_shadow | 将开放的 Shadow DOM 内容包含在响应 HTML 中，默认为 `False`。可以为整个会话设置，也可以按请求覆盖。 | ✔️ |
 | timeout | 页面操作和等待使用的超时时间，单位为毫秒。默认为 30,000 ms，即 30 秒。 | ✔️ |
 | wait | 所有步骤结束后，在关闭页面并返回 `Response` 前额外等待的时间，单位为毫秒。 | ✔️ |
@@ -119,7 +119,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 | wait_selector | 等待指定 CSS 选择器达到指定状态。 | ✔️ |
 | init_script | JavaScript 文件的绝对路径，在此会话中的每个页面创建时执行。 | ✔️ |
 | wait_selector_state | 等待 `wait_selector` 指定的元素达到这个状态。_默认状态为 `attached`。_ | ✔️ |
-| google_search | 设置 Google referer 请求头，默认开启。 | ✔️ |
+| google_search | 默认关闭。开启后，Scrapling 会设置 Google referer 请求头。 | ✔️ |
 | extra_headers | 要添加到请求中的额外请求头字典。_同时使用时，`google_search` 设置的 referer 优先于这里的值。_ | ✔️ |
 | proxy | 请求使用的代理，可以是字符串，或仅包含 'server'、'username'、'password' 的字典。 | ✔️ |
 | real_chrome | 启用后，Fetcher 会启动并使用设备上已安装的 Chrome。 | ✔️ |
@@ -149,7 +149,7 @@ StealthyFetcher 提供以下反机器人应对功能：
 !!! note "注意事项："
 
     1. 在我的测试中，`disable_resources` 让部分网站的请求加快了约 25%，也能减少代理流量。但要谨慎使用，因为它可能导致某些网站一直无法完成加载。
-    2. 所有请求默认启用 `google_search`，将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
+    2. `google_search` 默认关闭。启用后会将 referer 设为 `https://www.google.com/`。它的优先级高于 `extra_headers` 中设置的 referer。
     3. 未指定 User-Agent 且启用无头模式时，Fetcher 会生成并使用同版本浏览器的真实 User-Agent。未启用无头模式时，则使用浏览器默认的 User-Agent，在当前版本中与普通浏览器相同。
     4. `init_script` 注册在浏览器上下文中，因此会在页面创建时运行。隐身模式默认使用 Patchright 的隔离执行上下文。如果 `page_action` 需要读取脚本放在 `window` 上的全局值，应在操作函数中调用 `page.evaluate(..., isolated_context=False)`。
 
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 这是返回响应前最后一项可配置的等待条件。向 `wait_selector` 传入 CSS 选择器，Fetcher 会等待 `wait_selector_state` 指定的状态。未指定时默认为 `attached`，即元素已经出现在 DOM 中。
 
-之后，如果开启 `load_dom`，Fetcher 会再次检查所有 JavaScript 是否已加载并执行，也就是是否达到 `domcontentloaded` 状态，必要时继续等待。这个选项默认开启。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
+之后，Fetcher 会再次检查页面加载状态（开启 `load_dom` 时为 `load` 和 `domcontentloaded`，默认则为 `domcontentloaded`），必要时继续等待。如果启用了 `network_idle`，还会再次等待 `network_idle` 满足条件。
 
 可以等待以下状态（[来源](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）：
 

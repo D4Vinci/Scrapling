@@ -3,7 +3,7 @@ from contextlib import closing
 from functools import cached_property
 from urllib.parse import urlparse, urlencode
 
-import orjson
+from scrapling.core._json import dumps
 from curl_cffi import Curl
 from curl_cffi.requests.utils import set_curl_options
 from w3lib.url import canonicalize_url
@@ -27,8 +27,8 @@ def _convert_to_bytes(value: str | bytes) -> bytes:
 
 def _stable_value_repr(value: Any) -> str:
     try:
-        return orjson.dumps(value, option=orjson.OPT_SORT_KEYS, default=repr).decode()
-    except TypeError:
+        return dumps(value, sort_keys=True, default=repr).decode()
+    except (TypeError, ValueError, RecursionError):
         return repr(value)
 
 
@@ -128,7 +128,7 @@ class Request:
                 processed_headers[_convert_to_bytes(key.lower()).hex()] = _convert_to_bytes(value).hex()
             data["headers"] = tuple(sorted(processed_headers.items()))
 
-        fp = hashlib.sha1(orjson.dumps(data, option=orjson.OPT_SORT_KEYS), usedforsecurity=False).digest()
+        fp = hashlib.sha1(dumps(data, sort_keys=True), usedforsecurity=False).digest()
         self._fp = fp
         return fp
 

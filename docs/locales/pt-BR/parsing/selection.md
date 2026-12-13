@@ -347,7 +347,7 @@ Inspirados em `find_all` do BeautifulSoup, os métodos `find_all` e `find` aceit
 Cada tipo de argumento é interpretado assim:
 
 * Uma string é um nome de tag.
-* Um iterável, como List, Tuple ou Set, contém nomes de tags.
+* Qualquer List, Tuple ou Set de strings é tratado como nomes de tags.
 * Um dicionário associa nomes de atributos HTML a seus valores.
 * Uma expressão regular filtra pelo conteúdo, como `find_by_regex`.
 * Uma função filtra os elementos.

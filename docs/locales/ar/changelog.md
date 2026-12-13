@@ -7,6 +7,45 @@ description: "ملاحظات إصدارات Scrapling، بما فيها المي
 
 كل التغييرات المهمة في Scrapling، نقلًا عن [إصدارات GitHub](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.4](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.4) - 2026-12-13 {#v0.5.4}
+
+**تحديث صيانة يجلب جلبًا وتحليلًا أسرع عبر المتصفح، وإصلاحات أمنية، ومجموعة من إصلاحات الأخطاء في أدوات الجلب والعناكب وصدفة الأوامر التفاعلية 🚀**
+
+!!! danger "تحذير"
+
+    في 10 ديسمبر، نُشرت خمس ثغرات أمنية حرجة في `orjson` [على الإنترنت](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)، وكانت Scrapling تستخدم هذه المكتبة في الإصدارات السابقة. هذا التحديث ضروري لجميع المستخدمين لأننا لم نعد نستخدم `orjson`. وأيضًا حتى تستمتع بكل تحسينات السرعة الجديدة. :)
+
+!!! warning "تنبيه"
+
+    **يتضمن هذا الإصدار تغييرين افتراضيين قد يؤثران في الكود الحالي لانتظار تحميل الصفحة في المتصفح (`load_dom`) وترويسات `Referer` التلقائية من Google.** راجع [دليل الانتقال](migrating-to-v0.5.md#quick-migration-checklist) قبل التحديث.
+
+### ⚠️ تغييرات قد تؤثر في الكود الحالي {#v0.5.4-breaking-changes}
+
+- **تنتظر أدوات جلب المتصفح الآن حالة `domcontentloaded` افتراضيًا (`load_dom=False`).** ستُحمَّل معظم المواقع بسرعة أكبر ومع أخطاء مهلة أقل. وإذا أعاد أحد المواقع محتوى غير مكتمل، مرّر `load_dom=True` لاستعادة انتظار حالتي `load` و`domcontentloaded` معًا. ([دليل الانتقال](migrating-to-v0.5.md#review-load_dom-page-load-defaults))
+- **أصبحت ترويسات `Referer` التلقائية من Google معطّلة افتراضيًا في جميع أدوات الجلب.** أصبحت القيمة الافتراضية لـ `google_search` هي `False` في أدوات جلب المتصفح، ولم يعد `stealthy_headers` يضيف ترويسة Google referer في أدوات جلب HTTP لتجنب الحظر على بعض المواقع. مرّر `google_search=True` في أدوات جلب المتصفح أو `headers={"referer": "https://www.google.com/"}` في أدوات جلب HTTP إذا كان الموقع يحتاج إليها. ([دليل الانتقال](migrating-to-v0.5.md#check-form-data-headers-and-cli-json))
+
+### 🚀 ميزات جديدة وتحسينات لتسهيل الاستخدام {#v0.5.4-new-stuff-and-quality-of-life-changes}
+
+- **استُبدلت `orjson` بمكتبة `msgspec` لمعالجة JSON** لتجنب الثغرات غير المُعالجة في `orjson` وتقليل الاعتماديات الأساسية. (يصلح [#620](https://github.com/D4Vinci/Scrapling/issues/620))
+- **توجيه أسرع لطلبات المتصفح** عند تفعيل حظر الإعلانات أو فحوصات عناوين IP الداخلية، عبر تحديث [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) إلى v1.2 بحيث تتجاوز الطلبات غير المطابقة استدعاءات Python عند ضبط `disable_resources=False`.
+- **تسريع `find_similar()` بشكل ملحوظ في الصفحات ذات السمات المتكررة** مع الحفاظ على درجات التشابه نفسها، بمساهمة @g4lb في [#599](https://github.com/D4Vinci/Scrapling/pull/599).
+
+### 🐛 إصلاحات الأخطاء {#v0.5.4-bug-fixes}
+
+- **تتحقق أدوات جلب المتصفح الآن من عناوين URL المستهدفة ضد عناوين IP غير العامة قبل بدء التنقل** عند تفعيل فحوصات عناوين IP الداخلية (`SCRAPLING_INTERNAL_REQUESTS=0` أو MCP).
+- **أُصلح تمرير `proxy_rotator` لكل طلب في أدوات جلب HTTP وجلساتها.** أصبح تمرير `proxy_rotator` في الطلبات الفردية يدوّر الوكلاء بدلًا من الفشل بخطأ وسيط غير متوقع، كما يؤدي الجمع بين `proxy_rotator` و`proxy` أو `proxies` في الطلب نفسه الآن إلى إطلاق `ValueError`، بمساهمات من @thejesh23 في [#596](https://github.com/D4Vinci/Scrapling/pull/596).
+
+- **أُصلح توقّف مطابقة `LinkExtractor` وزحف `SitemapSpider` بسبب عناوين URL غير الصالحة.** يتم الآن تخطي الروابط غير الصالحة في الصفحات و`robots.txt` وخرائط المواقع بسلاسة بدلًا من إيقاف الإدخالات الصالحة التالية لها، بمساهمات من @xunguangzlj-cloud و@AbdullahY36 في [#560](https://github.com/D4Vinci/Scrapling/pull/560). (يصلح [#603](https://github.com/D4Vinci/Scrapling/issues/603))
+- **أُصلح استبدال `ContentSpider` لملفات Markdown المحفوظة عندما يختلف عنوانا URL في حالة الأحرف فقط** على أنظمة الملفات غير الحساسة لحالة الأحرف مثل Windows وmacOS، بمساهمة @Lupin133 في [#589](https://github.com/D4Vinci/Scrapling/pull/589).
+- **أُصلحت كتابة `ItemList.to_xml()` لوسوم XML غير صالحة لبعض مفاتيح العناصر بترميز Unicode**، بحيث يُحلَّل ملف XML المُصدَّر بشكل صحيح في كلٍّ من `ElementTree` و`lxml`، بمساهمات من @xixihaha-ha في [#547](https://github.com/D4Vinci/Scrapling/pull/547).
+
+- **أُصلحت إعادة محددات CSS المفصولة بفواصل لعناصر مكررة أو بترتيب خاطئ عند تفعيل الوضع التكيفي.** (يصلح [#611](https://github.com/D4Vinci/Scrapling/issues/611))
+- **أُصلح خطأ `LookupError` عند تحليل الصفحات التي تستخدم أسماء ترميز بديلة لا تتعرف عليها `libxml2` مباشرةً** (مثل `euc_kr` أو `latin_1` أو `ms949`)، وأصبح `Selector.json()` يفك ترميز بايتات الاستجابة الخام باستخدام ترميز المحدد بدلًا من افتراض UTF-8. (يصلح [#577](https://github.com/D4Vinci/Scrapling/issues/577))
+- **أُصلحت تلميحات الأنواع لـ `find()` و`find_all()`** لتطابق أنواع مجموعات أسماء الوسوم المقبولة (`list` أو `tuple` أو `set`). (يصلح [#617](https://github.com/D4Vinci/Scrapling/issues/617))
+
+- **أُصلح احتفاظ `uncurl` و`curl2fetcher()` بالقيمة الأخيرة فقط عند تكرار خيارات بيانات curl.** تُدمج الآن خيارات `-d` و`--data-raw` و`--data-binary` المتكررة باستخدام `&` كما يفعل `curl`، بمساهمة @jayhemnani9910 في [#553](https://github.com/D4Vinci/Scrapling/pull/553).
+- **أُصلح فشل `uncurl` و`curl2fetcher()` مع القيم المقتبسة بصيغة bash `$'...'`** (مثل الأوامر المنسوخة من أدوات مطوري المتصفح) مع الحفاظ على محارف `$` في بداية حمولات `--data-raw`، بمساهمات من @jayhemnani9910 في [#594](https://github.com/D4Vinci/Scrapling/pull/594).
+
 ## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
 
 **تحديث صيانة مع ملفات أكثر أمانًا لحالة المتصفح، وفحوصات اختيارية لعناوين IP، ودعم Python 3.14، وإصلاحات للتحليل والزحف 🚀**

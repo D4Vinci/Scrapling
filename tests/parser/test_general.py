@@ -442,3 +442,43 @@ def test_xpath_expressions_returning_one_value():
     assert page.xpath("boolean(//nope)").get() == "0"
     assert page.css("ul").xpath("count(./li)").get() == "2.0"
     assert page.css("ul")[0].xpath("string(./li[1])").get() == "A"
+
+
+def test_encoding_alias_fallback():
+    page = Selector("<p>한글</p>".encode("euc-kr"), encoding="euc_kr")
+    assert page.encoding == "euc-kr"
+    assert page.css("p::text").get() == "한글"
+    assert "한글" in page.html_content
+    assert "한글" in page.prettify()
+
+    latin = Selector("<p>café</p>".encode("latin-1"), encoding="latin_1")
+    assert latin.encoding == "iso8859-1"
+    assert latin.css("p::text").get() == "café"
+    assert "café" in latin.html_content
+
+    ms949 = Selector("<p>한글</p>".encode("cp949"), encoding="ms949")
+    assert ms949.encoding == "cp949"
+    assert ms949.css("p::text").get() == "한글"
+
+    kept = Selector("<p>日本語</p>".encode("euc-jp"), encoding="EUC-JP")
+    assert kept.encoding == "EUC-JP"
+    assert kept.css("p::text").get() == "日本語"
+
+    shift_jis = Selector("<p>日本語</p>".encode("shift_jis"), encoding="Shift_JIS")
+    assert shift_jis.encoding == "Shift_JIS"
+    assert shift_jis.css("p::text").get() == "日本語"
+
+    with pytest.raises(LookupError):
+        Selector(b"<p>hi</p>", encoding="not-a-real-encoding")
+
+
+def test_json_uses_selector_encoding_strictly():
+    payload = '{"name": "café", "price": "10€"}'
+    page = Selector(payload.encode("cp1252"), encoding="cp1252")
+    assert page.json() == {"name": "café", "price": "10€"}
+
+    latin_page = Selector('{"city": "München"}'.encode("latin-1"), encoding="latin_1")
+    assert latin_page.json() == {"city": "München"}
+
+    with pytest.raises(UnicodeDecodeError):
+        Selector(b'{"\xff": 1, "\xfe": 2}', encoding="utf-8").json()

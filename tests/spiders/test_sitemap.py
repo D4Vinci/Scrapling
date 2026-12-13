@@ -81,6 +81,49 @@ async def _collect(agen: AsyncGenerator) -> list:
 
 class TestSitemapSpiderFlow:
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("canonicalize", [False, True])
+    @pytest.mark.parametrize("use_rules", [True, False])
+    async def test_malformed_url_does_not_drop_later_entries(self, canonicalize: bool, use_rules: bool) -> None:
+        """Malformed URLs in urlset are skipped with or without rules while keeping valid entries."""
+
+        class S(SitemapSpider):
+            name = "s"
+
+            def rules(self):
+                if not use_rules:
+                    return []
+                return [CrawlRule(LinkExtractor(canonicalize=canonicalize, deny_extensions=()))]
+
+        body = b"""<urlset>
+            <url><loc>https://example.com/first</loc></url>
+            <url><loc>https://[invalid/page</loc></url>
+            <url><loc>https://example.com:99999/bad-port</loc></url>
+            <url><loc>https://example.com/last</loc></url>
+        </urlset>"""
+        requests = await _collect(S()._parse_sitemap(_make_response(body)))
+        assert [request.url for request in requests] == ["https://example.com/first", "https://example.com/last"]
+
+    @pytest.mark.asyncio
+    async def test_malformed_urls_in_sitemapindex_and_robots_are_skipped(self) -> None:
+        class S(SitemapSpider):
+            name = "s"
+
+        index_body = b"""<sitemapindex>
+            <sitemap><loc>https://example.com/s1.xml</loc></sitemap>
+            <sitemap><loc>https://[invalid/s2.xml</loc></sitemap>
+            <sitemap><loc>https://example.com/s3.xml</loc></sitemap>
+        </sitemapindex>"""
+        index_reqs = await _collect(S()._parse_sitemap(_make_response(index_body)))
+        assert [r.url for r in index_reqs] == ["https://example.com/s1.xml", "https://example.com/s3.xml"]
+
+        robots_body = (
+            b"Sitemap: https://example.com/a.xml\nSitemap: https://[invalid/b.xml\nSitemap: https://example.com/c.xml\n"
+        )
+        robots_resp = _make_response(robots_body, url="https://example.com/robots.txt")
+        robots_reqs = await _collect(S()._parse_sitemap(robots_resp))
+        assert [r.url for r in robots_reqs] == ["https://example.com/a.xml", "https://example.com/c.xml"]
+
+    @pytest.mark.asyncio
     async def test_urlset_dispatched_through_rules(self):
         class S(SitemapSpider):
             name = "s"

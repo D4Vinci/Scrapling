@@ -154,6 +154,7 @@ class _ConfigurationLogic(ABC):
             "proxies",
             "proxy",
             "proxy_auth",
+            "proxy_rotator",
             "timeout",
             "follow_redirects",
             "max_redirects",
@@ -194,7 +195,6 @@ class _ConfigurationLogic(ABC):
         """
         1. Adds a useragent to the headers if it doesn't have one
         2. Generates real headers and append them to current headers
-        3. Sets a Google referer header.
         """
         # Merge session headers with request headers, request takes precedence (if it was set)
         # Header names are case-insensitive, so a session header spelled differently must not be sent next to it
@@ -206,9 +206,6 @@ class _ConfigurationLogic(ABC):
         final_headers = {**session_headers, **headers}
         headers_keys = {k.lower() for k in final_headers}
         if stealth:
-            if "referer" not in headers_keys:
-                final_headers["referer"] = "https://www.google.com/"
-
             if not impersonate_enabled:  # Curl will generate the suitable headers
                 extra_headers = generate_headers(browser_mode=False)
                 final_headers.update(
@@ -265,6 +262,15 @@ class _SyncSessionLogic(_ConfigurationLogic):
         max_retries = max(1, self._get_param(kwargs, "retries", self._default_retries) or 1)
         retry_delay = self._get_param(kwargs, "retry_delay", self._default_retry_delay)
         static_proxy = kwargs.pop("proxy", None)
+        request_rotator = kwargs.pop("proxy_rotator", None)
+        proxy_rotator = request_rotator or self._proxy_rotator
+        if (request_rotator and static_proxy is not None) or (
+            proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies)
+        ):
+            raise ValueError(
+                "Cannot use 'proxy_rotator' together with 'proxy' or 'proxies'. "
+                "Use either a static proxy or proxy rotation, not both."
+            )
 
         session = self._curl_session
         one_off_request = False
@@ -280,8 +286,8 @@ class _SyncSessionLogic(_ConfigurationLogic):
         try:
             for attempt in range(max_retries):
                 proxy: Optional[ProxyType]
-                if self._proxy_rotator and static_proxy is None:
-                    proxy = self._proxy_rotator.get_proxy()
+                if proxy_rotator and static_proxy is None:
+                    proxy = proxy_rotator.get_proxy()
                 else:
                     proxy = static_proxy or self._default_proxy
 
@@ -483,6 +489,15 @@ class _ASyncSessionLogic(_ConfigurationLogic):
         max_retries = max(1, self._get_param(kwargs, "retries", self._default_retries) or 1)
         retry_delay = self._get_param(kwargs, "retry_delay", self._default_retry_delay)
         static_proxy = kwargs.pop("proxy", None)
+        request_rotator = kwargs.pop("proxy_rotator", None)
+        proxy_rotator = request_rotator or self._proxy_rotator
+        if (request_rotator and static_proxy is not None) or (
+            proxy_rotator and static_proxy is None and self._get_param(kwargs, "proxies", self._default_proxies)
+        ):
+            raise ValueError(
+                "Cannot use 'proxy_rotator' together with 'proxy' or 'proxies'. "
+                "Use either a static proxy or proxy rotation, not both."
+            )
 
         session = self._async_curl_session
         one_off_request = False
@@ -501,8 +516,8 @@ class _ASyncSessionLogic(_ConfigurationLogic):
             # Determine if we should use proxy rotation
             for attempt in range(max_retries):
                 proxy: Optional[ProxyType]
-                if self._proxy_rotator and static_proxy is None:
-                    proxy = self._proxy_rotator.get_proxy()
+                if proxy_rotator and static_proxy is None:
+                    proxy = proxy_rotator.get_proxy()
                 else:
                     proxy = static_proxy or self._default_proxy
 
@@ -715,7 +730,7 @@ class FetcherSession:
         """
         :param impersonate: Browser version to impersonate. Can be a single browser string or a list of browser strings for random selection. (Default: latest available Chrome version)
         :param http3: Whether to use HTTP3. Defaults to False. It might be problematic if used it with `impersonate`.
-        :param stealthy_headers: If enabled (default), it creates and adds real browser headers. It also sets a Google referer header.
+        :param stealthy_headers: If enabled (default), it creates and adds real browser headers.
         :param proxies: Dict of proxies to use. Format: {"http": proxy_url, "https": proxy_url}.
         :param proxy: Proxy URL to use. Format: "http://username:password@localhost:8030".
                      Cannot be used together with the `proxies` parameter.

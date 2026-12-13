@@ -199,9 +199,9 @@ class SyncSession:
             pass
 
     def _wait_for_page_stability(self, page: Page | Frame, load_dom: bool, network_idle: bool):
-        page.wait_for_load_state(state="load")
         if load_dom:
-            page.wait_for_load_state(state="domcontentloaded")
+            page.wait_for_load_state(state="load")
+        page.wait_for_load_state(state="domcontentloaded")
         if network_idle:
             self._wait_for_networkidle(page)
 
@@ -433,9 +433,9 @@ class AsyncSession:
             pass
 
     async def _wait_for_page_stability(self, page: AsyncPage | AsyncFrame, load_dom: bool, network_idle: bool):
-        await page.wait_for_load_state(state="load")
         if load_dom:
-            await page.wait_for_load_state(state="domcontentloaded")
+            await page.wait_for_load_state(state="load")
+        await page.wait_for_load_state(state="domcontentloaded")
         if network_idle:
             await self._wait_for_networkidle(page)
 

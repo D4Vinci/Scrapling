@@ -7,6 +7,45 @@ description: "Versionshinweise zu Scrapling mit neuen Funktionen, Fehlerbehebung
 
 Alle wichtigen Änderungen an Scrapling aus den [GitHub-Releases](https://github.com/D4Vinci/Scrapling/releases).
 
+## [v0.5.4](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.4) - 2026-12-13 {#v0.5.4}
+
+**Ein Wartungsupdate mit schnellerem Browser-Abruf und schnellerem Parsen, Sicherheitskorrekturen sowie einer Reihe von Fehlerbehebungen für Fetcher, Spider und die Shell 🚀**
+
+!!! danger "Achtung"
+
+    Am 10. Dezember wurden fünf kritische Sicherheitslücken in `orjson` [online veröffentlicht](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/), das Scrapling in früheren Versionen verwendet hat. Dieses Update ist ein Muss für alle Nutzer, da wir `orjson` nicht mehr verwenden. Und natürlich auch, damit Sie von allen neuen Geschwindigkeitsverbesserungen profitieren können. :)
+
+!!! warning "Warnung"
+
+    **Zwei inkompatible Änderungen an den Standardwerten betreffen das Warten auf Seiten im Browser (`load_dom`) und automatische Google-`Referer`-Header.** Lesen Sie vor dem Update den [Migrationsleitfaden](migrating-to-v0.5.md#quick-migration-checklist).
+
+### ⚠️ Inkompatible Änderungen {#v0.5.4-breaking-changes}
+
+- **Browser-Fetcher warten jetzt standardmäßig auf `domcontentloaded` (`load_dom=False`).** Die meisten Websites laden schneller und mit weniger Timeout-Fehlern. Wenn eine Website unvollständige Inhalte liefert, übergeben Sie `load_dom=True`, um wieder auf den vollständigen `load`-Zustand und `domcontentloaded` zu warten. ([Migrationsleitfaden](migrating-to-v0.5.md#review-load_dom-page-load-defaults))
+- **Automatische Google-`Referer`-Header sind jetzt in allen Fetchern standardmäßig deaktiviert.** `google_search` ist in Browser-Fetchern jetzt standardmäßig `False`, und `stealthy_headers` fügt in HTTP-Fetchern keinen Google-Referer mehr hinzu, um Blockierungen auf manchen Websites zu vermeiden. Übergeben Sie bei Bedarf `google_search=True` in Browser-Fetchern oder `headers={"referer": "https://www.google.com/"}` in HTTP-Fetchern. ([Migrationsleitfaden](migrating-to-v0.5.md#check-form-data-headers-and-cli-json))
+
+### 🚀 Neuerungen und Verbesserungen der Bedienung {#v0.5.4-new-stuff-and-quality-of-life-changes}
+
+- **`orjson` wurde für die JSON-Verarbeitung durch `msgspec` ersetzt**, um ungepatchte Sicherheitslücken in `orjson` zu vermeiden und Kernabhängigkeiten zu reduzieren. (Behebt [#620](https://github.com/D4Vinci/Scrapling/issues/620))
+- **Schnelleres Routing von Browser-Anfragen** bei aktiviertem Werbeblocker oder internen IP-Prüfungen durch das Update auf [Playwright-Blocker](https://github.com/D4Vinci/playwright-blocker) v1.2, sodass nicht passende Anfragen bei `disable_resources=False` keine Python-Callbacks mehr auslösen.
+- **`find_similar()` ist auf Seiten mit wiederkehrenden Attributen deutlich schneller**, bei identischen Ähnlichkeitswerten. Änderung von @g4lb in [#599](https://github.com/D4Vinci/Scrapling/pull/599).
+
+### 🐛 Fehlerbehebungen {#v0.5.4-bug-fixes}
+
+- **Browser-Fetcher prüfen Ziel-URLs jetzt vor dem Start der Navigation auf nicht öffentliche IP-Adressen**, wenn interne IP-Prüfungen aktiviert sind (`SCRAPLING_INTERNAL_REQUESTS=0` oder MCP).
+- **Das Übergeben von `proxy_rotator` pro Anfrage in HTTP-Fetchern und Sitzungen wurde korrigiert.** Ein `proxy_rotator` pro Anfrage rotiert nun Proxys statt mit einem Fehler wegen eines unerwarteten Schlüsselwortarguments abzubrechen, und das Kombinieren von `proxy_rotator` mit `proxy` oder `proxies` in derselben Anfrage löst jetzt einen `ValueError` aus. Mit Beiträgen von @thejesh23 in [#596](https://github.com/D4Vinci/Scrapling/pull/596).
+
+- **Ungültige URLs brechen den Abgleich in `LinkExtractor` und Crawls mit `SitemapSpider` nicht mehr ab.** Fehlerhafte URLs auf Seiten, in `robots.txt` und in Sitemaps werden jetzt sauber übersprungen, statt nachfolgende gültige Einträge abzubrechen. Mit Beiträgen von @xunguangzlj-cloud und @AbdullahY36 in [#560](https://github.com/D4Vinci/Scrapling/pull/560). (Behebt [#603](https://github.com/D4Vinci/Scrapling/issues/603))
+- **`ContentSpider` überschreibt gespeicherte Markdown-Dateien nicht mehr, wenn sich zwei URLs nur in Groß- und Kleinschreibung unterscheiden** auf Dateisystemen ohne Unterscheidung von Groß- und Kleinschreibung wie Windows und macOS. Änderung von @Lupin133 in [#589](https://github.com/D4Vinci/Scrapling/pull/589).
+- **`ItemList.to_xml()` schreibt keine ungültigen XML-Tags mehr für bestimmte Unicode-Schlüssel**, sodass exportiertes XML sowohl mit `ElementTree` als auch mit `lxml` sauber geparst wird. Mit Beiträgen von @xixihaha-ha in [#547](https://github.com/D4Vinci/Scrapling/pull/547).
+
+- **Kommagetrennte CSS-Selektoren liefern bei aktiviertem adaptivem Modus keine doppelten oder falsch sortierten Elemente mehr.** (Behebt [#611](https://github.com/D4Vinci/Scrapling/issues/611))
+- **`LookupError` beim Parsen von Seiten mit Kodierungsaliasen behoben, die `libxml2` nicht direkt erkennt** (wie `euc_kr`, `latin_1` oder `ms949`), und `Selector.json()` dekodiert rohe Antwortbytes jetzt mit der Kodierung des Selektors statt UTF-8 anzunehmen. (Behebt [#577](https://github.com/D4Vinci/Scrapling/issues/577))
+- **Typannotationen von `find()` und `find_all()` wurden korrigiert**, sodass sie zu den akzeptierten Sammlungen für Tag-Namen passen (`list`, `tuple` oder `set`). (Behebt [#617](https://github.com/D4Vinci/Scrapling/issues/617))
+
+- **`uncurl` und `curl2fetcher()` behalten bei wiederholten curl-Datenoptionen nicht mehr nur den letzten Wert.** Wiederholte Optionen `-d`, `--data-raw` und `--data-binary` werden jetzt wie bei `curl` mit `&` verbunden. Änderung von @jayhemnani9910 in [#553](https://github.com/D4Vinci/Scrapling/pull/553).
+- **`uncurl` und `curl2fetcher()` scheitern nicht mehr an Bash-`$'...'`-Werten** (wie bei Befehlen aus den Browser-Entwicklertools) und behalten führende `$`-Zeichen in `--data-raw`-Werten bei. Mit Beiträgen von @jayhemnani9910 in [#594](https://github.com/D4Vinci/Scrapling/pull/594).
+
 ## [v0.5.3](https://github.com/D4Vinci/Scrapling/releases/tag/v0.5.3) - 2026-12-06 {#v0.5.3}
 
 **Ein Wartungsupdate mit sichereren Dateien für den Browserzustand, optionalen IP-Prüfungen, Unterstützung für Python 3.14 und Korrekturen beim Parsen und Crawlen 🚀**

@@ -49,11 +49,61 @@ class TestCurlParser:
         assert request.method == "post"
         assert request.data == "key=value&foo=bar"
 
+        # Repeated data options are joined like curl does
+        request = parser.parse("curl https://example.com -d a=1 -d b=2")
+        assert request.method == "post"
+        assert request.data == "a=1&b=2"
+
+        request = parser.parse("curl https://example.com --data-raw a=1 --data-raw b=2")
+        assert request.data == "a=1&b=2"
+
+        request = parser.parse("curl -G https://example.com -d a=1 -d b=2")
+        assert request.params == {"a": "1", "b": "2"}
+
         # JSON data
         curl_cmd = """curl https://example.com -X POST --data-raw '{"key": "value"}'"""
         request = parser.parse(curl_cmd)
 
         assert request.json_data == {"key": "value"}
+
+    def test_curl_with_ansi_c_quoted_values(self, parser):
+        """DevTools "Copy as cURL" writes values with ' or newlines as $'...'"""
+        request = parser.parse(
+            """curl 'https://example.com/api' -H $'x-note: it\\'s' --data-raw $'name=it\\'s\\nnext'"""
+        )
+
+        assert request.data == "name=it's\nnext"
+        assert request.headers["x-note"] == "it's"
+
+    def test_curl_with_ansi_c_quote_inside_double_quotes(self, parser):
+        """A $'...' inside double quotes is plain text"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw "say $'hello' again\"""")
+
+        assert request.data == "say $'hello' again"
+
+        request = parser.parse("""curl 'https://example.com/api' --data-raw "$'a\\nb'" """)
+        assert request.data == "$'a\\nb'"
+
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'$100'""")
+        assert request.data == "$100"
+
+    def test_curl_ansi_c_hex_bytes_decode_as_utf8(self, parser):
+        """\\xHH bytes in $'...' form UTF-8 characters, as in bash"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'caf\\xc3\\xa9'""")
+
+        assert request.data == "caf\xe9"
+
+    def test_curl_ansi_c_octal_and_unicode_escapes(self, parser):
+        """Octal, \\E and \\U escapes in $'...'"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'it\\047s \\E[0m \\U0001F600'""")
+
+        assert request.data == "it's \x1b[0m \U0001f600"
+
+    def test_curl_ansi_c_unknown_escape_keeps_backslash(self, parser):
+        """bash keeps the backslash of an unknown escape in $'...'"""
+        request = parser.parse("""curl 'https://example.com/api' --data-raw $'\\d+ \\q'""")
+
+        assert request.data == "\\d+ \\q"
 
     def test_curl_with_cookies(self, parser):
         """Test parsing curl with cookies"""

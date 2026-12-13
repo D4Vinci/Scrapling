@@ -27,7 +27,7 @@ from scrapling.fetchers import Fetcher
 这些请求方法共有一些参数，先介绍它们。
 
 - **url**：目标 URL。
-- **stealthy_headers**：生成并添加真实浏览器请求头，包括 Google referer，默认开启。
+- **stealthy_headers**：生成并添加真实浏览器请求头，默认开启。
 - **follow_redirects**：控制重定向。**默认为 `"safe"`**，跟随重定向，但拒绝指向内部或私有 IP 的目标，以防范 SSRF。传入 `True` 可不受限制地跟随所有重定向，传入 `False` 则完全关闭重定向。
 - **timeout**：每次请求的最长等待时间，单位为秒。**默认 30 秒**。
 - **retries**：失败请求的最大尝试次数，包含首次尝试。**默认 3 次**。

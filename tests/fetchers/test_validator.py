@@ -147,3 +147,13 @@ class TestValidators:
         config = validate(params, StealthConfig)
 
         assert config.blocked_domains == {"ads.example.com"}
+
+    @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig])
+    def test_load_dom_defaults_to_false(self, model):
+        config = validate({}, model)
+        assert config.load_dom is False
+
+    @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig, RemoteConfig])
+    def test_google_search_defaults_to_false(self, model):
+        kwargs = {"cdp_url": "http://localhost:9222"} if model is RemoteConfig else {}
+        assert validate(kwargs, model).google_search is False

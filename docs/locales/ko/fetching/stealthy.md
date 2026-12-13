@@ -110,7 +110,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | cookies | 다음 요청에 사용할 쿠키를 설정합니다. | ✔️ |
 | useragent | 사용할 User-Agent 문자열입니다. **생략하면 Fetcher가 같은 브라우저와 버전의 실제 User-Agent를 생성해 사용합니다.** | ✔️ |
 | network_idle | 최소 500밀리초 동안 네트워크 연결이 없을 때까지 기다립니다. | ✔️ |
-| load_dom | 기본적으로 켜져 있습니다. 페이지의 모든 JavaScript가 로드되고 실행될 때까지, 즉 `domcontentloaded` 상태가 될 때까지 기다립니다. | ✔️ |
+| load_dom | 기본적으로 꺼져 있습니다. 기본값은 `domcontentloaded` 상태를 기다리며, 켜면 페이지의 전체 `load` 상태(모든 리소스와 스크립트)와 `domcontentloaded`를 모두 기다립니다. | ✔️ |
 | pierce_shadow | open 모드의 Shadow DOM 내용을 응답 HTML에 포함합니다. 기본값은 `False`입니다. 세션 전체에 설정하거나 요청별로 덮어쓸 수 있습니다. | ✔️ |
 | timeout | 페이지의 모든 작업과 대기에 사용하는 제한 시간입니다. 단위는 밀리초이며 기본값은 30,000밀리초(30초)입니다. | ✔️ |
 | wait | 모든 처리가 끝난 뒤 페이지를 닫고 `Response`를 반환하기 전에 기다리는 시간입니다. 단위는 밀리초입니다. | ✔️ |
@@ -119,7 +119,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 | wait_selector | 지정한 CSS 선택자의 요소가 특정 상태가 될 때까지 기다립니다. | ✔️ |
 | init_script | 이 세션의 각 페이지가 생성될 때 실행할 JavaScript 파일의 절대 경로입니다. | ✔️ |
 | wait_selector_state | `wait_selector`로 지정한 요소가 이 상태가 될 때까지 기다립니다. _기본 상태는 `attached`입니다._ | ✔️ |
-| google_search | 기본적으로 켜져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
+| google_search | 기본적으로 꺼져 있습니다. Scrapling이 Google Referer 헤더를 설정합니다. | ✔️ |
 | extra_headers | 요청에 추가할 헤더의 딕셔너리입니다. _`google_search`와 함께 사용하면 해당 옵션의 Referer가 여기서 설정한 Referer보다 우선합니다._ | ✔️ |
 | proxy | 요청에 사용할 프록시입니다. 문자열 또는 'server', 'username', 'password' 키만 있는 딕셔너리를 받습니다. | ✔️ |
 | real_chrome | 기기에 Chrome이 설치되어 있다면 이 옵션을 켜서 해당 브라우저를 실행할 수 있습니다. | ✔️ |
@@ -149,7 +149,7 @@ StealthyFetcher는 다음과 같은 봇 차단 우회 기능을 제공합니다.
 !!! note "참고"
 
     1. 제 테스트에서 `disable_resources`는 일부 사이트의 요청을 약 25% 빠르게 했습니다. 프록시 사용량도 줄일 수 있습니다. 다만 일부 사이트는 로딩이 끝나지 않을 수 있으니 주의하세요.
-    2. `google_search`는 모든 요청에서 기본적으로 켜져 있으며 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
+    2. `google_search`는 기본적으로 꺼져 있습니다. 켜면 Referer를 `https://www.google.com/`으로 설정합니다. `extra_headers`와 함께 사용하면 그곳에서 설정한 Referer보다 우선합니다.
     3. User-Agent를 지정하지 않고 창 없는 모드를 켜면 Fetcher가 같은 브라우저 버전의 실제 User-Agent를 생성합니다. User-Agent를 지정하지 않고 창 없는 모드도 켜지 않았다면 브라우저의 기본 User-Agent를 사용합니다. 최신 버전에서는 일반 브라우저와 같은 값입니다.
     4. `init_script`는 브라우저 컨텍스트에 등록되어 페이지 생성 시 실행됩니다. 스텔스 모드는 기본적으로 Patchright의 격리된 실행 컨텍스트를 사용합니다. 스크립트가 `window`에 넣은 전역 값을 `page_action`에서 읽어야 한다면, 해당 함수 안에서 `page.evaluate(..., isolated_context=False)`를 호출하세요.
 
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 이 옵션을 켜면 응답을 반환하기 전에 지정한 조건을 기다립니다. `wait_selector`에 CSS 선택자를 전달하면 `wait_selector_state`로 지정한 상태가 될 때까지 기다립니다. 상태를 생략하면 기본값인 `attached`를 사용해 요소가 DOM에 나타날 때까지 기다립니다.
 
-그 후 `load_dom`이 켜져 있다면(기본값), 모든 JavaScript 파일의 로드와 실행이 끝났는지, 즉 `domcontentloaded` 상태인지 다시 확인하고 필요하면 계속 기다립니다. `network_idle`도 켜져 있다면 앞서 설명한 `network_idle` 조건을 다시 기다립니다.
+그 후 페이지의 로드 상태(`load_dom`이 켜져 있으면 `load`와 `domcontentloaded`, 기본값은 `domcontentloaded`)를 다시 확인하고 필요하면 계속 기다립니다. `network_idle`도 켜져 있다면 앞서 설명한 `network_idle` 조건을 다시 기다립니다.
 
 기다릴 수 있는 상태는 다음과 같습니다([출처](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)).
 

@@ -8,7 +8,7 @@ from scrapling.engines.toolbelt.custom import Response
 from scrapling.core.utils._shell import _CookieParser, _ParseHeaders
 from scrapling.core._types import List, Optional, Dict, Tuple, Any, Callable
 
-from orjson import loads as json_loads, JSONDecodeError
+from scrapling.core._json import loads as json_loads, JSONDecodeError
 
 try:
     from click import command, option, Choice, group, argument, version_option, UsageError

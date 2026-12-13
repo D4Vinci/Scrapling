@@ -22,6 +22,8 @@ Diese Anleitung beschreibt die Änderungen, die Sie beim Wechsel von **v0.4.15 a
 | Streams in `data` oder `content` oder `multipart`-Objekte | Bereiten Sie den Body als Bytes vor und übergeben Sie diese über `content` mit `Content-Type`. |
 | Gespeicherte Crawl-Checkpoints oder Antwort-Caches | Starten Sie einen neuen Crawl, wenn Ihre Anfragen die geänderten Fingerprint-Eingaben verwenden. |
 | `robots_txt_obey=True` | Behandeln Sie Fehler beim Abrufen von robots.txt. Diese blockieren jetzt das Crawling für die betroffene Domain. |
+| `load_dom` oder Seiten, die vollständiges Laden aller Ressourcen brauchen | `load_dom` ist jetzt standardmäßig `False` (`domcontentloaded`). Übergeben Sie `load_dom=True`, um auf `load` und `domcontentloaded` zu warten. |
+| Websites, die einen Google-`Referer`-Header erwarten | Der automatische Google-Referer ist jetzt in allen Fetchern standardmäßig deaktiviert. Übergeben Sie bei Bedarf `google_search=True` (Browser) oder `headers={"referer": "https://www.google.com/"}` (HTTP). |
 
 ## Abrufen mit dem Browser {#browser-fetching}
 
@@ -140,6 +142,12 @@ Es gibt einige wichtige Unterschiede:
 - Das Lesen des Verlaufs oder das Schließen der Sitzung wartet nicht auf ausstehende Aufzeichnungen. Warten Sie auf die benötigten Daten, bevor Sie sie lesen. Der gespeicherte Python-Verlauf bleibt nach dem Schließen der Sitzung lesbar.
 
 Filter und Grenzen finden Sie unter [Netzwerkverlauf](fetching/stealthy.md#network-history).
+
+### Prüfen Sie die Standardwerte von `load_dom` {#review-load_dom-page-load-defaults}
+
+Vor v0.5.4 warteten Browser-Fetcher standardmäßig auf den `load`-Zustand und danach auf `domcontentloaded`, wenn `load_dom` aktiviert war (standardmäßig `True`). Seit v0.5.4 ist `load_dom` standardmäßig `False`, und Browser-Fetcher warten standardmäßig nur auf `domcontentloaded`.
+
+Die meisten Websites laden dadurch schneller und mit weniger Timeout-Fehlern. Wenn eine Website mit Ihren bisherigen Einstellungen unvollständige Inhalte liefert, übergeben Sie `load_dom=True`, um wieder auf `load` und `domcontentloaded` zu warten.
 
 ## Parser-Einstellungen {#parser-settings}
 
@@ -340,6 +348,8 @@ Bei Formulardaten in Dictionaries werden Listen- und Tupelwerte jetzt als wieder
 Wenn Sie ein anderes Übertragungsformat benötigen, übergeben Sie eine ausdrücklich kodierte Zeichenfolge oder Bytes. `json` und rohe `content`-Daten behalten ihre eigene Body-Verarbeitung. `None`-Werte werden **nicht entfernt**, weder aus Formulardaten noch aus Abfrageparametern. Sie bleiben als Zeichenfolge `None` erhalten.
 
 HTTP-Header einzelner Anfragen überschreiben jetzt Sitzungs-Header unabhängig von der Groß- und Kleinschreibung. Ein Anfrage-Header namens `authorization` ersetzt den `Authorization`-Header der Sitzung, statt beide zu senden. Entfernen Sie Code, der doppelte Headernamen umgangen hat.
+
+Seit v0.5.4 sind automatische Google-`Referer`-Header in allen Fetchern standardmäßig deaktiviert (`google_search=False` in Browser-Fetchern, und `stealthy_headers` fügt in HTTP-Fetchern keinen mehr hinzu), um Blockierungen auf manchen Websites zu vermeiden. Übergeben Sie bei Bedarf `google_search=True` in Browser-Fetchern oder `headers={"referer": "https://www.google.com/"}` in HTTP-Fetchern.
 
 Die CLI-JSON-Werte `{}`, `[]`, `false`, `0` und `""` werden jetzt gesendet, statt ohne Hinweis ausgelassen zu werden. Außerdem übernimmt `curl2fetcher()` jetzt den User-Agent aus der curl-Option `-A` und übergibt Proxys aus `-x` korrekt als URL-Zeichenfolge. Ein ausdrücklich angegebener curl-Header `-H 'User-Agent: ...'` hat weiterhin Vorrang vor `-A`.
 

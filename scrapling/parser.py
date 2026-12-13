@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 from difflib import SequenceMatcher
 from re import Pattern as re_Pattern
 from functools import cached_property
+from codecs import lookup as lookup_encoding
 
 from lxml.html import HtmlElement, HTMLParser
 from cssselect import SelectorError, SelectorSyntaxError, parse as split_selectors
@@ -159,7 +160,21 @@ class Selector(SelectorsGeneration):
                 huge_tree=huge_tree,
                 default_doctype=True,  # Supported by lxml but missing from stubs
             )
-            parser = HTMLParser(**_parser_kwargs)
+            try:
+                parser = HTMLParser(**_parser_kwargs)
+            except LookupError:
+                if not encoding:
+                    raise
+                canonical = lookup_encoding(encoding).name
+                for candidate in dict.fromkeys((canonical, canonical.replace("_", "-"))):
+                    try:
+                        parser = HTMLParser(**{**_parser_kwargs, "encoding": candidate})
+                        self.encoding = candidate
+                        break
+                    except LookupError:
+                        continue
+                else:
+                    raise
             parsed_root = fromstring(body or "<html/>", parser=parser, base_url=url or "")
             if parsed_root is None:
                 parsed_root = fromstring("<html/>", parser=parser, base_url=url or "")
@@ -620,31 +635,35 @@ class Selector(SelectorsGeneration):
             return Selectors()
 
         try:
-            if not self.__adaptive_enabled or "," not in selector:
-                # No need to split selectors in this case, let's save some CPU cycles :)
-                xpath_selector = _css_to_xpath(selector)
-                return self.xpath(
-                    xpath_selector,
-                    identifier or selector,
-                    adaptive,
-                    auto_save,
-                    percentage,
-                )
+            if not (self.__adaptive_enabled and (adaptive or auto_save)) or "," not in selector:
+                return self.xpath(_css_to_xpath(selector), identifier or selector, adaptive, auto_save, percentage)
 
+            parts = split_selectors(selector)
+            if len(parts) == 1:
+                return self.xpath(_css_to_xpath(selector), identifier or selector, adaptive, auto_save, percentage)
+
+            relocated = False
             results = Selectors()
-            for single_selector in split_selectors(selector):
-                # I'm doing this only so the `save` function saves data correctly for combined selectors
-                # Like using the ',' to combine two different selectors that point to different elements.
-                xpath_selector = _css_to_xpath(single_selector.canonical())
-                results += self.xpath(
-                    xpath_selector,
-                    identifier or single_selector.canonical(),
-                    adaptive,
-                    auto_save,
-                    percentage,
-                )
+            for part in parts:
+                canonical = part.canonical()
+                part_xpath = _css_to_xpath(canonical)
+                if adaptive and not self._root.xpath(part_xpath):
+                    relocated = True
+                results += self.xpath(part_xpath, identifier or canonical, adaptive, auto_save, percentage)
 
-            return Selectors(results)
+            if not relocated:
+                return self.xpath(_css_to_xpath(selector))
+
+            seen: Dict[Any, Selector] = {}
+            for sel in results:
+                node = sel._root
+                key: Any = (
+                    (node.getparent(), node.is_attribute, node.attrname, node.is_tail)
+                    if isinstance(node, _ElementUnicodeResult)
+                    else node
+                )
+                seen.setdefault(key, sel)
+            return Selectors(seen.values())
         except (
             SelectorError,
             SelectorSyntaxError,
@@ -729,12 +748,12 @@ class Selector(SelectorsGeneration):
 
     def find_all(
         self,
-        *args: str | Iterable[str] | Pattern | Callable | Dict[str, str],
+        *args: str | List[str] | Tuple[str, ...] | Set[str] | Pattern | Callable | Dict[str, str],
         **kwargs: str,
     ) -> "Selectors":
         """Find elements by filters of your creations for ease.
 
-        :param args: Tag name(s), iterable of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
+        :param args: Tag name(s), a list/tuple/set of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
         :param kwargs: The attributes you want to filter elements based on it.
         :return: The `Selectors` object of the elements or empty list
         """
@@ -755,10 +774,10 @@ class Selector(SelectorsGeneration):
                 tags.add(arg)
 
             elif type(arg) in (list, tuple, set):
-                arg = cast(Iterable, arg)  # Type narrowing for type checkers like pyright
-                if not all(map(lambda x: isinstance(x, str), arg)):
+                items = cast(List[str] | Tuple[str, ...] | Set[str], arg)
+                if not all(isinstance(x, str) for x in items):
                     raise TypeError("Nested Iterables are not accepted, only iterables of tag names are accepted")
-                tags.update(set(arg))
+                tags.update(items)
 
             elif isinstance(arg, dict):
                 if not all([(isinstance(k, str) and isinstance(v, str)) for k, v in arg.items()]):
@@ -827,12 +846,12 @@ class Selector(SelectorsGeneration):
 
     def find(
         self,
-        *args: str | Iterable[str] | Pattern | Callable | Dict[str, str],
+        *args: str | List[str] | Tuple[str, ...] | Set[str] | Pattern | Callable | Dict[str, str],
         **kwargs: str,
     ) -> Optional["Selector"]:
         """Find elements by filters of your creations for ease, then return the first result. Otherwise return `None`.
 
-        :param args: Tag name(s), iterable of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
+        :param args: Tag name(s), a list/tuple/set of tag names, regex patterns, function, or a dictionary of elements' attributes. Leave empty for selecting all.
         :param kwargs: The attributes you want to filter elements based on it.
         :return: The `Selector` object of the element or `None` if the result didn't match
         """
@@ -958,7 +977,7 @@ class Selector(SelectorsGeneration):
             else:
                 if TYPE_CHECKING:
                     assert isinstance(self._raw_body, bytes)
-                return TextHandler(self._raw_body.decode()).json()
+                return TextHandler(self._raw_body.decode(self.encoding or "utf-8")).json()
         elif self.text:
             return self.text.json()
         else:
@@ -1021,10 +1040,10 @@ class Selector(SelectorsGeneration):
         checks: int = 0
 
         if original_attributes:
-            score += sum(
-                SequenceMatcher(None, v, candidate_attributes.get(k, "")).ratio()
-                for k, v in original_attributes.items()
-            )
+            for k, v in original_attributes.items():
+                candidate_value = candidate_attributes.get(k, "")
+                # Identical values always have a ratio of 1.0, so skip building a matcher for them
+                score += 1 if v == candidate_value else SequenceMatcher(None, v, candidate_value).ratio()
             # Using `max` so candidates with extra attributes are penalized and candidates
             # with fewer attributes don't get inflated scores from a smaller denominator
             checks += max(len(original_attributes), len(candidate_attributes))

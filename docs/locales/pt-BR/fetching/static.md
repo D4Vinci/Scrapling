@@ -27,7 +27,7 @@ Veja como configurar o analisador [aqui](choosing.md#parser-configuration-in-all
 Todos os métodos de solicitação compartilham estes argumentos:
 
 - **url**: URL de destino.
-- **stealthy_headers**: gera e adiciona cabeçalhos de um navegador real, incluindo um referer do Google. Fica ativado por padrão.
+- **stealthy_headers**: gera e adiciona cabeçalhos de um navegador real. Fica ativado por padrão.
 - **follow_redirects**: controla os redirecionamentos. **O padrão é `"safe"`**: segue os redirecionamentos, mas rejeita os que apontam para IPs internos ou privados, protegendo contra SSRF. Use `True` para segui-los sem restrições ou `False` para desativá-los.
 - **timeout**: tempo máximo, em segundos, para cada solicitação terminar. **O padrão é 30 segundos**.
 - **retries**: número máximo de tentativas quando uma solicitação falha, incluindo a primeira. **O padrão é 3**.

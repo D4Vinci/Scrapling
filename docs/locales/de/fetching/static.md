@@ -27,7 +27,7 @@ Wie Sie die Parser-Optionen einstellen, erfahren Sie [hier](choosing.md#parser-c
 Alle Methoden zum Senden von Anfragen teilen einige Argumente. Diese erklären wir zuerst.
 
 - **url**: Die Ziel-URL.
-- **stealthy_headers**: Erzeugt und ergänzt echte Browser-Header, einschließlich eines Google-Referer-Headers. Standardmäßig aktiviert.
+- **stealthy_headers**: Erzeugt und ergänzt echte Browser-Header. Standardmäßig aktiviert.
 - **follow_redirects**: Steuert Weiterleitungen. **Der Standardwert `"safe"`** folgt Weiterleitungen, lehnt aber Ziele mit internen oder privaten IP-Adressen ab. Das schützt vor SSRF. Mit `True` folgen Sie allen Weiterleitungen ohne Einschränkung. Mit `False` deaktivieren Sie sie vollständig.
 - **timeout**: Maximale Wartezeit in Sekunden für den Abschluss jeder Anfrage. **Standardwert: 30 Sekunden**.
 - **retries**: Maximale Anzahl der Versuche für fehlgeschlagene Anfragen, einschließlich des ersten Versuchs. **Standardwert: 3**.

@@ -347,7 +347,7 @@ def extract_reviews(page):
 具体规则如下：
 
 * 字符串作为标签名。
-* List、Tuple、Set 等可迭代对象作为一组标签名。
+* 传入的字符串 List、Tuple 或 Set 将作为标签名。
 * 字典表示 HTML 元素的属性名称及对应值。
 * 正则表达式按内容过滤元素，类似 `find_by_regex`。
 * 函数用于按自定义条件过滤元素。

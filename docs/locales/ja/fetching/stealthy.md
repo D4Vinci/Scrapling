@@ -110,7 +110,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | cookies | 次のリクエストに使う Cookie を設定します。 | ✔️ |
 | useragent | 使用する User-Agent 文字列を指定します。**指定しない場合、Fetcher は同じブラウザとバージョンの実際の User-Agent を生成して使います。** | ✔️ |
 | network_idle | ネットワーク接続が少なくとも 500 ミリ秒間なくなるまで待ちます。 | ✔️ |
-| load_dom | 既定で有効です。ページ上の JavaScript がすべて読み込まれて実行されるまで（`domcontentloaded` 状態になるまで）待ちます。 | ✔️ |
+| load_dom | 既定で無効です。既定では `domcontentloaded` 状態を待ち、有効にするとページの完全な `load` 状態（すべてのリソースとスクリプト）と `domcontentloaded` の両方を待ちます。 | ✔️ |
 | pierce_shadow | オープンな Shadow DOM の内容をレスポンスの HTML に含めます。既定値は `False` です。セッション全体に設定でき、リクエストごとに上書きできます。 | ✔️ |
 | timeout | ページ上のすべての操作と待機に使うタイムアウト（ミリ秒）です。既定値は 30,000 ミリ秒（30 秒）です。 | ✔️ |
 | wait | すべての処理が終わってからページを閉じて `Response` オブジェクトを返すまでの待機時間（ミリ秒）です。 | ✔️ |
@@ -119,7 +119,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | wait_selector | 指定した CSS セレクターの要素が、指定した状態になるまで待ちます。 | ✔️ |
 | init_script | このセッションの各ページを作成するときに実行する JavaScript ファイルの絶対パスです。 | ✔️ |
 | wait_selector_state | `wait_selector` で指定したセレクターの要素が、この状態になるまで待ちます。 _既定の状態は `attached` です。_ | ✔️ |
-| google_search | 既定で有効です。Scrapling が Google の Referer ヘッダーを設定します。 | ✔️ |
+| google_search | 既定で無効です。Scrapling が Google の Referer ヘッダーを設定します。 | ✔️ |
 | extra_headers | リクエストに追加するヘッダーの辞書です。 _`google_search` と併用すると、そちらが設定する Referer が、ここで設定する Referer より優先されます。_ | ✔️ |
 | proxy | リクエストに使うプロキシです。文字列、または 'server'、'username'、'password' のキーだけを含む辞書で指定できます。 | ✔️ |
 | real_chrome | 端末に Chrome がインストールされている場合に有効にすると、Fetcher がそのブラウザを起動して使います。 | ✔️ |
@@ -149,7 +149,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 !!! note "補足"
 
     1. 私のテストでは、`disable_resources` によって一部のサイトでリクエストが約 25% 速くなりました。プロキシの通信量も減らせます。ただし、サイトによっては読み込みが終わらなくなることがあるため、注意してください。
-    2. `google_search` はすべてのリクエストで既定で有効です。Referer を `https://www.google.com/` に設定します。`extra_headers` と併用すると、そちらで設定した Referer より優先されます。
+    2. `google_search` は既定で無効です。有効にすると Referer を `https://www.google.com/` に設定します。`extra_headers` と併用すると、そちらで設定した Referer より優先されます。
     3. User-Agent を指定せずにヘッドレスモードを有効にすると、Fetcher が同じブラウザバージョンの実際の User-Agent を生成して使います。User-Agent を指定せず、ヘッドレスモードも有効にしない場合は、ブラウザの既定の User-Agent を使います。最近のバージョンでは、これは通常のブラウザと同じ値です。
     4. `init_script` はブラウザコンテキストに登録され、ページ作成時に実行されます。ステルスモードでは、既定で Patchright の分離された実行コンテキストを使います。スクリプトが `window` に設定したグローバル変数を `page_action` で読む場合は、その関数内で `page.evaluate(..., isolated_context=False)` を呼び出してください。
 
@@ -444,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 有効にした場合、レスポンスを返す前に行う最後の待機です。`wait_selector` に CSS セレクターを渡すと、`wait_selector_state` で指定した状態になるまで待ちます。状態を指定しなければ、既定の `attached` を使い、要素が DOM に存在するまで待ちます。
 
-その後、`load_dom` が有効（既定）なら、すべての JavaScript ファイルの読み込みと実行が終わったか（`domcontentloaded` 状態か）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
+その後、ページの読み込み状態（`load_dom` が有効なら `load` と `domcontentloaded`、既定では `domcontentloaded`）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
 
 待機できる状態は次のとおりです（[参照元](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）。
 

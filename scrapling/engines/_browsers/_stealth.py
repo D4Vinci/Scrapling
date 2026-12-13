@@ -4,6 +4,7 @@ from time import monotonic, sleep as time_sleep
 from asyncio import sleep as asyncio_sleep
 from contextlib import suppress
 
+from playwright_blocker import validate_url
 from patchright.sync_api import Locator, Page, TimeoutError as PlaywrightTimeoutError
 from patchright.async_api import Page as async_Page, Locator as AsyncLocator
 from patchright.sync_api import sync_playwright
@@ -64,9 +65,9 @@ class StealthySession(SyncSession, StealthySessionMixin):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
         :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
         :param user_data_dir: Path to a User Data Directory, which stores browser session data like cookies and local storage. The default is to create a temporary directory.
@@ -225,7 +226,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
         """Opens up the browser and do your request based on your chosen options.
 
         :param url: The Target url.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param timeout: The timeout in milliseconds that is used in all operations and waits through the page. The default is 30,000
         :param wait: The time (milliseconds) the fetcher will wait after everything finishes before closing the page and returning the ` Response ` object.
         :param page_action: Added for automation. A function that takes the `page` object, runs after navigation, and does the automation you need.
@@ -237,7 +238,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
         :param wait_selector: Wait for a specific CSS selector to be in a specific state.
         :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
         :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param solve_cloudflare: Solves all types of the Cloudflare's Turnstile/Interstitial challenges before returning the response to you.
         :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
@@ -251,6 +252,8 @@ class StealthySession(SyncSession, StealthySessionMixin):
         params = _validate(kwargs, self, StealthConfig)
         if not self._is_alive:  # pragma: no cover
             raise RuntimeError("Context manager has been closed")
+        if self._block_private_ips:
+            validate_url(url)
 
         request_headers_keys = {h.lower() for h in params.extra_headers.keys()} if params.extra_headers else set()
         referer = (
@@ -284,7 +287,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
                             log.error(f"Error executing page_setup: {e}")
 
                     try:
-                        first_response = page.goto(url, referer=referer)
+                        first_response = page.goto(url, referer=referer, wait_until="domcontentloaded")
                         self._wait_for_page_stability(page, params.load_dom, params.network_idle)
 
                         if not first_response:
@@ -380,9 +383,9 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
         :param hide_canvas: Add random noise to canvas operations to prevent fingerprinting.
         :param block_webrtc: Forces WebRTC to respect proxy settings to prevent local IP address leak.
         :param allow_webgl: Enabled by default. Disabling it disables WebGL and WebGL 2.0 support entirely. Disabling WebGL is not recommended as many WAFs now check if WebGL is enabled.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param extra_headers: A dictionary of extra headers to add to the request. _The referer set by `google_search` takes priority over the referer set here if used together._
         :param proxy: The proxy to be used with requests, it can be a string or a dictionary with the keys 'server', 'username', and 'password' only.
         :param user_data_dir: Path to a User Data Directory, which stores browser session data like cookies and local storage. The default is to create a temporary directory.
@@ -547,7 +550,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
         """Opens up the browser and do your request based on your chosen options.
 
         :param url: The Target url.
-        :param google_search: Enabled by default, Scrapling will set a Google referer header.
+        :param google_search: Disabled by default. Scrapling will set a Google referer header.
         :param timeout: The timeout in milliseconds that is used in all operations and waits through the page. The default is 30,000
         :param wait: The time (milliseconds) the fetcher will wait after everything finishes before closing the page and returning the ` Response ` object.
         :param page_action: Added for automation. A function that takes the `page` object, runs after navigation, and does the automation you need.
@@ -559,7 +562,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
         :param wait_selector: Wait for a specific CSS selector to be in a specific state.
         :param wait_selector_state: The state to wait for the selector given with `wait_selector`. The default state is `attached`.
         :param network_idle: Wait for the page until there are no network connections for at least 500 ms.
-        :param load_dom: Enabled by default, wait for all JavaScript on page(s) to fully load and execute.
+        :param load_dom: Disabled by default. Wait for both the page's full `load` state (all resources and scripts) and `domcontentloaded`.
         :param pierce_shadow: Include open Shadow DOM content in the response HTML. Defaults to False.
         :param solve_cloudflare: Solves all types of the Cloudflare's Turnstile/Interstitial challenges before returning the response to you.
         :param selector_config: The arguments that will be passed in the end while creating the final Selector's class.
@@ -574,6 +577,8 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
 
         if not self._is_alive:  # pragma: no cover
             raise RuntimeError("Context manager has been closed")
+        if self._block_private_ips:
+            validate_url(url)
 
         request_headers_keys = {h.lower() for h in params.extra_headers.keys()} if params.extra_headers else set()
         referer = (
@@ -607,7 +612,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
                             log.error(f"Error executing page_setup: {e}")
 
                     try:
-                        first_response = await page.goto(url, referer=referer)
+                        first_response = await page.goto(url, referer=referer, wait_until="domcontentloaded")
                         await self._wait_for_page_stability(page, params.load_dom, params.network_idle)
 
                         if not first_response:

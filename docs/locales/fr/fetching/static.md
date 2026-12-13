@@ -27,7 +27,7 @@ Consultez la configuration du parser [ici](choosing.md#parser-configuration-in-a
 Toutes les méthodes de requête partagent ces arguments :
 
 - **url** : URL cible.
-- **stealthy_headers** : génère et ajoute des en-têtes de navigateur réel, dont un referer Google. Activé par défaut.
+- **stealthy_headers** : génère et ajoute des en-têtes de navigateur réel. Activé par défaut.
 - **follow_redirects** : contrôle les redirections. **La valeur par défaut est `"safe"`** : suit les redirections, mais refuse celles vers des IP internes ou privées pour protéger contre le SSRF. Utilisez `True` pour les suivre sans restriction, ou `False` pour les désactiver.
 - **timeout** : délai maximal en secondes pour terminer chaque requête. **30 secondes par défaut**.
 - **retries** : nombre maximal de tentatives lorsqu’une requête échoue, première tentative comprise. **3 par défaut**.

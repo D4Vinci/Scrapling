@@ -59,7 +59,39 @@ class TestExtractBasic:
 
 class TestMalformedLinks:
     @pytest.mark.parametrize("canonicalize", [True, False])
-    @pytest.mark.parametrize("href", ["http://[broken", "//[not-an-ip]/", "https://example.com\uff0fother/"])
+    @pytest.mark.parametrize("deny_extensions", [None, ()])
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://[broken/page",
+            "https://broken]/page",
+            "https://example.com\uff0fother/",
+            "https://example.com:99999/page",
+            "https://example.com:badport/page",
+        ],
+    )
+    def test_matches_rejects_bad_urls(
+        self, url: str, canonicalize: bool, deny_extensions: tuple | None, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """URL matching returns False and logs a debug message when URL parsing fails."""
+        with caplog.at_level("DEBUG", logger="scrapling"):
+            assert LinkExtractor(canonicalize=canonicalize, deny_extensions=deny_extensions).matches(url) is False
+        assert f"Skipping the extraction of bad URL {url!r}" in caplog.text
+
+    def test_matches_rejects_empty_hostname(self) -> None:
+        assert LinkExtractor(canonicalize=False).matches("https:///only-path") is False
+        assert LinkExtractor(canonicalize=False).matches("https://") is False
+
+    @pytest.mark.parametrize("canonicalize", [True, False])
+    @pytest.mark.parametrize(
+        "href",
+        [
+            "http://[broken",
+            "//[not-an-ip]/",
+            "https://example.com\uff0fother/",
+            "https://example.com:99999/page",
+        ],
+    )
     def test_bad_href_does_not_discard_valid_links(self, href: str, canonicalize: bool) -> None:
         """A bad link must not prevent either neighboring link from being returned."""
         response = _make_response(f'<a href="/before">before</a><a href="{href}">bad</a><a href="/after">after</a>')

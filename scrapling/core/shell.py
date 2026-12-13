@@ -4,7 +4,7 @@ from copy import deepcopy
 from functools import wraps
 from re import sub as re_sub, compile as re_compile, DOTALL, IGNORECASE
 from collections import namedtuple
-from shlex import split as shlex_split
+from shlex import split as shlex_split, quote as shlex_quote
 from inspect import signature, Parameter
 from tempfile import mkstemp as make_temp_file
 from argparse import ArgumentParser, SUPPRESS
@@ -22,7 +22,7 @@ from logging import (
 )
 
 from lxml.etree import XPath
-from orjson import loads as json_loads, JSONDecodeError
+from scrapling.core._json import loads as json_loads, JSONDecodeError
 
 from ._shell_signatures import Signatures_map
 from scrapling import __version__
@@ -157,9 +157,9 @@ class CurlParser:
         )  # Note: DevTools usually includes this in -H
 
         # Data arguments (prioritizing types common from DevTools)
-        _parser.add_argument("-d", "--data", default=None)
-        _parser.add_argument("--data-raw", default=None)  # Often used by browsers for JSON body
-        _parser.add_argument("--data-binary", default=None)
+        _parser.add_argument("-d", "--data", action="append", default=None)
+        _parser.add_argument("--data-raw", action="append", default=None)  # Often used by browsers for JSON body
+        _parser.add_argument("--data-binary", action="append", default=None)
         # Keep urlencode for completeness, though less common from browser copy/paste
         _parser.add_argument("--data-urlencode", action="append", default=[])
         _parser.add_argument("-G", "--get", action="store_true")  # Use GET and put data in URL
@@ -188,6 +188,58 @@ class CurlParser:
         self.parser: NoExitArgumentParser = _parser
         self._supported_methods = ("get", "post", "put", "delete")
 
+    # bash ANSI-C quoting ($'...'), which DevTools "Copy as cURL" uses for values
+    # with a quote or newline; shlex only knows POSIX quoting. Quoted strings and
+    # escapes are matched too, so a $' inside them stays plain text
+    _ANSI_C_QUOTED = re_compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|\$'((?:[^'\\]|\\.)*)'""", DOTALL)
+    _ANSI_C_ESCAPE = re_compile(r"\\(x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4}|U[0-9a-fA-F]{1,8}|[0-7]{1,3}|.)", DOTALL)
+    _ANSI_C_CHARS = {
+        "n": "\n",
+        "r": "\r",
+        "t": "\t",
+        "e": "\x1b",
+        "E": "\x1b",
+        "a": "\a",
+        "b": "\b",
+        "f": "\f",
+        "v": "\v",
+        "\\": "\\",
+        "'": "'",
+        '"': '"',
+        "?": "?",
+    }
+
+    @classmethod
+    def _decode_ansi_c(cls, text: str) -> str:
+        # Escapes are collected as bytes, so \xHH runs decode as UTF-8 like bash does
+        result = bytearray()
+        position = 0
+        for match in cls._ANSI_C_ESCAPE.finditer(text):
+            result += text[position : match.start()].encode()
+            position = match.end()
+            code: str = match.group(1)
+            if code[0] == "x" and len(code) > 1:
+                result.append(int(code[1:], 16))
+            elif code[0] in "01234567":
+                result.append(int(code, 8) & 0xFF)
+            elif code[0] in "uU" and len(code) > 1:
+                point = int(code[1:], 16)
+                valid = point <= 0x10FFFF and not 0xD800 <= point <= 0xDFFF
+                result += (chr(point) if valid else match.group(0)).encode()
+            else:  # Unknown escapes keep their backslash
+                result += cls._ANSI_C_CHARS.get(code, match.group(0)).encode()
+        result += text[position:].encode()
+        return result.decode(errors="replace")
+
+    @classmethod
+    def _expand_ansi_c_quotes(cls, command: str) -> str:
+        def expand(match) -> str:
+            if match.group(1) is None:
+                return match.group(0)
+            return shlex_quote(cls._decode_ansi_c(match.group(1)))
+
+        return cls._ANSI_C_QUOTED.sub(expand, command)
+
     # --- Main Parsing Logic ---
     def parse(self, curl_command: str) -> Optional[Request]:
         """Parses the curl command string into a structured context for Fetcher."""
@@ -195,7 +247,7 @@ class CurlParser:
         clean_command = curl_command.strip().lstrip("curl").strip().replace("\\\n", " ")
 
         try:
-            tokens = shlex_split(clean_command)  # Split the string using shell-like syntax
+            tokens = shlex_split(self._expand_ansi_c_quotes(clean_command))  # Split the string using shell-like syntax
         except ValueError as e:  # pragma: no cover
             log.error(f"Could not split command line: {e}")
             return None
@@ -259,19 +311,19 @@ class CurlParser:
         # Precedence: --data-binary > --data-raw / -d > --data-urlencode
         if parsed_args.data_binary is not None:  # pragma: no cover
             try:
-                data_payload = parsed_args.data_binary.encode("utf-8")
+                data_payload = "&".join(parsed_args.data_binary).encode("utf-8")
                 log.debug("Using data from --data-binary as bytes.")
             except Exception as e:
                 log.warning(
                     f"Could not encode binary data '{parsed_args.data_binary}' as bytes: {e}. Using raw string."
                 )
-                data_payload = parsed_args.data_binary  # Fallback to string
+                data_payload = "&".join(parsed_args.data_binary)  # Fallback to string
 
         elif parsed_args.data_raw is not None:
-            data_payload = parsed_args.data_raw.lstrip("$")
+            data_payload = "&".join(parsed_args.data_raw)
 
         elif parsed_args.data is not None:
-            data_payload = parsed_args.data
+            data_payload = "&".join(parsed_args.data)
 
         elif parsed_args.data_urlencode:  # pragma: no cover
             # Combine and parse urlencoded data
