@@ -33,7 +33,7 @@ body:
       placeholder: |
         cssselect==1.2.0
         lxml==5.3.0
-        orjson==3.10.7
+        msgspec==0.23.0
         ...
     validations:
       required: true

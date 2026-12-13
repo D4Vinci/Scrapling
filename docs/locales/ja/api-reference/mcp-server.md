@@ -22,11 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-独自の Chromium 互換ブラウザを使う場合は、`executable_path` を指定します。
-
-```python
-server = ScraplingMCPServer(executable_path="/path/to/chromium")
-```
+独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 ## レスポンスモデル {#response-model}
 

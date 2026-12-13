@@ -2,6 +2,26 @@
   max-width: 90%;
 }
 
+.header-blog {
+  padding: .25rem .65rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.header-blog:is(:hover, :focus-visible) {
+  color: var(--md-accent-fg-color);
+}
+
+@media screen and (max-width: 30em) {
+  .md-header__inner {
+    max-width: 100%;
+  }
+}
+
 .video-demos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));

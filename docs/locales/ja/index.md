@@ -71,7 +71,7 @@ result.items.to_json("quotes.json")
 
 --8<-- "sponsors.html"
 
-<i><sub>ここに広告を掲載するには、[こちら](https://github.com/sponsors/D4Vinci)からプランを選んでください。プランに応じた特典もあります。</sub></i>
+<i><sub>ここに広告を掲載しませんか？[こちら](https://github.com/sponsors/D4Vinci)からプランを選んで、ほかの特典もご利用ください！</sub></i>
 
 ## 主な機能 {#key-features}
 
@@ -97,7 +97,7 @@ result.items.to_json("quotes.json")
 - **プロキシの切り替え**：`ProxyRotator` は、すべてのセッションで順番に、または独自のルールでプロキシを切り替えます。リクエストごとにプロキシを指定することもできます。
 - **ドメインと広告のブロック**：指定したドメインとそのサブドメインへのリクエストを止められます。ブラウザ Fetcher には広告ブロック機能もあり、約 3,500 の広告・追跡用ドメインに対応します。
 - **DNS リークの防止**：DNS-over-HTTPS を有効にすると、Cloudflare の DoH を通じて DNS を問い合わせます。プロキシ使用時の DNS リークを防ぎます。
-- **リモートブラウザ**：CDP と `cdp_url` を使い、すでに動いているブラウザに接続できます。同じパソコン、別のサーバー、ブラウザ提供サービスのいずれでも使えます。`executable_path` で、各ブラウザ Fetcher に独自の Chromium を指定することもできます。
+- **リモートブラウザ**：CDP と `cdp_url` を使い、すでに動いているブラウザに接続できます。同じパソコン、別のサーバー、ブラウザ提供サービスのいずれでも使えます。環境変数 `SCRAPLING_EXECUTABLE_PATH` で、各ブラウザ Fetcher に独自の Chromium を指定することもできます。
 - **バックグラウンド API レスポンスの記録**：ブラウザセッションで `record_requests=True` を有効にし、`session.network.search(limit=None)` で保存済みレスポンスを検索します。リクエストを送り直さずに、複数のページ読み込みで発生した API データや HTTP エラーを確認できます。履歴には上限があり、テキストのレスポンス本文を保存します。
 - **非同期対応**：すべての Fetcher で非同期処理を使えます。専用の非同期セッションもあります。
 
@@ -107,7 +107,7 @@ result.items.to_json("quotes.json")
 - 🔍 **類似要素の検索**：見つけた要素に似た要素を自動で探します。
 
 ### AI 機能 {#ai-features}
-- 🤖 **MCP サーバー**：Claude や Cursor などの AI アシスタントとエージェントが Scrapling を使ってデータを抽出できます。HTTP リクエスト、ブラウザ操作、スクリーンショット、保存済みログイン状態、バックグラウンド API レスポンスに対応します。ステルスブラウザとツールを使い、対応する能力を持つモデルが CAPTCHA を処理できるようにします。Cloudflare 検証の処理機能もあります。モデルへ送る内容を減らし、広告をブロックし、プロンプトインジェクションから保護します。CDP によるリモートブラウザ接続や、認証付きの HTTP 接続にも対応します。（[デモ動画](https://www.youtube.com/watch?v=qyFk3ZNwOxE)）
+- 🤖 **MCP サーバー**：Claude や Cursor などの AI アシスタントとエージェントが Scrapling を使ってデータを抽出できます。HTTP リクエスト、ブラウザ操作、スクリーンショット、保存済みログイン状態、バックグラウンド API レスポンスに対応します。ステルスブラウザとツールを使い、対応する能力を持つモデルが CAPTCHA を処理できるようにします。Cloudflare 検証の処理機能もあります。モデルへ送る内容を減らし、広告をブロックし、プロンプトインジェクションから保護します。SSRF のリスクを減らすため、[IP チェック](fetching/choosing.md#internal-ip-checks)を常に有効にします。CDP によるリモートブラウザ接続や、認証付きの HTTP 接続にも対応します。（[デモ動画](https://www.youtube.com/watch?v=qyFk3ZNwOxE)）
 - 🧠 **Agent Skill**：インストールして使える [Agent Skill](ai/agent-skill.md) が、コーディングエージェントにライブラリの使い方を伝えます。現在の API に合ったコードを書く助けになります。
 - 📚 **RAG 向けの Markdown**：1 行のコード（`page.markdown()`）で、ページを整理・クリーニングした LLM 向けの Markdown に変換します。`ContentSpider` テンプレートを使えば、サイト全体を Markdown ファイルに保存できます。この処理に LLM は不要です。（[ドキュメント](ai/building-rag-systems.md)）
 
@@ -129,41 +129,29 @@ result.items.to_json("quotes.json")
 - 🔋 **すぐに使える Docker イメージ**：リリースごとに、すべてのブラウザを含む Docker イメージを自動で作成・公開します。
 
 
-## GitHub スターの推移 {#star-history}
-Scrapling の公開後、GitHub のスターは増え続けています。下のグラフで確認できます。
-
-<div id="chartContainer">
-  <a href="https://github.com/D4Vinci/Scrapling">
-    <img id="chartImage" alt="GitHub スター数の推移" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
-  </a>
-</div>
-
-<script>
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.attributeName === 'data-md-color-media') {
-      const colorMedia = document.body.getAttribute('data-md-color-media');
-      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
-      const chartImg = document.querySelector('#chartImage');
-      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
-      
-      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
-        chartImg.src = `${baseUrl}&theme=dark`;
-      } else {
-        chartImg.src = baseUrl;
-      }
-    }
-  });
-});
-
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
-});
-</script>
-
-
 ## インストール {#installation}
+
+### 方法 1：AI エージェントで Scrapling をセットアップする {#set-up-scrapling-with-your-ai-agent}
+
+次のプロンプトを Claude Code、Codex、Hermes、Openclaw、またはシェルを使えるエージェントに貼り付けてください。
+
+```text
+このプロジェクトの仮想環境に https://pypi.org/project/scrapling/ から
+scrapling[ai] をインストールしてください。
+ブラウザを使えるように `scrapling install` を実行してください。
+
+公式スキルの ZIP ファイルをダウンロードし、このエージェントのスキルディレクトリに展開してください。
+https://github.com/D4Vinci/Scrapling/raw/refs/heads/main/agent-skill/Scrapling-Skill.zip
+
+この仮想環境にある scrapling-mcp のフルパスを、このエージェントの MCP 設定に登録してください。
+Scrapling の list_sessions ツールを呼び出して接続を確認してください。
+確認結果を教えてください。アプリの再起動が必要なら、その旨を教えてください。
+```
+
+エージェントが Scrapling とその Agent Skill、MCP サーバーをインストールします。
+
+### 方法 2：Python ライブラリ {#path-2-python-library}
+
 Scrapling には Python 3.10 以上が必要です。
 
 ```bash
@@ -174,12 +162,12 @@ pip install scrapling
 
     このコマンドはパーサーとその依存パッケージだけをインストールします。Fetcher やコマンドラインツールは含まれません。この状態で上の例のように `scrapling.fetchers` や `scrapling.spiders` からインポートすると、`ModuleNotFoundError` が発生します。Fetcher や Spider を使う場合は、先に以下の手順で Fetcher の依存パッケージをインストールしてください。
 
-### 追加の依存パッケージ {#optional-dependencies}
+#### 追加の依存パッケージ {#optional-dependencies}
 
 1. Fetcher、関連するクラス、以下の追加機能を使う場合は、Fetcher とブラウザに必要なパッケージをインストールします。
     ```bash
     pip install "scrapling[fetchers]"
-    
+
     scrapling install           # normal install
     scrapling install  --force  # force reinstall
     ```
@@ -189,7 +177,7 @@ pip install scrapling
     コマンドの代わりに、Python のコードからインストールすることもできます。
     ```python
     from scrapling.cli import install
-    
+
     install([], standalone_mode=False)          # normal install
     install(["--force"], standalone_mode=False) # force reinstall
     ```
@@ -225,6 +213,40 @@ GitHub のレジストリからも取得できます。
 docker pull ghcr.io/d4vinci/scrapling:latest
 ```
 このイメージはリポジトリのメインブランチを使い、GitHub Actions で自動作成・公開されます。
+
+## GitHub スターの推移 {#star-history}
+Scrapling の公開後、GitHub のスターは増え続けています。下のグラフで確認できます。
+
+<div id="chartContainer">
+  <a href="https://github.com/D4Vinci/Scrapling">
+    <img id="chartImage" alt="GitHub スター数の推移" loading="lazy" src="https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date" height="400"/>
+  </a>
+</div>
+
+<script>
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.attributeName === 'data-md-color-media') {
+      const colorMedia = document.body.getAttribute('data-md-color-media');
+      const isDarkScheme = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const chartImg = document.querySelector('#chartImage');
+      const baseUrl = 'https://api.star-history.com/svg?repos=D4Vinci/Scrapling&type=Date';
+
+      if (colorMedia === '(prefers-color-scheme)' ? isDarkScheme : colorMedia.includes('dark')) {
+        chartImg.src = `${baseUrl}&theme=dark`;
+      } else {
+        chartImg.src = baseUrl;
+      }
+    }
+  });
+});
+
+observer.observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-md-color-media', 'data-md-color-scheme']
+});
+</script>
+
 
 ## ドキュメントの構成 {#how-the-documentation-is-organized}
 Scrapling のドキュメントは多いため、[Diátaxis のドキュメント体系](https://diataxis.fr/)に沿って整理しています。

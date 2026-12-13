@@ -7,6 +7,8 @@ description: "Scrapling のブラウザセッションでページを描画し�
 
 `StealthyFetcher` クラスは JavaScript ページを読み込み、ボット対策への対応機能を使って Chromium や Google Chrome を自動操作します。ステルス用の修正を加えた [Playwright の API](https://playwright.dev/python/docs/intro) を使います。
 
+非公開 IP のブロックについては、[内部 IP のチェック](choosing.md#internal-ip-checks)を参照してください。
+
 後で説明するページの自動操作には、[Playwright の Page API](https://playwright.dev/python/docs/api/class-page) の知識が必要です。
 
 !!! success "前提条件"
@@ -108,7 +110,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | cookies | 次のリクエストに使う Cookie を設定します。 | ✔️ |
 | useragent | 使用する User-Agent 文字列を指定します。**指定しない場合、Fetcher は同じブラウザとバージョンの実際の User-Agent を生成して使います。** | ✔️ |
 | network_idle | ネットワーク接続が少なくとも 500 ミリ秒間なくなるまで待ちます。 | ✔️ |
-| load_dom | 既定で有効です。ページ上の JavaScript がすべて読み込まれて実行されるまで（`domcontentloaded` 状態になるまで）待ちます。 | ✔️ |
+| load_dom | 既定で無効です。既定では `domcontentloaded` 状態を待ち、有効にするとページの完全な `load` 状態（すべてのリソースとスクリプト）と `domcontentloaded` の両方を待ちます。 | ✔️ |
 | pierce_shadow | オープンな Shadow DOM の内容をレスポンスの HTML に含めます。既定値は `False` です。セッション全体に設定でき、リクエストごとに上書きできます。 | ✔️ |
 | timeout | ページ上のすべての操作と待機に使うタイムアウト（ミリ秒）です。既定値は 30,000 ミリ秒（30 秒）です。 | ✔️ |
 | wait | すべての処理が終わってからページを閉じて `Response` オブジェクトを返すまでの待機時間（ミリ秒）です。 | ✔️ |
@@ -117,7 +119,7 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | wait_selector | 指定した CSS セレクターの要素が、指定した状態になるまで待ちます。 | ✔️ |
 | init_script | このセッションの各ページを作成するときに実行する JavaScript ファイルの絶対パスです。 | ✔️ |
 | wait_selector_state | `wait_selector` で指定したセレクターの要素が、この状態になるまで待ちます。 _既定の状態は `attached` です。_ | ✔️ |
-| google_search | 既定で有効です。Scrapling が Google の Referer ヘッダーを設定します。 | ✔️ |
+| google_search | 既定で無効です。Scrapling が Google の Referer ヘッダーを設定します。 | ✔️ |
 | extra_headers | リクエストに追加するヘッダーの辞書です。 _`google_search` と併用すると、そちらが設定する Referer が、ここで設定する Referer より優先されます。_ | ✔️ |
 | proxy | リクエストに使うプロキシです。文字列、または 'server'、'username'、'password' のキーだけを含む辞書で指定できます。 | ✔️ |
 | real_chrome | 端末に Chrome がインストールされている場合に有効にすると、Fetcher がそのブラウザを起動して使います。 | ✔️ |
@@ -139,14 +141,15 @@ Scrapling は、この Fetcher とセッションクラスに多くのオプシ�
 | retry_delay | 再試行の間に待つ秒数です。既定値は 1 です。 | ✔️ |
 | record_requests | 完了したリクエストと保存済みのレスポンスを `session.network` に保持します。セッション専用で、既定値は `False` です。 | ✔️ |
 | max_recorded_requests | セッションごとに保持するリクエストの最大件数です。既定値は 1,000 です。保存する本文には固定のサイズ制限もあります。 | ✔️ |
-| executable_path | 付属の Chromium の代わりに使うブラウザ実行ファイルの絶対パスです。標準とは異なるインストール先や、独自ビルドのブラウザを使う場合に役立ちます。 | ✔️ |
 
 セッションクラスでは、これらの引数をセッション全体に設定できます。また、タブ単位で設定できる引数を渡すと、リクエストごとに設定を変えられます。対象は `google_search`、`timeout`、`wait`、`page_action`、`page_setup`、`extra_headers`、`disable_resources`、`wait_selector`、`wait_selector_state`、`network_idle`、`load_dom`、`pierce_shadow`、`solve_cloudflare`、`blocked_domains`、`proxy`、`selector_config` などです。
+
+独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
 
 !!! note "補足"
 
     1. 私のテストでは、`disable_resources` によって一部のサイトでリクエストが約 25% 速くなりました。プロキシの通信量も減らせます。ただし、サイトによっては読み込みが終わらなくなることがあるため、注意してください。
-    2. `google_search` はすべてのリクエストで既定で有効です。Referer を `https://www.google.com/` に設定します。`extra_headers` と併用すると、そちらで設定した Referer より優先されます。
+    2. `google_search` は既定で無効です。有効にすると Referer を `https://www.google.com/` に設定します。`extra_headers` と併用すると、そちらで設定した Referer より優先されます。
     3. User-Agent を指定せずにヘッドレスモードを有効にすると、Fetcher が同じブラウザバージョンの実際の User-Agent を生成して使います。User-Agent を指定せず、ヘッドレスモードも有効にしない場合は、ブラウザの既定の User-Agent を使います。最近のバージョンでは、これは通常のブラウザと同じ値です。
     4. `init_script` はブラウザコンテキストに登録され、ページ作成時に実行されます。ステルスモードでは、既定で Patchright の分離された実行コンテキストを使います。スクリプトが `window` に設定したグローバル変数を `page_action` で読む場合は、その関数内で `page.evaluate(..., isolated_context=False)` を呼び出してください。
 
@@ -210,6 +213,14 @@ async def scrape_multiple_sites():
 
 `save_state(path)` で Cookie、ローカルストレージ、IndexedDB を JSON ファイルに保存します。`load_state(path)` で別のセッションに復元するか、現在のセッションの保存状態を置き換えます。どちらも文字列または `pathlib.Path` を受け取り、`None` を返します。形式は Playwright のストレージ状態ファイルと互換性があります。
 
+`SCRAPLING_STATE_DIR` はブラウザ用 fetcher のインポート時に一度だけ読み取られます。fetcher のインポート前、または MCP サーバーの起動前に設定してください。未設定または空の場合、インポート時の作業ディレクトリ内にある `.scrapling_sessions/` を使います。その後に環境変数や作業ディレクトリを変更しても影響しません。保存や読み込みの際に、選択したフォルダーと存在しない親フォルダーを作成します。別のフォルダーを指定するには、次のように設定します。
+
+```bash
+export SCRAPLING_STATE_DIR="/path/to/states"
+```
+
+`"state.json"` や `pathlib.Path("state.json")` のように、ディレクトリのパスを含まないファイル名だけを渡してください。指定したファイル名とリンク解決後のファイル名は、どちらも `.json` で終わる必要があります。大文字と小文字は区別しません。状態フォルダー外を指すリンクは拒否されます。この規則は、リモートセッションを含む同期・非同期のブラウザセッションと、MCP の状態ツールに適用されます。
+
 ```python
 from scrapling.fetchers import StealthySession
 
@@ -239,7 +250,7 @@ async def restore_session():
 
 これらのメソッドは、共有ブラウザコンテキストだけを保存・復元します。リクエストごとの一時的なプロキシコンテキストには影響しません。`proxy_rotator` を使うセッションには共有コンテキストがないため、`RuntimeError` が発生します。セッションに固定の `proxy` を設定した場合は通常どおり動作します。
 
-ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時にはファイルを上書きします。親ディレクトリは事前に作成してください。ファイルや JSON のエラーは呼び出し元に伝わります。
+ファイルには `sessionStorage`、開いているタブ、ブラウザ設定は含まれません。保存時には、設定した状態フォルダー内のファイルを上書きします。ファイルや JSON のエラーは呼び出し元に伝わります。
 
 ### セッションの利点 {#session-benefits}
 
@@ -433,7 +444,7 @@ page = StealthyFetcher.fetch(
 ```
 有効にした場合、レスポンスを返す前に行う最後の待機です。`wait_selector` に CSS セレクターを渡すと、`wait_selector_state` で指定した状態になるまで待ちます。状態を指定しなければ、既定の `attached` を使い、要素が DOM に存在するまで待ちます。
 
-その後、`load_dom` が有効（既定）なら、すべての JavaScript ファイルの読み込みと実行が終わったか（`domcontentloaded` 状態か）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
+その後、ページの読み込み状態（`load_dom` が有効なら `load` と `domcontentloaded`、既定では `domcontentloaded`）を再確認し、必要なら待機を続けます。`network_idle` も有効なら、前述のとおり `network_idle` の条件を再び満たすまで待ちます。
 
 待機できる状態は次のとおりです（[参照元](https://playwright.dev/python/docs/api/class-page#page-wait-for-selector)）。
 

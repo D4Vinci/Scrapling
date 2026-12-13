@@ -1,7 +1,6 @@
 import asyncio
 from contextlib import suppress
 from json import loads
-from os import getenv
 from unittest.mock import AsyncMock, Mock, call
 
 import pytest
@@ -252,7 +251,7 @@ async def test_browser_evaluate_reserves_page_until_cancelled(cancel_mode: str) 
 @pytest.mark.browser
 @pytest.mark.asyncio
 async def test_browser_evaluate_live_expressions_promises_context_and_page_state() -> None:
-    server = ScraplingMCPServer(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"))
+    server = ScraplingMCPServer()
     requests: list[str] = []
     html = """<!DOCTYPE html><html><head><title>Evaluate test</title></head><body>
         <input id=name><input id=agree type=checkbox><button id=toggle>Menu</button><div id=menu hidden>Choices</div>

@@ -1,4 +1,3 @@
-from os import getenv
 from re import search
 from unittest.mock import AsyncMock, Mock
 
@@ -67,7 +66,7 @@ def test_sync_snapshot_live_state_and_refs(session_type: Any) -> None:
     def setup(page: Any) -> None:
         page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=HTML))
 
-    with session_type(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"), google_search=False) as session:
+    with session_type(google_search=False) as session:
         response = session.fetch("https://snapshot.test/", page_setup=setup)
         assert response.status == 200
         page = session.page_pool.pages[0].page
@@ -91,7 +90,7 @@ async def test_async_snapshot_live_state_and_refs(session_type: Any) -> None:
     async def setup(page: Any) -> None:
         await page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=HTML))
 
-    async with session_type(executable_path=getenv("SCRAPLING_EXECUTABLE_PATH"), google_search=False) as session:
+    async with session_type(google_search=False) as session:
         response = await session.fetch("https://snapshot.test/", page_setup=setup)
         assert response.status == 200
         page = session.page_pool.pages[0].page

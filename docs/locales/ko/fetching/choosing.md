@@ -33,6 +33,12 @@ Scrapling은 HTTP용 `Fetcher`와 `AsyncFetcher`, 브라우저용 `StealthyFetch
 
 다음 페이지부터 각각 자세히 살펴보겠습니다.
 
+## 내부 IP 검사 {#internal-ip-checks}
+
+Fetcher를 가져오기 전에 `SCRAPLING_INTERNAL_REQUESTS=0`을 설정하면 요청 URL의 비공인 IP를 차단합니다. `1`이거나 미설정이면 검사를 끕니다. MCP는 항상 검사를 켭니다.
+
+URL에 직접 적힌 IP만 검사하며, DNS 조회나 대상에 대한 시험 연결은 하지 않습니다. 브라우저는 가로챈 요청만 검사하며, 리디렉션, 팝업의 첫 요청, Service Worker 트래픽은 제외됩니다. `follow_redirects`는 바뀌지 않습니다.
+
 ## 모든 Fetcher의 파서 설정 {#parser-configuration-in-all-fetchers}
 모든 Fetcher는 다음과 같은 방식으로 가져옵니다.
 ```python

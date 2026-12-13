@@ -1,4 +1,5 @@
 import pytest
+from sys import executable
 from types import SimpleNamespace
 
 from scrapling.fetchers import AsyncStealthySession, StealthySession
@@ -13,6 +14,16 @@ from scrapling.engines._browsers._validators import (
 
 class TestValidators:
     """Test configuration validators"""
+
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    @pytest.mark.parametrize("kwargs", [{}, {"executable_path": "old", "additional_args": {"executable_path": "old"}}])
+    def test_browser_executable_from_environment(self, session_type, kwargs, monkeypatch):
+        monkeypatch.delenv("SCRAPLING_EXECUTABLE_PATH", raising=False)
+        session = session_type(**kwargs)
+        assert "executable_path" not in (session._browser_options | session._context_options)
+        monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", executable)
+        session = session_type(**kwargs)
+        assert (session._browser_options | session._context_options)["executable_path"] == executable
 
     @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig])
     def test_request_recording_replaces_xhr_config(self, model):
@@ -136,3 +147,13 @@ class TestValidators:
         config = validate(params, StealthConfig)
 
         assert config.blocked_domains == {"ads.example.com"}
+
+    @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig])
+    def test_load_dom_defaults_to_false(self, model):
+        config = validate({}, model)
+        assert config.load_dom is False
+
+    @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig, RemoteConfig])
+    def test_google_search_defaults_to_false(self, model):
+        kwargs = {"cdp_url": "http://localhost:9222"} if model is RemoteConfig else {}
+        assert validate(kwargs, model).google_search is False
