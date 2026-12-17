@@ -138,6 +138,16 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
+      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
+      </a>
+    </td>
+    <td>
+    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Масштабный веб-скрапинг означает множество CAPTCHA. Resolvr решает reCAPTCHA и проверки Cloudflare на реальных устройствах через единый API. Бесплатный доступ к бета-версии уже открыт.
+    </td>
+  </tr>
+  <tr>
+    <td width="200">
       <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
       </a>
@@ -174,16 +184,6 @@ result.items.to_json("quotes.json")
     </td>
     <td>
     <a href="https://www.lundproxy.com?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=text" target="_blank">LundProxy</a>: Хватит платить за каждый ГБ. Безлимитный резидентный трафик, более 100 млн IP-адресов, более 190 стран. Оплата по пропускной способности. Запросите бесплатный пробный доступ к резидентным прокси на скорости 50 Мбит/с.
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
-      </a>
-    </td>
-    <td>
-    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Масштабный веб-скрапинг означает множество CAPTCHA. Resolvr решает reCAPTCHA и проверки Cloudflare на реальных устройствах через единый API. Бесплатный доступ к бета-версии уже открыт.
     </td>
   </tr>
   <tr>

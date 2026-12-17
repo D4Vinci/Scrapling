@@ -138,6 +138,16 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
   </tr>
   <tr>
     <td width="200">
+      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
+      </a>
+    </td>
+    <td>
+    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Web Scraping im großen Maßstab bedeutet auch CAPTCHAs im großen Maßstab. Resolvr löst reCAPTCHA- und Cloudflare-Challenges auf echten Geräten über eine einzige API. Kostenloser Zugang zur Beta ist ab sofort verfügbar.
+    </td>
+  </tr>
+  <tr>
+    <td width="200">
       <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
       </a>
@@ -174,16 +184,6 @@ Das gibt `10` aus und speichert Zitate und Autoren in `quotes.json`.
     </td>
     <td>
     <a href="https://www.lundproxy.com?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=text" target="_blank">LundProxy</a>: Zahlen Sie nicht länger pro GB. Unbegrenzter Residential-Traffic, über 100 Mio. IPs, mehr als 190 Länder. Zahlen Sie nach Bandbreite. Fordern Sie einen kostenlosen Test der Residential-Proxys mit 50 Mbps an.
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
-      </a>
-    </td>
-    <td>
-    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Web Scraping im großen Maßstab bedeutet auch CAPTCHAs im großen Maßstab. Resolvr löst reCAPTCHA- und Cloudflare-Challenges auf echten Geräten über eine einzige API. Kostenloser Zugang zur Beta ist ab sofort verfügbar.
     </td>
   </tr>
   <tr>

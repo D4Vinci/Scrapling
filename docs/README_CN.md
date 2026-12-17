@@ -138,6 +138,16 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
+      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
+      </a>
+    </td>
+    <td>
+    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>：大规模抓取意味着大量 CAPTCHA。Resolvr 通过一个 API，在真实设备上解决 reCAPTCHA 和 Cloudflare 挑战。现在即可免费使用测试版。
+    </td>
+  </tr>
+  <tr>
+    <td width="200">
       <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
       </a>
@@ -174,16 +184,6 @@ result.items.to_json("quotes.json")
     </td>
     <td>
     <a href="https://www.lundproxy.com?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=text" target="_blank">LundProxy</a>：无需再按 GB 付费。住宅代理流量不限量，1 亿+ IP，覆盖 190+ 个国家。按带宽付费。申请免费试用 50 Mbps 住宅代理。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
-      </a>
-    </td>
-    <td>
-    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>：大规模抓取意味着大量 CAPTCHA。Resolvr 通过一个 API，在真实设备上解决 reCAPTCHA 和 Cloudflare 挑战。现在即可免费使用测试版。
     </td>
   </tr>
   <tr>
