@@ -66,6 +66,21 @@ class TestCurlParser:
 
         assert request.json_data == {"key": "value"}
 
+    def test_curl_with_data_urlencode(self, parser):
+        """`--data-urlencode` values are raw text that curl encodes, so `+`, `&` and `%` stay as written"""
+        request = parser.parse(
+            "curl -G 'http://localhost:9090/api/v1/query' --data-urlencode 'query=rate(a[5m]) + rate(b[5m])'"
+        )
+        assert request.method == "get"
+        assert request.params == {"query": "rate(a[5m]) + rate(b[5m])"}
+        assert request.data is None
+
+        request = parser.parse(
+            "curl https://example.com/api --data-urlencode 'msg=Tom & Jerry' --data-urlencode 'note=50%25 off=today'"
+        )
+        assert request.method == "post"
+        assert request.data == {"msg": "Tom & Jerry", "note": "50%25 off=today"}
+
     def test_curl_with_ansi_c_quoted_values(self, parser):
         """DevTools "Copy as cURL" writes values with ' or newlines as $'...'"""
         request = parser.parse(
