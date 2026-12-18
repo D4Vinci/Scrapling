@@ -26,6 +26,16 @@ def _dump(obj: Dict) -> str:
     return json.dumps(obj, indent=4)
 
 
+def _normalize_domain(value: str) -> str:
+    """Return the host part of a domain entry, lowercased and without a port or trailing dot.
+
+    Accepts a bare domain (`example.com`), a domain with a port (`localhost:8000`), or a full URL.
+    """
+    entry = str(value).strip().lower()
+    parsed = urlparse(entry if "//" in entry else f"//{entry}")
+    return (parsed.hostname or "").rstrip(".")
+
+
 class CrawlerEngine:
     """Orchestrates the crawling process."""
 
@@ -76,7 +86,9 @@ class CrawlerEngine:
 
         self._global_limiter = CapacityLimiter(spider.concurrent_requests)
         self._domain_limiters: dict[str, CapacityLimiter] = {}
-        self._allowed_domains: set[str] = spider.allowed_domains or set()
+        self._allowed_domains: set[str] = {
+            domain for domain in map(_normalize_domain, spider.allowed_domains or set()) if domain
+        }
 
         if self.spider.robots_txt_obey:
             self._domain_delays: dict[str, float] = {}
@@ -98,7 +110,9 @@ class CrawlerEngine:
         if not self._allowed_domains:
             return True
 
-        domain = request.domain
+        # Compare hosts, not netlocs: a port (`example.com:8443`), a user info part, an uppercase host or a
+        # trailing dot are all the same domain, and dropping those requests silently ends a crawl.
+        domain = _normalize_domain(request.url)
         for allowed in self._allowed_domains:
             if domain == allowed or domain.endswith("." + allowed):
                 return True
