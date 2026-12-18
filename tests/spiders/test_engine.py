@@ -273,6 +273,28 @@ class TestIsDomainAllowed:
         assert engine._is_domain_allowed(Request("https://b.org/")) is True
         assert engine._is_domain_allowed(Request("https://c.net/")) is False
 
+    def test_host_on_a_non_default_port_is_allowed(self):
+        spider = MockSpider(allowed_domains={"localhost"})
+        engine = _make_engine(spider=spider)
+
+        assert engine._is_domain_allowed(Request("http://localhost:8000/page")) is True
+        assert engine._is_domain_allowed(Request("https://example.com:8443/page")) is False
+
+    def test_uppercase_host_and_trailing_dot_are_allowed(self):
+        spider = MockSpider(allowed_domains={"example.com"})
+        engine = _make_engine(spider=spider)
+
+        assert engine._is_domain_allowed(Request("https://EXAMPLE.com/page")) is True
+        assert engine._is_domain_allowed(Request("https://example.com./page")) is True
+
+    def test_allowed_domain_entry_with_a_port(self):
+        spider = MockSpider(allowed_domains={"example.com:8443"})
+        engine = _make_engine(spider=spider)
+
+        assert engine._is_domain_allowed(Request("https://example.com/page")) is True
+        assert engine._is_domain_allowed(Request("https://sub.example.com/page")) is True
+        assert engine._is_domain_allowed(Request("https://other.com/page")) is False
+
 
 # ---------------------------------------------------------------------------
 # Tests: _rate_limiter
@@ -731,6 +753,28 @@ class TestCrawl:
 
         assert stats.offsite_requests_count == 1
         assert stats.requests_count == 1  # Only the initial request
+
+    @pytest.mark.asyncio
+    async def test_crawl_follows_links_to_a_host_on_a_non_default_port(self):
+        """A crawl bound to a host serving on a non-default port must keep following its own links."""
+
+        async def start_requests() -> AsyncGenerator[Request, None]:
+            yield Request("http://localhost:8000/", sid="default")
+
+        async def parse_same_host(response) -> AsyncGenerator:
+            yield Request("http://localhost:8000/page2", sid="default")
+            yield {"url": str(response)}
+
+        spider = MockSpider(allowed_domains={"localhost"})
+        spider.start_requests = start_requests  # type: ignore[assignment]
+        spider.parse = parse_same_host  # type: ignore[assignment]
+        engine = _make_engine(spider=spider)
+
+        stats = await engine.crawl()
+
+        assert stats.offsite_requests_count == 0
+        assert stats.requests_count == 2
+        assert stats.items_scraped == 2
 
     @pytest.mark.asyncio
     async def test_crawl_cleans_up_checkpoint_on_completion(self):
