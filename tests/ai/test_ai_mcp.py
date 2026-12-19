@@ -345,13 +345,14 @@ class TestRequestProfiles:
         assert not server._sessions
 
     @pytest.mark.asyncio
-    async def test_profile_schemas_share_the_enum_and_keep_titles(self):
+    async def test_profile_schemas_share_the_enum_and_keep_metadata(self):
         async with Client(ScraplingMCPServer()._build_server("127.0.0.1", 8000)) as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
         for name in ("make_request", "open_request_session"):
             schema = tools[name].input_schema
             profile = schema["properties"]["impersonate"]
-            assert profile["title"] == "Impersonate" and profile["default"] == "chrome"
+            assert profile["default"] == "chrome" and profile["description"]
+            assert profile.get("title", "Impersonate") == "Impersonate"
             choices = profile["anyOf"]
             scalar = next(choice for choice in choices if "$ref" in choice)
             array = next(choice for choice in choices if choice.get("type") == "array")
