@@ -1,4 +1,31 @@
+from re import compile as re_compile
+
 from scrapling.core._types import Any, Dict
+
+# The characters `cssselect` reads as part of a `#id`: ASCII letters, digits, `_`, `-`, and anything non-ASCII.
+_PLAIN_CSS_ID = re_compile(r"(?:[A-Za-z0-9_-]|[^\x00-\x7F])+")
+
+
+def _css_id_selector(value: str) -> str:
+    """Write an id as `#id`, or as `[id="..."]` when it holds characters that mean something else in CSS.
+
+    Ids like `re.compile`, `cite_note-:0` or `:r1:` would be read as a class, a pseudo-class, or a syntax error.
+    """
+    if _PLAIN_CSS_ID.fullmatch(value):
+        return f"#{value}"
+
+    from scrapling.parser import _escape_css_string  # Imported here because the parser imports this module
+
+    return f'[id="{_escape_css_string(value)}"]'
+
+
+def _xpath_string(value: str) -> str:
+    """Write a value as an XPath string literal. XPath 1.0 has no escape, so both quote types need `concat()`."""
+    if "'" not in value:
+        return f"'{value}'"
+    if '"' not in value:
+        return f'"{value}"'
+    return "concat(" + ', "\'", '.join(f"'{part}'" for part in value.split("'")) + ")"
 
 
 class SelectorsGeneration:
@@ -24,14 +51,15 @@ class SelectorsGeneration:
         css = selection.lower() == "css"
         while target is not None:
             if target.parent:
-                if target.attrib.get("id"):
+                # `cssselect` can't reliably unescape a backslash, so CSS skips such an id and uses the position
+                if target.attrib.get("id") and not (css and "\\" in target.attrib["id"]):
                     # id is enough
                     if css:
-                        part = f"#{target.attrib['id']}"
+                        part = _css_id_selector(target.attrib["id"])
                     elif full_path:
-                        part = f"*[@id='{target.attrib['id']}']"
+                        part = f"*[@id={_xpath_string(target.attrib['id'])}]"
                     else:
-                        part = f"[@id='{target.attrib['id']}']"
+                        part = f"[@id={_xpath_string(target.attrib['id'])}]"
                     selectorPath.append(part)
                     if not full_path:
                         return " > ".join(reversed(selectorPath)) if css else "//*" + "/".join(reversed(selectorPath))
