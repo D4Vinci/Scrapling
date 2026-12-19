@@ -120,7 +120,7 @@ def install(force):  # pragma: no cover
     if force or not __PACKAGE_DIR__.joinpath(".scrapling_dependencies_installed").exists():
         __Execute(
             [python_executable, "-m", "patchright", "install", "chromium"],
-            "Installing browsers",
+            "browsers",
         )
         __Execute(
             [
@@ -130,7 +130,7 @@ def install(force):  # pragma: no cover
                 "install-deps",
                 "chromium",
             ],
-            "Installing browsers dependencies",
+            "browsers dependencies",
         )
         from tld.utils import update_tld_names
 
