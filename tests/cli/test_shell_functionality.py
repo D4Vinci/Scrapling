@@ -29,6 +29,27 @@ class TestCurlParser:
         assert request.method == "get"
         assert request.data is None
 
+    def test_url_option(self, parser):
+        """Chrome's DevTools "Copy as cURL" passes the URL with `--url`"""
+        request = parser.parse(
+            """curl --url 'https://example.com/api' \\
+  -H 'accept: application/json' \\
+  -b 'session=abc' \\
+  --data-raw '{"key": "value"}'"""
+        )
+        assert request.url == "https://example.com/api"
+        assert request.method == "post"
+        assert request.headers["accept"] == "application/json"
+        assert request.cookies == {"session": "abc"}
+        assert request.json_data == {"key": "value"}
+
+        request = parser.parse("curl --url https://example.com -X DELETE")
+        assert request.url == "https://example.com"
+        assert request.method == "delete"
+
+    def test_curl_without_url(self, parser):
+        assert parser.parse("curl -H 'accept: application/json'") is None
+
     def test_curl_with_headers(self, parser):
         """Test parsing curl with headers"""
         curl_cmd = '''curl https://example.com \
