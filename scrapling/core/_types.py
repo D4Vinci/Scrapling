@@ -2,6 +2,7 @@
 Type definitions for type checking purposes.
 """
 
+import sys
 from typing import (
     TYPE_CHECKING,
     TypeAlias,
@@ -32,7 +33,11 @@ from typing import (
     Coroutine,
     SupportsIndex,
 )
-from typing_extensions import Self, Unpack, TypedDict, NotRequired, TypeAliasType
+
+if sys.version_info >= (3, 12):
+    from typing import Self, Unpack, TypedDict, NotRequired, TypeAliasType  # novm
+else:
+    from typing_extensions import Self, Unpack, TypedDict, NotRequired, TypeAliasType
 
 # Proxy can be a string URL or a dict (Playwright format: {"server": "...", "username": "...", "password": "..."})
 ProxyType = Union[str, Dict[str, str]]
