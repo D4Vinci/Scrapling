@@ -61,6 +61,13 @@ The `manager.add()` method takes:
     2. The instances you pass of each session don't have to be already started by you; the spider checks on all sessions if they are not already started and starts them.
     3. If you want a specific session to start when used only, then use the `lazy` argument while adding that session to the manager. Example: start the browser only when you need it, not with the spider start.
 
+To compare two sessions, send the same URL with different `sid` values and apply
+the same selector to each response. The third-party
+[Scrapling comparison spider](https://github.com/The-Web-Intelligence-Lab/scrapling-context-dev/blob/v0.1.3/examples/compare_spider.py)
+does this with a native fetch and a URL sent to Context.dev for remote rendering.
+The external session relies on the current runtime behavior of `SessionManager`
+and falls outside the built-in `Session` type.
+
 ## Multi-Session Spider
 
 Here's a practical example: use a fast HTTP session for listing pages and a stealth browser for detail pages that have bot protection:
