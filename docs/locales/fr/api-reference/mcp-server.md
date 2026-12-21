@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-Pour utiliser un navigateur personnalisé compatible avec Chromium, définissez la variable d’environnement `SCRAPLING_EXECUTABLE_PATH` avec le chemin absolu de son exécutable.
+Pour utiliser un navigateur personnalisé compatible avec Chromium, définissez la variable d’environnement `SCRAPLING_EXECUTABLE_PATH` avec le chemin absolu de son exécutable. Les récupérations par navigateur activent par défaut la résolution des défis Cloudflare ; définissez `SCRAPLING_SOLVER_DISABLED=1` pour la désactiver.
 
 ## Modèle de réponse {#response-model}
 

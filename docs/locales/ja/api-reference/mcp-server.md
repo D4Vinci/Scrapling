@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。
+独自の Chromium 互換ブラウザを使うには、環境変数 `SCRAPLING_EXECUTABLE_PATH` にブラウザの実行ファイルの絶対パスを設定します。ブラウザ取得ではデフォルトで Cloudflare チャレンジの解決が有効です。無効にするには `SCRAPLING_SOLVER_DISABLED=1` を設定します。
 
 ## レスポンスモデル {#response-model}
 

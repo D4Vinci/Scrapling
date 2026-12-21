@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。
+要使用自定义的 Chromium 兼容浏览器，请将环境变量 `SCRAPLING_EXECUTABLE_PATH` 设为该浏览器可执行文件的绝对路径。浏览器抓取默认启用 Cloudflare 验证求解；设置 `SCRAPLING_SOLVER_DISABLED=1` 可将其禁用。
 
 ## 响应模型 {#response-model}
 

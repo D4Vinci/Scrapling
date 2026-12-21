@@ -249,6 +249,29 @@ SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 }
 ```
 
+### تعطيل حل تحديات Cloudflare {#disabling-cloudflare-solving}
+
+تشغّل أداتا جلب المتصفح (`browser_fetch_once` و`browser_fetch`) حل تحديات Cloudflare Turnstile/Interstitial دائمًا افتراضيًا. إذا أردت تعطيله، اضبط متغير البيئة `SCRAPLING_SOLVER_DISABLED` على `1` أو `true` أو `yes` أو `on` قبل بدء الخادم:
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+في Claude Desktop، اضبط المتغير في قسم `env` من إعدادات الخادم.
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### الاتصال بمتصفحات بعيدة {#connecting-to-remote-browsers}
 
 لا يحتاج `browser_open` إلى تشغيل متصفح محلي. مرّر رابط CDP ليتصل بمتصفح يعمل بالفعل عبر [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)، سواء كان على الجهاز نفسه أو جهاز آخر أو لدى مزوّد متصفحات مُدارة:
@@ -535,8 +558,8 @@ scrapling-mcp --http --allowed-host 'your-server.example.com:8000'
 - استخدم `make_request` أو `browser_fetch_once` للجلب المنفرد. تغلقان مواردهما ولا تتركان جلسة للاستدعاءات اللاحقة.
 - استخدم `browser_open` لإنشاء جلسة متصفح مستمرة عند جلب عدة صفحات، ثم استدعِ `browser_fetch` لكل صفحة عبر هذه الجلسة.
 - لطلبات HTTP العادية المتعددة، استخدم `open_request_session` ثم `session_make_request` لكل طلب. تحتفظ الجلسة بـ cookies والاتصالات وبصمة المتصفح `impersonate` بين الاستدعاءات دون متصفح.
-- تحتفظ الجلسات بإعدادات مستوى الجلسة التي عُيّنت عند فتحها، مثل headless وlocale وcookies وخيارات التخفي للمتصفح، و`impersonate` و`proxy` لجلسات الطلبات. أما خيارات كل طلب، مثل timeout وwait_selector وnetwork_idle وsolve_cloudflare، فتُمرّر إلى `browser_fetch` أو `session_make_request` في كل استدعاء. تظهر قيمها الافتراضية في مخططات الأدوات.
-- يستطيع `browser_fetch` حل تحديات Cloudflare عبر جلسة متصفح Stealthy المفتوحة.
+- تحتفظ الجلسات بإعدادات مستوى الجلسة التي عُيّنت عند فتحها، مثل headless وlocale وcookies وخيارات التخفي للمتصفح، و`impersonate` و`proxy` لجلسات الطلبات. أما خيارات كل طلب، مثل timeout وwait_selector وnetwork_idle، فتُمرّر إلى `browser_fetch` أو `session_make_request` في كل استدعاء. تظهر قيمها الافتراضية في مخططات الأدوات.
+- تحل أداتا `browser_fetch` و`browser_fetch_once` تحديات Cloudflare تلقائيًا ما لم يُضبط متغير البيئة `SCRAPLING_SOLVER_DISABLED`.
 - أغلق الجلسات دائمًا باستخدام `close_session` بعد الانتهاء لتحرير الموارد.
 - استخدم `list_sessions` لمعرفة الجلسات التي ما زالت نشطة، والاطلاع على `settings` التي أُنشئت بها كل جلسة. تُرجع الإعدادات لوكيل الذكاء الاصطناعي.
 - مرّر `session_id` مخصصًا إلى أدوات فتح الجلسات لإعطائها أسماء واضحة، مثل `"search"` أو `"checkout"`، بدلًا من المعرّف السداسي العشري العشوائي. تُرجع الأدوات خطأ إذا كان المعرّف مستخدمًا، لتكتشف التعارض مبكرًا.

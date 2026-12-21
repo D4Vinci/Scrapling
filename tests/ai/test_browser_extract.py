@@ -165,6 +165,7 @@ async def test_browser_extract_releases_the_page_after_failure() -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("css_selector", [None, "main"])
 async def test_browser_extract_live_mcp_round_trip(css_selector: str | None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCRAPLING_SOLVER_DISABLED", "1")
     server = ScraplingMCPServer()
     requests: list[str] = []
 
@@ -193,7 +194,6 @@ async def test_browser_extract_live_mcp_round_trip(css_selector: str | None, mon
                     "session_id": "browser",
                     "url": "https://snapshot.test/",
                     "google_search": False,
-                    "solve_cloudflare": False,
                     "extraction_type": "snapshot",
                     "css_selector": css_selector,
                     "wait_selector": "#ready",

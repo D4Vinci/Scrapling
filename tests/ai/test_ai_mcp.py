@@ -616,7 +616,6 @@ class TestOneShotBrowserForwarding:
                 "wait_selector_state": "visible",
                 "block_webrtc": True,
                 "allow_webgl": False,
-                "solve_cloudflare": False,
                 "additional_args": {"viewport": {"width": 1024, "height": 768}},
                 "pierce_shadow": True,
             },
@@ -624,6 +623,7 @@ class TestOneShotBrowserForwarding:
         ids=["defaults", "overrides"],
     )
     async def test_each_call_uses_a_closed_stealth_session_with_all_options(self, monkeypatch, options):
+        monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
         _FakeStealthySession.instances = []
         server = ScraplingMCPServer()
@@ -682,6 +682,7 @@ class TestBrowserFetchForwarding:
     @pytest.mark.asyncio
     async def test_stealthy_browser_fetch_forwards_the_per_request_params(self, monkeypatch):
         """A stealthy session receives every stealthy per-request param, including explicit None values"""
+        monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
         server = ScraplingMCPServer()
         opened = await server.browser_open()
@@ -708,6 +709,7 @@ class TestBrowserFetchForwarding:
     @pytest.mark.asyncio
     async def test_supplied_values_are_forwarded(self, monkeypatch):
         """Per-request overrides reach the session as given"""
+        monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
         server = ScraplingMCPServer()
         options = {
@@ -722,7 +724,6 @@ class TestBrowserFetchForwarding:
             "wait_selector_state": "visible",
             "extra_headers": {"X-Test": "value"},
             "blocked_domains": ["ads.example.com"],
-            "solve_cloudflare": False,
         }
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
             opened = await client.call_tool("browser_open", {"session_id": "browser"})
@@ -732,12 +733,49 @@ class TestBrowserFetchForwarding:
                     "browser_fetch", {"url": "https://example.com/1", "session_id": "browser", **options}
                 )
                 assert not fetched.is_error
-                assert self._fetch_call(_FakeStealthySession) == {**options, "blocked_domains": {"ads.example.com"}}
+                assert self._fetch_call(_FakeStealthySession) == {
+                    **options,
+                    "blocked_domains": {"ads.example.com"},
+                    "solve_cloudflare": True,
+                }
                 assert _FakeStealthySession.instances[0]._config.max_pages == 1
             finally:
                 closed = await client.call_tool("close_session", {"session_id": "browser"})
                 assert not closed.is_error
         assert not _FakeStealthySession.instances[0]._is_alive
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "env_value, expected",
+        [
+            (None, True),
+            ("", True),
+            ("0", True),
+            ("false", True),
+            ("False", True),
+            ("no", True),
+            ("off", True),
+            ("1", False),
+            ("true", False),
+            ("TRUE", False),
+            (" yes ", False),
+            ("on", False),
+        ],
+    )
+    async def test_solver_disabled_env_controls_cloudflare_solving(self, monkeypatch, env_value, expected):
+        if env_value is None:
+            monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
+        else:
+            monkeypatch.setenv("SCRAPLING_SOLVER_DISABLED", env_value)
+        monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
+        server = ScraplingMCPServer()
+        await server.browser_fetch_once(url="https://example.com/once")
+        assert _FakeStealthySession.instances[-1].kwargs["solve_cloudflare"] is expected
+        opened = await server.browser_open(session_id="browser")
+        assert _FakeStealthySession.instances[-1].kwargs["solve_cloudflare"] is expected
+        await server.browser_fetch(url="https://example.com/session", session_id=opened.session_id)
+        assert _FakeStealthySession.instances[-1].fetch_calls[0]["solve_cloudflare"] is expected
+        await server.close_session(opened.session_id)
 
     @pytest.mark.asyncio
     async def test_unknown_session_raises(self):
@@ -770,9 +808,9 @@ class TestModeSplitContract:
             for name, p in inspect.signature(ScraplingMCPServer.browser_fetch).parameters.items()
             if name in _STEALTH_FETCH_KEYS
         }
-        library = {**models_default_values["StealthConfig"], "solve_cloudflare": True}
+        library = models_default_values["StealthConfig"]
         for name, value in defaults.items():
-            assert value == library[name], f"browser_fetch {name} default {value!r} != expected {library[name]!r}"
+            assert value == library[name], f"browser_fetch {name} default {value!r} != library {library[name]!r}"
 
     def test_browser_open_holds_no_per_request_params(self):
         """browser_open keeps browser-level params only, none of the per-request fetch keys"""
@@ -801,6 +839,7 @@ class TestModeSplitContract:
 
     @pytest.mark.asyncio
     async def test_browser_open_preserves_stealth_session_options(self, monkeypatch):
+        monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", _FakeStealthySession)
         server = ScraplingMCPServer()
         options = {
@@ -825,7 +864,7 @@ class TestModeSplitContract:
             assert result.structured_content is not None
             assert result.structured_content["session_type"] == "stealthy"
             session = _FakeStealthySession.instances[-1]
-            assert session.kwargs == {**options, "block_ads": True, "record_requests": True}
+            assert session.kwargs == {**options, "block_ads": True, "record_requests": True, "solve_cloudflare": True}
             assert server._sessions["browser"].session is session
             closed = await client.call_tool("close_session", {"session_id": "browser"})
             assert not closed.is_error
@@ -843,6 +882,7 @@ class TestRemoteBrowserSessions:
         local = Mock()
         monkeypatch.setattr("scrapling.core.ai.server.AsyncStealthySession", local)
         monkeypatch.setattr("scrapling.core.ai.server.AsyncRemoteSession", _FakeRemoteSession)
+        monkeypatch.delenv("SCRAPLING_SOLVER_DISABLED", raising=False)
         monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", "/missing/local/browser")
         server = ScraplingMCPServer()
         cdp_url = "ws://127.0.0.1:9222/devtools/browser/test"
@@ -877,6 +917,7 @@ class TestRemoteBrowserSessions:
                 "cookies": None,
                 "block_ads": True,
                 "record_requests": True,
+                "solve_cloudflare": True,
                 "useragent": "remote-test",
                 "timezone_id": "Europe/London",
                 "additional_args": {"viewport": {"width": 800, "height": 600}},
@@ -922,6 +963,7 @@ class TestSessionSettingsReceipt:
         settings = _session_settings(AsyncStealthySession(headless=True))
         assert settings["headless"] is True
         assert settings["timeout"] == 30000
+        assert "solve_cloudflare" not in settings
         assert "cookies" not in settings, "non-primitive fields (list) must be dropped"
         assert all(isinstance(v, (str, int, float, bool)) or v is None for v in settings.values()), settings
 
@@ -1277,14 +1319,13 @@ class TestServerToolRegistration:
         assert session_props["google_search"]["default"] is False
         assert session_props["pierce_shadow"]["type"] == "boolean"
         assert session_props["pierce_shadow"]["default"] is False
-        assert session_props["solve_cloudflare"]["type"] == "boolean"
-        assert session_props["solve_cloudflare"]["default"] is True
+        assert "solve_cloudflare" not in session_props
         assert session_props["extraction_type"]["default"] == "markdown"
         assert set(session_props["extraction_type"]["enum"]) == {"markdown", "html", "text", "snapshot"}
         assert {"depth", "boxes"}.isdisjoint(session_props)
 
         open_props = tools["browser_open"].input_schema["properties"]
-        assert "executable_path" not in open_props
+        assert {"executable_path", "solve_cloudflare"}.isdisjoint(open_props)
         for option in ("hide_canvas", "block_webrtc"):
             assert open_props[option]["type"] == "boolean"
             assert open_props[option]["default"] is False
@@ -1315,14 +1356,12 @@ class TestServerToolRegistration:
         assert request_props["timeout"]["default"] == 30
         assert request_props["follow_redirects"]["default"] == "safe"
         props = tools["browser_fetch_once"].input_schema["properties"]
-        assert {"cdp_url", "new_context", "executable_path"}.isdisjoint(props)
+        assert {"cdp_url", "new_context", "executable_path", "solve_cloudflare"}.isdisjoint(props)
         assert props["timeout"]["default"] == 30000
         assert props["google_search"]["default"] is False
         for option in ("pierce_shadow", "hide_canvas", "block_webrtc"):
             assert props[option]["type"] == "boolean"
             assert props[option]["default"] is False
-        assert props["solve_cloudflare"]["type"] == "boolean"
-        assert props["solve_cloudflare"]["default"] is True
         assert props["allow_webgl"]["default"] is True
         assert props["additional_args"]["default"] is None
         assert not hasattr(ScraplingMCPServer, "bulk_get")

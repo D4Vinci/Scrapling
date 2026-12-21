@@ -231,6 +231,29 @@ Claude Desktop では、サーバー設定の `env` にこの変数を指定し�
 }
 ```
 
+### Cloudflare 解決の無効化 {#disabling-cloudflare-solving}
+
+ブラウザ取得（`browser_fetch_once` と `browser_fetch`）では、デフォルトで常に Cloudflare Turnstile/Interstitial チャレンジの解決が実行されます。無効にするには、サーバーを起動する前に環境変数 `SCRAPLING_SOLVER_DISABLED`（`1`、`true`、`yes`、`on` のいずれか）を設定します。
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+Claude Desktop では、サーバー設定の `env` にこの変数を指定します。
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### リモートブラウザへの接続 {#connecting-to-remote-browsers}
 
 `browser_open` は必ずしもローカルでブラウザを起動する必要はありません。CDP URL を渡すと、[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) で実行中のブラウザに接続します。同じマシン、別のホスト、ブラウザ提供サービスのいずれでも使えます。
@@ -477,8 +500,8 @@ HTML、Markdown、テキストの抽出で、この保護が自動で働きま�
 - 単発の取得には `make_request` または `browser_fetch_once` を使います。使用したリソースを閉じ、後で呼び出すためのセッションは残しません。
 - 複数のページを取得するときは、`browser_open` で永続ブラウザセッションを作り、各ページに対してそのセッションで `browser_fetch` を呼び出します。
 - 通常の HTTP リクエストを複数送る場合は、`open_request_session` を使い、リクエストごとに `session_make_request` を呼び出します。ブラウザなしで、Cookie、接続、ブラウザのフィンガープリント（`impersonate`）を呼び出し間で保持します。
-- セッションは作成時のセッションレベルの設定を保持します。ブラウザでは headless、locale、cookies、ステルス機能の切り替えなど、HTTP セッションでは `impersonate` と `proxy` です。timeout、wait_selector、network_idle、solve_cloudflare などのリクエスト単位の設定は、各 `browser_fetch`/`session_make_request` 呼び出しに渡します。デフォルト値はツールのスキーマに記載されています。
-- `browser_fetch` は、開いているステルスブラウザセッションを使って Cloudflare のチャレンジを解決できます。
+- セッションは作成時のセッションレベルの設定を保持します。ブラウザでは headless、locale、cookies、ステルス機能の切り替えなど、HTTP セッションでは `impersonate` と `proxy` です。timeout、wait_selector、network_idle などのリクエスト単位の設定は、各 `browser_fetch`/`session_make_request` 呼び出しに渡します。デフォルト値はツールのスキーマに記載されています。
+- `browser_fetch` と `browser_fetch_once` は、`SCRAPLING_SOLVER_DISABLED` が設定されていない限り、Cloudflare のチャレンジを自動で解決します。
 - 作業後は必ず `close_session` でセッションを閉じ、リソースを解放します。
 - `list_sessions` で実行中のセッションと、作成時の `settings` を確認します。これらは AI エージェントに返されます。
 - セッションを開くツールに独自の `session_id` を渡すと、ランダムな十六進数の代わりに `"search"`、`"checkout"` などの分かりやすい名前を使えます。その ID が使用中ならエラーになるため、重複を早く検出できます。

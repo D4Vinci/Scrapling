@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요.
+기본 브라우저 대신 다른 Chromium 호환 브라우저를 사용하려면 환경 변수 `SCRAPLING_EXECUTABLE_PATH`에 브라우저 실행 파일의 절대 경로를 지정하세요. 브라우저 가져오기는 기본적으로 Cloudflare 검증 해결을 활성화합니다. 비활성화하려면 `SCRAPLING_SOLVER_DISABLED=1`을 설정하세요.
 
 ## 응답 모델 {#response-model}
 

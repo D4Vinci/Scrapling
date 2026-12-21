@@ -76,8 +76,12 @@ def _typed_dict_keys(typed_dict: Any) -> frozenset:
     return frozenset(typed_dict.__required_keys__ | typed_dict.__optional_keys__)
 
 
-_EXCLUDED_FETCH_KEYS = frozenset({"page_action", "page_setup", "selector_config", "proxy"})
+_EXCLUDED_FETCH_KEYS = frozenset({"page_action", "page_setup", "selector_config", "proxy", "solve_cloudflare"})
 _STEALTH_FETCH_KEYS = _typed_dict_keys(StealthFetchParams) - _EXCLUDED_FETCH_KEYS
+
+
+def _solve_cloudflare_enabled() -> bool:
+    return environ.get("SCRAPLING_SOLVER_DISABLED", "").strip().lower() not in {"1", "true", "yes", "on"}
 
 
 def _session_settings(session: Any) -> Dict[str, Any]:
@@ -97,7 +101,8 @@ def _session_settings(session: Any) -> Dict[str, Any]:
     return {
         f: value
         for f in config.__struct_fields__
-        if isinstance(value := getattr(config, f), (str, int, float, bool)) or value is None
+        if f != "solve_cloudflare"
+        and (isinstance(value := getattr(config, f), (str, int, float, bool)) or value is None)
     }
 
 
@@ -321,6 +326,7 @@ class ScraplingMCPServer:
             cookies=cookies,
             block_ads=True,
             record_requests=True,
+            solve_cloudflare=_solve_cloudflare_enabled(),
             useragent=useragent,
             timezone_id=timezone_id,
             additional_args=additional_args,
@@ -842,9 +848,6 @@ class ScraplingMCPServer:
         ] = "attached",
         block_webrtc: Annotated[bool, Field(description="Disable non-proxied WebRTC UDP to reduce IP leaks.")] = False,
         allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
-        solve_cloudflare: Annotated[
-            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
-        ] = True,
         additional_args: Annotated[
             Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
         ] = None,
@@ -872,7 +875,7 @@ class ScraplingMCPServer:
             google_search=google_search,
             extra_headers=extra_headers,
             additional_args=additional_args,
-            solve_cloudflare=solve_cloudflare,
+            solve_cloudflare=_solve_cloudflare_enabled(),
             disable_resources=disable_resources,
             wait_selector_state=wait_selector_state,
         )
@@ -928,9 +931,6 @@ class ScraplingMCPServer:
         blocked_domains: Annotated[
             Optional[Set[str]], Field(description="Block requests to these domains and their subdomains.")
         ] = None,
-        solve_cloudflare: Annotated[
-            bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges.")
-        ] = True,
         pierce_shadow: Annotated[
             bool, Field(description="Include open Shadow DOM content; ignored for snapshots.")
         ] = False,
@@ -949,10 +949,11 @@ class ScraplingMCPServer:
             wait_selector_state=wait_selector_state,
             extra_headers=extra_headers,
             blocked_domains=blocked_domains,
-            solve_cloudflare=solve_cloudflare,
         )
         page = await entry.session.fetch(
-            url, **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS}
+            url,
+            solve_cloudflare=_solve_cloudflare_enabled(),
+            **{name: value for name, value in fetch_params.items() if name in _STEALTH_FETCH_KEYS},
         )
         if extraction_type == "snapshot":
             return ResponseModel(
