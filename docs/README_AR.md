@@ -213,10 +213,6 @@ result.items.to_json("quotes.json")
 
 <!-- sponsors -->
 
-<a href="https://cloro.dev/?utm_source=referral&utm_medium=scrapling" target="_blank" title="The search API for the AI era"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/cloro.jpg"></a>
-
-<br/>
-
 <a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
 <a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
