@@ -616,7 +616,7 @@ class TestOneShotBrowserForwarding:
                 "wait_selector_state": "visible",
                 "block_webrtc": True,
                 "allow_webgl": False,
-                "solve_cloudflare": True,
+                "solve_cloudflare": False,
                 "additional_args": {"viewport": {"width": 1024, "height": 768}},
                 "pierce_shadow": True,
             },
@@ -648,7 +648,7 @@ class TestOneShotBrowserForwarding:
             "wait_selector_state": "attached",
             "block_webrtc": False,
             "allow_webgl": True,
-            "solve_cloudflare": False,
+            "solve_cloudflare": True,
             "additional_args": None,
             "pierce_shadow": False,
             **options,
@@ -701,7 +701,7 @@ class TestBrowserFetchForwarding:
             "wait_selector_state": "attached",
             "extra_headers": None,
             "blocked_domains": None,
-            "solve_cloudflare": False,
+            "solve_cloudflare": True,
         }, forwarded
         assert "proxy" not in forwarded, "proxy is session-level (browser_open), never forwarded per request"
 
@@ -722,7 +722,7 @@ class TestBrowserFetchForwarding:
             "wait_selector_state": "visible",
             "extra_headers": {"X-Test": "value"},
             "blocked_domains": ["ads.example.com"],
-            "solve_cloudflare": True,
+            "solve_cloudflare": False,
         }
         async with Client(server._build_server("127.0.0.1", 8000)) as client:
             opened = await client.call_tool("browser_open", {"session_id": "browser"})
@@ -770,9 +770,9 @@ class TestModeSplitContract:
             for name, p in inspect.signature(ScraplingMCPServer.browser_fetch).parameters.items()
             if name in _STEALTH_FETCH_KEYS
         }
-        library = models_default_values["StealthConfig"]
+        library = {**models_default_values["StealthConfig"], "solve_cloudflare": True}
         for name, value in defaults.items():
-            assert value == library[name], f"browser_fetch {name} default {value!r} != library {library[name]!r}"
+            assert value == library[name], f"browser_fetch {name} default {value!r} != expected {library[name]!r}"
 
     def test_browser_open_holds_no_per_request_params(self):
         """browser_open keeps browser-level params only, none of the per-request fetch keys"""
@@ -1278,7 +1278,7 @@ class TestServerToolRegistration:
         assert session_props["pierce_shadow"]["type"] == "boolean"
         assert session_props["pierce_shadow"]["default"] is False
         assert session_props["solve_cloudflare"]["type"] == "boolean"
-        assert session_props["solve_cloudflare"]["default"] is False
+        assert session_props["solve_cloudflare"]["default"] is True
         assert session_props["extraction_type"]["default"] == "markdown"
         assert set(session_props["extraction_type"]["enum"]) == {"markdown", "html", "text", "snapshot"}
         assert {"depth", "boxes"}.isdisjoint(session_props)
@@ -1318,9 +1318,11 @@ class TestServerToolRegistration:
         assert {"cdp_url", "new_context", "executable_path"}.isdisjoint(props)
         assert props["timeout"]["default"] == 30000
         assert props["google_search"]["default"] is False
-        for option in ("pierce_shadow", "hide_canvas", "block_webrtc", "solve_cloudflare"):
+        for option in ("pierce_shadow", "hide_canvas", "block_webrtc"):
             assert props[option]["type"] == "boolean"
             assert props[option]["default"] is False
+        assert props["solve_cloudflare"]["type"] == "boolean"
+        assert props["solve_cloudflare"]["default"] is True
         assert props["allow_webgl"]["default"] is True
         assert props["additional_args"]["default"] is None
         assert not hasattr(ScraplingMCPServer, "bulk_get")

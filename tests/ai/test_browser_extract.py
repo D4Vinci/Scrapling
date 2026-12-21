@@ -193,6 +193,7 @@ async def test_browser_extract_live_mcp_round_trip(css_selector: str | None, mon
                     "session_id": "browser",
                     "url": "https://snapshot.test/",
                     "google_search": False,
+                    "solve_cloudflare": False,
                     "extraction_type": "snapshot",
                     "css_selector": css_selector,
                     "wait_selector": "#ready",

@@ -844,7 +844,7 @@ class ScraplingMCPServer:
         allow_webgl: Annotated[bool, Field(description="Enable WebGL; disabling it can trigger bot detection.")] = True,
         solve_cloudflare: Annotated[
             bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges before returning.")
-        ] = False,
+        ] = True,
         additional_args: Annotated[
             Optional[Dict], Field(description="Browser context options that override Scrapling settings.")
         ] = None,
@@ -930,7 +930,7 @@ class ScraplingMCPServer:
         ] = None,
         solve_cloudflare: Annotated[
             bool, Field(description="Attempt to solve Cloudflare Turnstile/interstitial challenges.")
-        ] = False,
+        ] = True,
         pierce_shadow: Annotated[
             bool, Field(description="Include open Shadow DOM content; ignored for snapshots.")
         ] = False,
