@@ -350,7 +350,11 @@ class CurlParser:
                 params.update(data_payload)
             elif isinstance(data_payload, str):
                 try:
-                    params.update(dict(parse_qsl(data_payload, keep_blank_values=True)))
+                    grouped: Dict[str, list] = {}
+                    for key, value in parse_qsl(data_payload, keep_blank_values=True):
+                        grouped.setdefault(key, []).append(value)
+                    # A repeated key keeps all its values, which the fetchers send as `key=a&key=b`
+                    params.update({key: values if len(values) > 1 else values[0] for key, values in grouped.items()})
                 except ValueError:
                     log.warning(f"Could not parse data '{data_payload}' into GET parameters for -G.")
 

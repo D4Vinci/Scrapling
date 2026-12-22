@@ -60,6 +60,10 @@ class TestCurlParser:
         request = parser.parse("curl -G https://example.com -d a=1 -d b=2")
         assert request.params == {"a": "1", "b": "2"}
 
+        # A repeated key keeps every value
+        request = parser.parse("curl -G https://example.com -d tag=a -d q=x --data 'tag=b&empty='")
+        assert request.params == {"tag": ["a", "b"], "q": "x", "empty": ""}
+
         # JSON data
         curl_cmd = """curl https://example.com -X POST --data-raw '{"key": "value"}'"""
         request = parser.parse(curl_cmd)
