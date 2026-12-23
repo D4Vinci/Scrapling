@@ -3,7 +3,7 @@ from inspect import signature
 from urllib.parse import urljoin
 from difflib import SequenceMatcher
 from re import Pattern as re_Pattern
-from functools import cached_property
+from functools import cached_property, lru_cache
 from codecs import lookup as lookup_encoding
 
 from lxml.html import HtmlElement, HTMLParser
@@ -572,7 +572,6 @@ class Selector(SelectorsGeneration):
         :param selector_type: If True, the return result will be converted to `Selectors` object
         :return: List of pure HTML elements that got the highest matching score or 'Selectors' object
         """
-        score_table: Dict[float, List[Any]] = {}
         # Note: `element` will most likely always be a dictionary at this point.
         if isinstance(element, Selector):
             element = element._root
@@ -580,13 +579,27 @@ class Selector(SelectorsGeneration):
         if issubclass(type(element), HtmlElement):
             element = _StorageTools.element_to_dict(element)
 
-        for node in cast(List, _find_all_elements(self._root)):
-            # Collect all elements in the page, then for each element get the matching score of it against the node.
-            # Hence: the code doesn't stop even if the score was 100%
-            # because there might be another element(s) left in page with the same score
-            score = self.__calculate_similarity_score(cast(Dict, element), node)
-            score_table.setdefault(score, []).append(node)
+        @lru_cache(maxsize=None)  # Many elements share the same path, parent, siblings, class, etc...
+        def similarity(first: str | Tuple, second: str | Tuple) -> float:
+            """How similar the two values are, from 0 to 1"""
+            return SequenceMatcher(None, first, second).ratio()
 
+        # Collect all elements in the page, then get the matching score of each one, starting with the most promising ones.
+        # Hence: the code doesn't stop even if the score was 100%
+        # because there might be another element(s) left in page with the same score
+        nodes = cast(List[HtmlElement], _find_all_elements(self._root))
+        limits = self.__calculate_score_limits(cast(Dict, element), nodes)
+        debugging = log.getEffectiveLevel() < 20  # The debugging logs need the scores of all elements
+        best_score: float = 0
+        positions: Dict[float, List[int]] = {}
+        for position in sorted(range(len(nodes)), key=limits.__getitem__, reverse=True):
+            if limits[position] < best_score and not debugging:
+                break
+            score = self.__calculate_similarity_score(cast(Dict, element), nodes[position], similarity)
+            positions.setdefault(score, []).append(position)
+            best_score = max(best_score, score)
+
+        score_table = {score: [nodes[position] for position in sorted(found)] for score, found in positions.items()}
         if score_table:
             highest_probability = max(score_table.keys())
             if score_table[highest_probability] and highest_probability >= percentage:
@@ -859,11 +872,14 @@ class Selector(SelectorsGeneration):
             return element
         return None
 
-    def __calculate_similarity_score(self, original: Dict, candidate: HtmlElement) -> float:
+    def __calculate_similarity_score(
+        self, original: Dict, candidate: HtmlElement, similarity: Callable[[Any, Any], float]
+    ) -> float:
         """Used internally to calculate a score that shows how a candidate element similar to the original one
 
         :param original: The original element in the form of the dictionary generated from `element_to_dict` function
         :param candidate: The element to compare with the original element.
+        :param similarity: The function that calculates how similar two values are, from 0 to 1
         :return: A percentage score of how similar is the candidate to the original element
         """
         score: float = 0
@@ -874,11 +890,11 @@ class Selector(SelectorsGeneration):
         checks += 1
 
         if original["text"]:
-            score += SequenceMatcher(None, original["text"], data.get("text") or "").ratio()
+            score += similarity(original["text"], data.get("text") or "")
             checks += 1
 
         # if both don't have attributes, it still counts for something!
-        score += self.__calculate_dict_diff(original["attributes"], data["attributes"])
+        score += self.__calculate_dict_diff(original["attributes"], data["attributes"], similarity)
         checks += 1
 
         # Separate similarity test for class, id, href,... this will help in full structural changes
@@ -889,48 +905,89 @@ class Selector(SelectorsGeneration):
             "src",
         ):
             if original["attributes"].get(attrib):
-                score += SequenceMatcher(
-                    None,
-                    original["attributes"][attrib],
-                    data["attributes"].get(attrib) or "",
-                ).ratio()
+                score += similarity(original["attributes"][attrib], data["attributes"].get(attrib) or "")
                 checks += 1
 
-        score += SequenceMatcher(None, original["path"], data["path"]).ratio()
+        score += similarity(tuple(original["path"]), data["path"])
         checks += 1
 
         if original.get("parent_name"):
             # Then we start comparing parents' data
             if data.get("parent_name"):
-                score += SequenceMatcher(None, original["parent_name"], data.get("parent_name") or "").ratio()
+                score += similarity(original["parent_name"], data.get("parent_name") or "")
                 checks += 1
 
-                score += self.__calculate_dict_diff(original["parent_attribs"], data.get("parent_attribs") or {})
+                score += self.__calculate_dict_diff(
+                    original["parent_attribs"], data.get("parent_attribs") or {}, similarity
+                )
                 checks += 1
 
                 if original["parent_text"]:
-                    score += SequenceMatcher(
-                        None,
-                        original["parent_text"],
-                        data.get("parent_text") or "",
-                    ).ratio()
+                    score += similarity(original["parent_text"], data.get("parent_text") or "")
                     checks += 1
             # else:
             #     # The original element has a parent and this one not, this is not a good sign
             #     score -= 0.1
 
         if original.get("siblings"):
-            score += SequenceMatcher(None, original["siblings"], data.get("siblings") or []).ratio()
+            score += similarity(tuple(original["siblings"]), data.get("siblings") or ())
             checks += 1
 
         # How % sure? let's see
         return round((score / checks) * 100, 2)
 
     @staticmethod
-    def __calculate_dict_diff(dict1: Dict, dict2: Dict) -> float:
+    def __calculate_score_limits(original: Dict, candidates: List[HtmlElement]) -> List[float]:
+        """Used internally to get the highest score each candidate could have, without comparing its values
+
+        `SequenceMatcher` is slow, but how similar two values can be is limited by the difference between their lengths.
+        So every check in `__calculate_similarity_score` needs to have its limit here.
+
+        :param original: The original element in the form of the dictionary generated from `element_to_dict` function
+        :param candidates: The elements to compare with the original element.
+        :return: The limit of each candidate, its score from `__calculate_similarity_score` is never higher
+        """
+        values = {name: original["attributes"].get(name) for name in ("class", "id", "href", "src")}
+        separate = [name for name, value in values.items() if value]
+        values.update({name: original.get(name) for name in ("text", "attributes", "path", "siblings")})
+        if original.get("parent_name"):
+            values.update({name: original[name] for name in ("parent_name", "parent_attribs", "parent_text")})
+        # Only what the original element has is compared, but attributes are always compared
+        lengths = {name: len(value) for name, value in values.items() if value or isinstance(value, dict)}
+
+        @lru_cache(maxsize=None)
+        def limit(name: str, length: int) -> float:
+            """The highest similarity that a value with this length could have"""
+            if name not in lengths:
+                return 0
+            total = lengths[name] + length
+            return 2 * min(lengths[name], length) / total if total else 1
+
+        limits = []
+        parents: Dict[HtmlElement, float] = {}  # The part of the limit that is the same for all children of a parent
+        for candidate in candidates:
+            parent = cast(HtmlElement, candidate.getparent())
+            if parent not in parents:
+                parents[parent] = (
+                    limit("path", len(list(candidate.iterancestors())) + 1)
+                    + limit("parent_name", len(parent.tag))
+                    + limit("parent_attribs", len(parent.attrib))
+                    + limit("parent_text", len(parent.text.strip()) if parent.text else 0)
+                    + limit("siblings", len(parent) - 1)
+                )
+            attributes = _StorageTools._clean_attributes(candidate)
+            score = parents[parent] + (candidate.tag == original["tag"]) + limit("attributes", len(attributes))
+            score += limit("text", len(candidate.text.strip()) if candidate.text else 0)
+            for name in separate:
+                score += limit(name, len(attributes.get(name, "")))
+            limits.append((score / (len(lengths) + 1)) * 100 + 0.01)  # Scores are rounded, so they can be a bit higher
+        return limits
+
+    @staticmethod
+    def __calculate_dict_diff(dict1: Dict, dict2: Dict, similarity: Callable[[Any, Any], float]) -> float:
         """Used internally to calculate similarity between two dictionaries as SequenceMatcher doesn't accept dictionaries"""
-        score = SequenceMatcher(None, tuple(dict1.keys()), tuple(dict2.keys())).ratio() * 0.5
-        score += SequenceMatcher(None, tuple(dict1.values()), tuple(dict2.values())).ratio() * 0.5
+        score = similarity(tuple(dict1.keys()), tuple(dict2.keys())) * 0.5
+        score += similarity(tuple(dict1.values()), tuple(dict2.values())) * 0.5
         return score
 
     def save(self, element: Union[HtmlElement, "Selector"], identifier: str) -> None:
