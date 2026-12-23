@@ -148,16 +148,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
-      </a>
-    </td>
-    <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>：为 AI 智能体提供网页搜索和页面获取。在 100 个具有反机器人防护的网站上成功率达 99.8%，在 String 自行开展的基准测试中位列 17 个 API 之首。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://substack.thewebscraping.club/p/scrapling-hands-on-guide?utm_source=github&utm_medium=repo&utm_campaign=scrapling" target="_blank" title="The #1 newsletter dedicated to Web Scraping">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TWSC.png">
       </a>
@@ -212,10 +202,6 @@ result.items.to_json("quotes.json")
 # 赞助商
 
 <!-- sponsors -->
-
-<a href="https://cloro.dev/?utm_source=referral&utm_medium=scrapling" target="_blank" title="The search API for the AI era"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/cloro.jpg"></a>
-
-<br/>
 
 <a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
