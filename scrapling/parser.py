@@ -294,8 +294,10 @@ class Selector(SelectorsGeneration):
     def _base_url(self) -> str:
         """Get the base url of the page if any"""
         # Ref.: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/base
-        if self._root is not None and not self._is_text_node(self._root):
-            href = str(_find_base_href(self._root)).strip()
+        # XPath needs an element as context, even for a URL selected with ::attr(href).
+        root = self._root.getparent() if isinstance(self._root, _ElementUnicodeResult) else self._root
+        if root is not None:
+            href = str(_find_base_href(root)).strip()
             if not href:
                 return self.url
 
