@@ -8,7 +8,7 @@ from xml.etree import ElementTree  # nosec B405 - only used to read back files t
 
 import pytest
 
-from scrapling.spiders.result import ItemList, CrawlStats, CrawlResult
+from scrapling.spiders.result import ItemList, CrawlStats, CrawlResult, _xml_tag
 
 
 def _read_xml(path):
@@ -228,6 +228,34 @@ class TestItemList:
             for key in preserved_keys:
                 assert by_original[key].tag == key
                 assert by_original[key].get("name") is None
+
+    @pytest.mark.parametrize(
+        "key, tag",
+        [
+            ("price_💰", "price__"),
+            ("brand™", "brand_"),
+            ("H₂O", "H_O"),
+            ("xº", "x_"),
+            ("١_arabic", "_١_arabic"),
+            ("a:b", "a_b"),
+            ("面积", "面积"),
+            ("café", "café"),
+            ("a.b-c", "a.b-c"),
+            ("a[b", "a_b"),
+            ("a\ud800", "a_"),
+            (1, "_1"),
+            ("", "_"),
+        ],
+    )
+    def test_xml_tag_is_the_same_on_every_expat_version(self, key, tag):
+        """Expat 2.11 accepts more name characters, but older versions can't read them back"""
+        assert _xml_tag(key) == tag
+
+    def test_xml_tag_accepts_exactly_the_xml_name_characters(self):
+        """A typo in the character tables would change these totals, counted from the XML 1.0 4th Edition"""
+        chars = [chr(i) for i in range(0x10000)]
+        assert sum(_xml_tag(ch) == ch for ch in chars) == 34515
+        assert sum(_xml_tag(f"a{ch}") == f"a{ch}" for ch in chars) == 35121
 
     def test_to_xml_strips_characters_that_xml_forbids(self):
         """Control characters in scraped text would produce a file no parser can read"""
