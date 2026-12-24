@@ -12,6 +12,7 @@ from pytest_httpbin.serve import Server
 
 from scrapling.spiders import Spider
 from scrapling.spiders.request import Request
+from scrapling.spiders.scheduler import Scheduler
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.core._types import Any, Dict, AsyncGenerator
 
@@ -177,6 +178,72 @@ class TestRequestProperties:
         r2 = Request("https://example.com", headers={"User-Agent": "x", "Accept": "text/html"})
 
         assert r1.update_fingerprint(include_headers=True) == r2.update_fingerprint(include_headers=True)
+
+    def test_fingerprint_include_headers_includes_extra_headers_with_headers(self) -> None:
+        """Test extra_headers is not shadowed when headers is also non-empty."""
+        r_en = Request(
+            "https://example.com",
+            headers={"referer": "https://example.com/list"},
+            extra_headers={"Accept-Language": "en-US", "referer": "https://example.com/list"},
+        )
+        r_fr = Request(
+            "https://example.com",
+            headers={"referer": "https://example.com/list"},
+            extra_headers={"Accept-Language": "fr-FR", "referer": "https://example.com/list"},
+        )
+        r_reordered = Request(
+            "https://example.com",
+            headers={"referer": "https://example.com/list"},
+            extra_headers={"referer": "https://example.com/list", "accept-language": "en-US"},
+        )
+        r_lower_val = Request(
+            "https://example.com",
+            headers={"referer": "https://example.com/list"},
+            extra_headers={"Accept-Language": "en-us", "referer": "https://example.com/list"},
+        )
+        r_plain = Request(
+            "https://example.com",
+            headers={"referer": "https://example.com/list"},
+            extra_headers={"referer": "https://example.com/list"},
+        )
+        r_only_headers = Request("https://example.com", headers={"referer": "https://example.com/list"})
+        r_only_extra = Request("https://example.com", extra_headers={"referer": "https://example.com/list"})
+
+        assert r_en.update_fingerprint(include_headers=True) != r_fr.update_fingerprint(include_headers=True)
+        assert r_en.update_fingerprint(include_headers=True) != r_plain.update_fingerprint(include_headers=True)
+        assert r_en.update_fingerprint(include_headers=True) != r_lower_val.update_fingerprint(include_headers=True)
+        assert r_en.update_fingerprint(include_headers=True) == r_reordered.update_fingerprint(include_headers=True)
+        assert r_plain.update_fingerprint(include_headers=True) == r_only_headers.update_fingerprint(
+            include_headers=True
+        )
+        assert r_plain.update_fingerprint(include_headers=True) == r_only_extra.update_fingerprint(include_headers=True)
+
+    def test_fingerprint_include_headers_distinguishes_header_sources_and_conflicts(self) -> None:
+        """Test headers and extra_headers keep source identity and conflicting values distinct."""
+        requests = [
+            Request("https://example.com", headers={"X-Test": "1"}, extra_headers={"x-test": "A"}),
+            Request("https://example.com", headers={"X-Test": "2"}, extra_headers={"x-test": "A"}),
+            Request("https://example.com", headers={"X-Test": "1"}, extra_headers={"x-test": "B"}),
+            Request("https://example.com", headers={"X-Test": "A"}, extra_headers={"x-test": "A"}),
+            Request(
+                "https://example.com",
+                headers={"X-Test": "1", "referer": "https://example.com/page"},
+                extra_headers={"referer": "https://example.com/page"},
+            ),
+            Request(
+                "https://example.com",
+                headers={"referer": "https://example.com/page"},
+                extra_headers={"X-Test": "1", "referer": "https://example.com/page"},
+            ),
+            Request(
+                "https://example.com",
+                headers={"X-Test": "1", "referer": "https://example.com/page"},
+                extra_headers={"X-Test": "1", "referer": "https://example.com/page"},
+            ),
+        ]
+
+        fingerprints = {request.update_fingerprint(include_headers=True) for request in requests}
+        assert len(fingerprints) == len(requests)
 
     def test_fingerprint_includes_params(self):
         r1 = Request("https://example.com/p?a=1", params={"skip": 1})
@@ -677,6 +744,31 @@ class TestResponseFollow:
         )
 
         assert followed._session_kwargs == {"method": "POST", "data": "q=books", "headers": {"Content-Length": "7"}}
+
+    @pytest.mark.asyncio
+    async def test_follow_extra_headers_not_dropped_by_scheduler_dedup(self) -> None:
+        """Test Scheduler with include_headers distinguishes response.follow() header sources and values."""
+        response = self._response(Request("https://example.com/page"))
+        scheduler = Scheduler(include_headers=True)
+
+        req_en = response.follow("/next", extra_headers={"Accept-Language": "en"})
+        req_fr = response.follow("/next", extra_headers={"Accept-Language": "fr"})
+        req_http_en = response.follow("/next", headers={"Accept-Language": "en"})
+        req_both_en = response.follow(
+            "/next", headers={"Accept-Language": "en"}, extra_headers={"Accept-Language": "en"}
+        )
+        req_default = response.follow("/next")
+        req_en_dup = response.follow("/next", extra_headers={"Accept-Language": "en"})
+        req_default_manual = Request("https://example.com/next", headers={"referer": "https://example.com/page"})
+
+        assert await scheduler.enqueue(req_en) is True
+        assert await scheduler.enqueue(req_fr) is True
+        assert await scheduler.enqueue(req_http_en) is True
+        assert await scheduler.enqueue(req_both_en) is True
+        assert await scheduler.enqueue(req_default) is True
+        assert await scheduler.enqueue(req_en_dup) is False
+        assert await scheduler.enqueue(req_default_manual) is False
+        assert len(scheduler) == 5
 
 
 def test_prepared_bodies_use_dedup_and_cache(tmp_path: Path):
