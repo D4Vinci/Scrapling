@@ -2,6 +2,7 @@
 
 import pytest
 
+from scrapling.core._types import AsyncGenerator
 from scrapling.engines.toolbelt.custom import Response
 from scrapling.spiders.request import Request
 from scrapling.spiders.templates.sitemap import SitemapSpider
@@ -15,6 +16,7 @@ URLSET_XML = (
 
 
 def _make_response(body: bytes, url: str) -> Response:
+    """Build a minimal Response with a request attached, as the spider expects."""
     resp = Response(
         url=url,
         content=body,
@@ -28,15 +30,15 @@ def _make_response(body: bytes, url: str) -> Response:
     return resp
 
 
-async def _collect(agen) -> list:
+async def _collect(agen: AsyncGenerator) -> list:
+    """Consume an async generator into a list."""
     return [item async for item in agen]
 
 
 class _S(SitemapSpider):
-    name = "s"
+    """Minimal spider with no dispatch rules."""
 
-    def rules(self):
-        return []
+    name = "s"
 
 
 @pytest.mark.asyncio
@@ -51,6 +53,7 @@ class _S(SitemapSpider):
     ],
 )
 async def test_robots_url_with_optional_trailing_slash_yields_sitemap_requests(url: str) -> None:
+    """Robots.txt URLs with a trailing slash still yield their Sitemap directives."""
     spider = _S()
     out = await _collect(spider._parse_sitemap(_make_response(ROBOTS_BODY, url)))
     assert [req.url for req in out] == ["https://example.com/sitemap.xml"]
@@ -69,6 +72,7 @@ async def test_robots_url_with_optional_trailing_slash_yields_sitemap_requests(u
     ],
 )
 async def test_robots_lookalike_urls_are_still_parsed_as_sitemaps(url: str) -> None:
+    """Paths that only look like robots.txt keep using the XML sitemap parser."""
     spider = _S()
     out = await _collect(spider._parse_sitemap(_make_response(URLSET_XML, url)))
     assert [req.url for req in out] == ["https://example.com/page"]
