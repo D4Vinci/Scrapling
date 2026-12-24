@@ -166,8 +166,13 @@ class SitemapSpider(Spider):
             self.logger.debug(f"Skipping bad sitemap URL {url!r}")
             return None
 
+    @staticmethod
+    def _is_robots_txt_url(url: str) -> bool:
+        """Return True when `url` points at a robots.txt file, with or without trailing slashes."""
+        return urlsplit(url).path.rstrip("/").endswith("/robots.txt")
+
     async def _parse_sitemap(self, response: "Response") -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
-        if urlsplit(response.url).path.endswith("/robots.txt"):
+        if self._is_robots_txt_url(response.url):
             sitemaps = self._robots_body(response)
             if not sitemaps:
                 self.logger.warning(f"No Sitemaps found in {response.url}")
