@@ -163,6 +163,20 @@ class TestCurlParser:
 
         assert request.cookies == {"partitioned": "blue", "sid": "abc123", "lang": "en"}
 
+    def test_url_with_brackets(self, parser):
+        """Firefox adds `--globoff` for URLs with brackets, Chrome escapes them as `\\[` for curl's globbing"""
+        url = "https://example.com/api?filter[status]=active&ids[]=1"
+
+        request = parser.parse(f"curl '{url}' --globoff -H 'Accept: application/json'")
+        assert request.url == url
+
+        request = parser.parse(r"curl 'https://example.com/api?filter\[status\]=active&ids\[\]=1' -H 'Accept: */*'")
+        assert request.url == url
+
+        # With globbing off, curl sends the backslash as it is
+        request = parser.parse(r"curl -g 'https://example.com/api?q=\[x\]'")
+        assert request.url == r"https://example.com/api?q=\[x\]"
+
     def test_curl_with_proxy(self, parser):
         """Test parsing curl with proxy"""
         curl_cmd = "curl https://example.com -x http://proxy:8080 -U user:pass"
