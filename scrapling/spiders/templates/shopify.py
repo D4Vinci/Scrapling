@@ -44,6 +44,9 @@ class ShopifySpider(Spider):
         self.target_website = urlparse(source if "://" in source else f"https://{source}").netloc
         self.collected_ids: Set[int] = set()
 
+    async def is_blocked(self, response: "Response") -> bool:
+        return await super().is_blocked(response) or bool(response.css(".action #start"))
+
     async def start_requests(self) -> AsyncGenerator[Request, None]:
         yield Request(
             self.collections_url.format(website=self.target_website, page=1),
@@ -98,11 +101,11 @@ class ShopifySpider(Spider):
     ) -> AsyncGenerator[Union[Dict[str, Any], Request, None], None]:
         collection_handle, current_page = response.meta["handle"], response.meta.get("page", 1)
         products = response.json()["products"]
-        if products:
-            for product in products:
-                for item in self._process_product(product, collection_handle):
-                    yield item
+        for product in products:
+            for item in self._process_product(product, collection_handle):
+                yield item
 
+        if len(products) >= 250:
             yield Request(
                 self.products_url.format(website=self.target_website, handle=collection_handle, page=current_page + 1),
                 callback=self.parse_collection,
