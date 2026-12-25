@@ -181,6 +181,7 @@ class CurlParser:
         _parser.add_argument("-k", "--insecure", action="store_true")
         _parser.add_argument("--compressed", action="store_true")  # Very common from browsers
         _parser.add_argument("-L", "--location", action="store_true")  # Redirects are followed anyway
+        _parser.add_argument("-g", "--globoff", action="store_true")  # Firefox adds it for URLs with brackets
 
         # Other flags often included but may not map directly to request args
         _parser.add_argument("-i", "--include", action="store_true")
@@ -241,6 +242,9 @@ class CurlParser:
             return shlex_quote(cls._decode_ansi_c(match.group(1)))
 
         return cls._ANSI_C_QUOTED.sub(expand, command)
+
+    # Without `--globoff`, curl reads `[]{}` in the URL as glob patterns, so a literal one is escaped as `\[`
+    _URL_GLOB_ESCAPE = re_compile(r"\\([\[\]{}])")
 
     # --- Main Parsing Logic ---
     def parse(self, curl_command: str) -> Optional[Request]:
@@ -394,7 +398,7 @@ class CurlParser:
         # --- Final Context ---
         return Request(
             method=method,
-            url=url,
+            url=url if parsed_args.globoff else self._URL_GLOB_ESCAPE.sub(r"\1", url),
             params=params,
             data=data_payload,
             json_data=json_payload,
