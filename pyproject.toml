@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "scrapling"
 # Static version instead of a dynamic version so we can get better layer caching while building docker, check the docker file to understand
-version = "0.5.4"
+version = "0.5.5"
 description = "Scrapling is an undetectable, powerful, flexible, high-performance Python framework that makes Web Scraping easy and effortless as it should be!"
 readme = {file = "README.md", content-type = "text/markdown"}
 license = {file = "LICENSE"}
@@ -67,18 +67,15 @@ dependencies = [
     "msgspec>=0.23.0",
     "tld>=0.13.2",
     "w3lib>=2.5.0",
-    "typing_extensions"
+    "typing_extensions; python_version < '3.12'",
 ]
 
 [project.optional-dependencies]
 fetchers = [
     "click>=8.3.0",
     "curl_cffi>=0.17.1",
-    "playwright>=1.64.1",
     "playwright-blocker>=1.2.0",
     "patchright>=1.64.4",
-    "browserforge>=1.2.4",
-    "apify-fingerprint-datapoints>=0.17.0",
     "anyio>=4.14.0",
     "protego>=0.7.0",
 ]

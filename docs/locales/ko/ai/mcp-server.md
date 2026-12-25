@@ -231,6 +231,29 @@ Claude Desktop에서는 서버 설정의 `env` 항목에 이 변수를 지정하
 }
 ```
 
+### Cloudflare 해결 비활성화하기 {#disabling-cloudflare-solving}
+
+브라우저 가져오기(`browser_fetch_once`, `browser_fetch`)는 기본적으로 항상 Cloudflare Turnstile/Interstitial 해결 기능을 실행합니다. 이를 끄려면 서버를 시작하기 전에 환경 변수 `SCRAPLING_SOLVER_DISABLED`(`1`, `true`, `yes` 또는 `on`)를 설정하세요.
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+Claude Desktop에서는 서버 설정의 `env` 항목에 이 변수를 지정하세요.
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### 원격 브라우저에 연결하기 {#connecting-to-remote-browsers}
 
 `browser_open`이 반드시 로컬 브라우저를 실행해야 하는 것은 아닙니다. CDP URL을 전달하면 [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/)로 이미 실행 중인 브라우저에 연결합니다. 같은 컴퓨터, 다른 호스트, 관리형 브라우저 서비스 모두 가능합니다.
@@ -476,8 +499,8 @@ MCP 서버는 `main_content_only`가 켜져 있으면 스크래핑한 내용을 
 - 한 번만 가져올 때는 `make_request`나 `browser_fetch_once`를 사용하세요. 두 도구는 리소스를 직접 정리하며, 다음 호출에 사용할 세션을 남기지 않습니다.
 - 여러 페이지를 스크래핑할 때는 `browser_open`으로 지속 브라우저 세션을 만들고, 같은 세션에서 각 페이지에 대해 `browser_fetch`를 호출하세요.
 - 일반 HTTP 요청을 여러 번 보낼 때는 `open_request_session`을 사용하고, 요청마다 `session_make_request`를 호출하세요. 브라우저 없이도 호출 사이에 쿠키, 연결, 브라우저 지문(`impersonate`)을 유지합니다.
-- 세션은 열 때 지정한 세션 설정을 유지합니다. 브라우저에서는 headless, locale, cookies, 스텔스 옵션 등이 해당하고, 요청 세션에서는 `impersonate`, `proxy`가 해당합니다. timeout, wait_selector, network_idle, solve_cloudflare 같은 요청별 옵션은 `browser_fetch`/`session_make_request`를 호출할 때마다 전달합니다. 기본값은 각 도구의 스키마에 나와 있습니다.
-- `browser_fetch`는 열려 있는 스텔스 브라우저 세션에서 Cloudflare 검증을 통과할 수 있습니다.
+- 세션은 열 때 지정한 세션 설정을 유지합니다. 브라우저에서는 headless, locale, cookies, 스텔스 옵션 등이 해당하고, 요청 세션에서는 `impersonate`, `proxy`가 해당합니다. timeout, wait_selector, network_idle 같은 요청별 옵션은 `browser_fetch`/`session_make_request`를 호출할 때마다 전달합니다. 기본값은 각 도구의 스키마에 나와 있습니다.
+- `browser_fetch`와 `browser_fetch_once`는 `SCRAPLING_SOLVER_DISABLED`가 설정되지 않은 한 Cloudflare 검증을 자동으로 해결합니다.
 - 작업이 끝나면 항상 `close_session`으로 세션을 닫아 리소스를 해제하세요.
 - `list_sessions`로 아직 활성 상태인 세션과 생성할 때 사용한 `settings`를 확인하세요. 이 정보는 AI 에이전트에 반환됩니다.
 - 세션을 여는 도구에 원하는 `session_id`를 전달하면 기본값인 임의의 16진수 대신 의미 있는 이름(예: `"search"`, `"checkout"`)을 붙일 수 있습니다. 이미 사용 중인 ID를 지정하면 오류가 발생하므로 이름 충돌을 바로 알 수 있습니다.

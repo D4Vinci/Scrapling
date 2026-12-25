@@ -102,7 +102,7 @@ class StealthySession(SyncSession, StealthySessionMixin):
             self.browser = self.playwright.chromium.launch(**self._browser_options)
         else:
             self.context = self.playwright.chromium.launch_persistent_context(
-                **(self._browser_options | self._context_options | {"user_data_dir": self._user_data_dir})
+                **(self._context_options | self._browser_options | {"user_data_dir": self._user_data_dir})
             )
 
     def _cloudflare_solver(self, page: Page, _attempts: int = 0) -> None:  # pragma: no cover
@@ -421,7 +421,7 @@ class AsyncStealthySession(AsyncSession, StealthySessionMixin):
             self.browser = await self.playwright.chromium.launch(**self._browser_options)
         else:
             self.context = await self.playwright.chromium.launch_persistent_context(
-                **(self._browser_options | self._context_options | {"user_data_dir": self._user_data_dir})
+                **(self._context_options | self._browser_options | {"user_data_dir": self._user_data_dir})
             )
 
     async def _cloudflare_solver(self, page: async_Page, _attempts: int = 0) -> None:  # pragma: no cover

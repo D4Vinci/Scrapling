@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-Um einen eigenen Chromium-kompatiblen Browser zu verwenden, setzen Sie die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` auf den absoluten Pfad zur ausführbaren Browserdatei.
+Um einen eigenen Chromium-kompatiblen Browser zu verwenden, setzen Sie die Umgebungsvariable `SCRAPLING_EXECUTABLE_PATH` auf den absoluten Pfad zur ausführbaren Browserdatei. Browser-Abrufe aktivieren die Lösung von Cloudflare-Prüfungen standardmäßig; setzen Sie `SCRAPLING_SOLVER_DISABLED=1`, um sie zu deaktivieren.
 
 ## Antwortmodell {#response-model}
 

@@ -1,14 +1,12 @@
-from unittest.mock import Mock
-
 import pytest
 
 from scrapling.engines.toolbelt.convertor import ResponseFactory
 from scrapling.engines.toolbelt.custom import StatusText, Response
 from scrapling.engines.toolbelt.navigation import construct_proxy_dict
-from browserforge.headers.generator import SUPPORTED_OPERATING_SYSTEMS
 
 from scrapling.engines.toolbelt import fingerprints
 from scrapling.engines.toolbelt.fingerprints import (
+    SUPPORTED_OPERATING_SYSTEMS,
     get_os_name,
     generate_headers,
     driven_browser_version,
@@ -231,68 +229,135 @@ class TestFingerprintFunctions:
 
     @pytest.mark.parametrize("browser_mode", [True, "chrome"])
     def test_browser_useragent_follows_the_driven_browser(self, monkeypatch, browser_mode):
-        """Test that both browser-facing User-Agents track the real driven version, not the fingerprints data"""
+        """Test that both browser-facing User-Agents and sec-ch-ua track the real driven version"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: "macos")
-        # A version far above anything the fingerprints data ships, to prove the data no longer caps it
         monkeypatch.setattr(fingerprints, "driven_browser_version", lambda *args: 999)
 
-        assert "Chrome/999.0.0.0" in generate_headers(browser_mode=browser_mode)["User-Agent"]
+        headers = generate_headers(browser_mode=browser_mode)
+        assert "Chrome/999.0.0.0" in headers["User-Agent"]
+        assert '"Google Chrome";v="999"' in headers["sec-ch-ua"]
+        assert '"Chromium";v="999"' in headers["sec-ch-ua"]
 
     def test_http_mode_useragent_is_not_rewritten(self, monkeypatch):
-        """Test that the HTTP-mode User-Agent keeps its fingerprints version since it isn't fed to a browser"""
+        """Test that the HTTP-mode User-Agent ignores driven_browser_version"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: "macos")
         monkeypatch.setattr(fingerprints, "driven_browser_version", lambda *args: 999)
-        useragent = "Mozilla/5.0 Chrome/149.0.9999.0"
-        monkeypatch.setattr(
-            fingerprints,
-            "HeaderGenerator",
-            Mock(return_value=Mock(generate=Mock(return_value={"User-Agent": useragent}))),
-        )
 
-        assert generate_headers(browser_mode=False)["User-Agent"] == useragent
+        assert "999" not in generate_headers(browser_mode=False)["User-Agent"]
 
     def test_browser_mode_useragent_falls_back_without_a_driven_version(self, monkeypatch):
-        """Test that the generated User-Agent is kept when the driven version cannot be read"""
+        """Test that browser mode falls back to MINIMUM_VERSION when the driven version cannot be read"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: "macos")
         monkeypatch.setattr(fingerprints, "driven_browser_version", lambda *args: None)
-        useragent = "Mozilla/5.0 Chrome/149.0.0.0"
-        monkeypatch.setattr(
-            fingerprints,
-            "HeaderGenerator",
-            Mock(return_value=Mock(generate=Mock(return_value={"User-Agent": useragent}))),
-        )
 
-        assert generate_headers(browser_mode=True)["User-Agent"] == useragent
+        headers = generate_headers(browser_mode=True)
+        assert f"Chrome/{fingerprints.MINIMUM_VERSION}.0.0.0" in headers["User-Agent"]
+        assert f'"Google Chrome";v="{fingerprints.MINIMUM_VERSION}"' in headers["sec-ch-ua"]
 
     def test_generate_headers_survives_unavailable_minimum(self, monkeypatch):
-        """Test that generation falls back instead of crashing when the data has nothing at or above the minimum"""
+        """Test that generation works cleanly with an arbitrary MINIMUM_VERSION"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: "macos")
+        monkeypatch.setattr(fingerprints, "driven_browser_version", lambda *args: None)
         monkeypatch.setattr(fingerprints, "MINIMUM_VERSION", 9999)
 
-        assert "Chrome/" in generate_headers(browser_mode=True)["User-Agent"]
+        assert "Chrome/9999.0.0.0" in generate_headers(browser_mode=True)["User-Agent"]
 
-    @pytest.mark.parametrize("os_name", ["linux", "macos", "windows"])
-    def test_generate_headers_desktop_os_stays_desktop(self, monkeypatch, os_name):
+    @pytest.mark.parametrize(
+        "os_name, platform",
+        [("linux", '"Linux"'), ("macos", '"macOS"'), ("windows", '"Windows"')],
+    )
+    def test_generate_headers_desktop_os_stays_desktop(self, monkeypatch, os_name, platform):
         """Test that desktop OSes never get a mobile User-Agent"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: os_name)
-        useragent = generate_headers(browser_mode=True)["User-Agent"]
+        headers = generate_headers(browser_mode=True)
+        useragent = headers["User-Agent"]
 
         assert "Android" not in useragent
         assert "Mobile" not in useragent
+        assert "iPhone" not in useragent
+        assert headers["sec-ch-ua-mobile"] == "?0"
+        assert headers["sec-ch-ua-platform"] == platform
 
-    def test_generate_headers_android_is_mobile(self, monkeypatch):
-        """Test that Android hosts get a mobile User-Agent instead of a desktop one"""
+    def test_generate_headers_android_host(self, monkeypatch):
+        """Test that Android hosts get mobile headers in HTTP mode and desktop headers in browser mode"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: "android")
 
-        for browser_mode in (False, True, "chrome"):
-            assert "Android" in generate_headers(browser_mode=browser_mode)["User-Agent"]
+        http_headers = generate_headers(browser_mode=False)
+        assert "Android" in http_headers["User-Agent"]
+        if "sec-ch-ua-mobile" in http_headers:
+            assert http_headers["sec-ch-ua-mobile"] == "?1"
+            assert http_headers["sec-ch-ua-platform"] == '"Android"'
+
+        for browser_mode in (True, "chrome"):
+            headers = generate_headers(browser_mode=browser_mode)
+            assert "Android" not in headers["User-Agent"]
+            assert "Mobile" not in headers["User-Agent"]
+            assert headers["sec-ch-ua-mobile"] == "?0"
+
+    def test_generate_headers_ios_host(self, monkeypatch):
+        """Test that iOS hosts get WebKit headers in HTTP mode and desktop headers in browser mode"""
+        monkeypatch.setattr(fingerprints, "get_os_name", lambda: "ios")
+
+        http_headers = generate_headers(browser_mode=False)
+        assert "iPhone" in http_headers["User-Agent"]
+        assert "sec-ch-ua" not in http_headers
+        assert "sec-ch-ua-mobile" not in http_headers
+
+        for browser_mode in (True, "chrome"):
+            headers = generate_headers(browser_mode=browser_mode)
+            assert "iPhone" not in headers["User-Agent"]
+            assert "Mobile" not in headers["User-Agent"]
+            assert headers["sec-ch-ua-mobile"] == "?0"
 
     def test_generate_headers_unknown_os(self, monkeypatch):
-        """Test that header generation still works when the OS can't be detected"""
+        """Test that unknown OS stays desktop in browser mode and works in HTTP mode"""
         monkeypatch.setattr(fingerprints, "get_os_name", lambda: SUPPORTED_OPERATING_SYSTEMS)
-        headers = generate_headers(browser_mode=True)
 
-        assert len(headers["User-Agent"]) > 0
+        for _ in range(10):
+            headers = generate_headers(browser_mode=True)
+            assert "Chrome/" in headers["User-Agent"]
+            assert "Android" not in headers["User-Agent"]
+            assert "Mobile" not in headers["User-Agent"]
+            assert "iPhone" not in headers["User-Agent"]
+
+        assert len(generate_headers(browser_mode=False)["User-Agent"]) > 0
+
+    @pytest.mark.parametrize("browser, roll", [("chrome", 0.1), ("firefox", 0.75), ("edge", 0.95)])
+    def test_generate_headers_browser_profiles_and_sec_fetch(self, monkeypatch, browser, roll):
+        """Test that Chrome, Firefox, and Edge profiles emit valid Sec-Fetch and language headers"""
+        monkeypatch.setattr(fingerprints, "get_os_name", lambda: "windows")
+        rolls = iter((0.1, roll))
+        monkeypatch.setattr(fingerprints, "random", lambda: next(rolls))
+
+        headers = generate_headers(browser_mode=False)
+        assert headers["Sec-Fetch-Site"] == "none"
+        assert headers["Sec-Fetch-Mode"] == "navigate"
+        assert headers["Sec-Fetch-Dest"] == "document"
+        assert headers["Sec-Fetch-User"] == "?1"
+        assert ";q=1.0" not in headers["Accept-Language"]
+
+        if browser == "firefox":
+            assert "Firefox/" in headers["User-Agent"]
+            assert "sec-ch-ua" not in headers
+            assert headers["Te"] == "trailers"
+            assert list(headers.keys())[0] == "User-Agent"
+        elif browser == "edge":
+            assert "Edg/" in headers["User-Agent"]
+            assert '"Microsoft Edge";v=' in headers["sec-ch-ua"]
+            assert list(headers.keys())[0] == "sec-ch-ua"
+        else:
+            assert "Chrome/" in headers["User-Agent"]
+            assert '"Google Chrome";v=' in headers["sec-ch-ua"]
+            assert list(headers.keys())[0] == "sec-ch-ua"
+
+    def test_generate_headers_returns_fresh_copy(self, monkeypatch):
+        """Test that mutating generated headers does not pollute cached header templates"""
+        monkeypatch.setattr(fingerprints, "get_os_name", lambda: "macos")
+        first = generate_headers(browser_mode=True)
+        first["X-Mutated"] = "1"
+        second = generate_headers(browser_mode=True)
+
+        assert "X-Mutated" not in second
 
 
 class TestResponse:
