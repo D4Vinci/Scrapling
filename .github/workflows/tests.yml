@@ -78,7 +78,7 @@ jobs:
     - name: Install all browsers dependencies
       run: |
         python3 -m pip install --upgrade pip
-        python3 -m pip install playwright==1.64.1 patchright==1.64.4
+        python3 -m pip install patchright==1.64.4
 
     - name: Get Patchright version
       id: patchright-version

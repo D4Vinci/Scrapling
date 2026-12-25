@@ -22,7 +22,7 @@ server = ScraplingMCPServer()
 server.serve(http=False, host="127.0.0.1", port=8000)
 ```
 
-لاستخدام متصفح مخصص متوافق مع Chromium، اضبط متغير البيئة `SCRAPLING_EXECUTABLE_PATH` على المسار المطلق لملف تشغيل المتصفح.
+لاستخدام متصفح مخصص متوافق مع Chromium، اضبط متغير البيئة `SCRAPLING_EXECUTABLE_PATH` على المسار المطلق لملف تشغيل المتصفح. تُفعّل أدوات جلب المتصفح حل تحديات Cloudflare افتراضيًا؛ اضبط `SCRAPLING_SOLVER_DISABLED=1` لتعطيله.
 
 ## نموذج الاستجابة {#response-model}
 

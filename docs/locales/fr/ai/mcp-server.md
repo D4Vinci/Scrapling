@@ -237,6 +237,29 @@ Dans Claude Desktop, définissez la variable dans la section `env` de la configu
 }
 ```
 
+### Désactiver la résolution Cloudflare {#disabling-cloudflare-solving}
+
+Les récupérations par navigateur (`browser_fetch_once` et `browser_fetch`) activent toujours par défaut la résolution des défis Cloudflare Turnstile/Interstitial. Définissez la variable d’environnement `SCRAPLING_SOLVER_DISABLED` (`1`, `true`, `yes` ou `on`) avant de démarrer le serveur si vous souhaitez la désactiver :
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+Dans Claude Desktop, définissez la variable dans la section `env` de la configuration du serveur.
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### Se connecter à des navigateurs distants {#connecting-to-remote-browsers}
 
 `browser_open` n’a pas besoin de lancer un navigateur local. Passez une URL CDP pour vous connecter à un navigateur déjà ouvert avec le [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/). Il peut se trouver sur le même ordinateur, sur un autre ou chez un fournisseur de navigateurs gérés :
@@ -489,8 +512,8 @@ Cette protection s’applique automatiquement à l’extraction HTML, Markdown e
 - Utilisez `make_request` ou `browser_fetch_once` pour une récupération indépendante. Ces outils ferment leurs propres ressources et ne laissent pas de session pour les appels suivants.
 - Utilisez `browser_open` pour créer une session persistante lorsque vous travaillez sur plusieurs pages. Appelez ensuite `browser_fetch` pour chaque page dans cette session.
 - Pour plusieurs requêtes HTTP sans navigateur, utilisez `open_request_session`, puis `session_make_request` pour chacune. La session conserve les cookies, les connexions et l’empreinte du navigateur (`impersonate`) entre les appels.
-- Les sessions gardent la configuration définie à leur ouverture : headless, locale, cookies et options de discrétion pour les navigateurs ; `impersonate` et `proxy` pour les sessions HTTP. Les options propres à une requête, comme timeout, wait_selector, network_idle et solve_cloudflare, sont passées à `browser_fetch`/`session_make_request` à chaque appel. Leurs valeurs par défaut figurent dans les schémas des outils.
-- `browser_fetch` peut résoudre les défis Cloudflare dans la session ouverte de navigateur Stealthy.
+- Les sessions gardent la configuration définie à leur ouverture : headless, locale, cookies et options de discrétion pour les navigateurs ; `impersonate` et `proxy` pour les sessions HTTP. Les options propres à une requête, comme timeout, wait_selector et network_idle, sont passées à `browser_fetch`/`session_make_request` à chaque appel. Leurs valeurs par défaut figurent dans les schémas des outils.
+- `browser_fetch` et `browser_fetch_once` résolvent automatiquement les défis Cloudflare, sauf si `SCRAPLING_SOLVER_DISABLED` est défini.
 - Fermez toujours les sessions avec `close_session` à la fin pour libérer les ressources.
 - Utilisez `list_sessions` pour vérifier quelles sessions restent actives et consulter le `settings` utilisé à leur création. Il est renvoyé à l’agent IA.
 - Passez votre propre `session_id` aux outils d’ouverture pour donner des noms clairs aux sessions, comme `"search"` ou `"checkout"`, plutôt que la valeur hexadécimale aléatoire. Les outils lèvent une erreur si l’identifiant est déjà utilisé, pour que vous détectiez le conflit dès le départ.

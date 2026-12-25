@@ -138,12 +138,12 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank" title="Web access for everyone">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/string.png" width="240" height="100">
+      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
+        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
       </a>
     </td>
     <td>
-    <a href="https://usestring.ai/?utm_source=github-sponsor&utm_campaign=scrapling" target="_blank">String</a>: веб-поиск и загрузка страниц для ИИ-агентов. Успешность 99,8% на 100 сайтах с защитой от ботов, первое место среди 17 API в собственном сравнительном тесте String.
+    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Масштабный веб-скрапинг означает множество CAPTCHA. Resolvr решает reCAPTCHA и проверки Cloudflare на реальных устройствах через единый API. Бесплатный доступ к бета-версии уже открыт.
     </td>
   </tr>
   <tr>
@@ -178,16 +178,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://resolvr.com/?ref=scrapling" target="_blank" title="Captcha and Browser challenges, solved on real devices loading the page.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/resolvr.jpg">
-      </a>
-    </td>
-    <td>
-    <a href="https://resolvr.com/?ref=scrapling" target="_blank">Resolvr</a>: Масштабный веб-скрапинг означает множество CAPTCHA. Resolvr решает reCAPTCHA и проверки Cloudflare на реальных устройствах через единый API. Бесплатный доступ к бета-версии уже открыт.
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
       </a>
@@ -212,10 +202,6 @@ result.items.to_json("quotes.json")
 # Спонсоры
 
 <!-- sponsors -->
-
-<a href="https://cloro.dev/?utm_source=referral&utm_medium=scrapling" target="_blank" title="The search API for the AI era"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/cloro.jpg"></a>
-
-<br/>
 
 <a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
 <a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>

@@ -231,6 +231,29 @@ SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 }
 ```
 
+### Отключение обхода Cloudflare {#disabling-cloudflare-solving}
+
+Запросы через браузер (`browser_fetch_once` и `browser_fetch`) по умолчанию всегда запускают решение проверок Cloudflare Turnstile/Interstitial. Чтобы отключить его, перед запуском сервера задайте переменную окружения `SCRAPLING_SOLVER_DISABLED` (`1`, `true`, `yes` или `on`):
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+В Claude Desktop задайте эту переменную в разделе `env` настроек сервера.
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### Подключение к удалённому браузеру {#connecting-to-remote-browsers}
 
 `browser_open` не обязательно запускает браузер локально. Передайте CDP URL, чтобы подключиться к уже работающему браузеру через [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/). Он может находиться на той же машине, другом сервере или в управляемом браузерном сервисе:
@@ -477,8 +500,8 @@ scrapling-mcp --http --allowed-host 'your-server.example.com:8000'
 - Для разовой загрузки используйте `make_request` или `browser_fetch_once`. Они закрывают свои ресурсы и не оставляют сессию для следующих вызовов.
 - Для нескольких страниц создайте постоянную сессию браузера через `browser_open`, затем вызывайте `browser_fetch` для каждой страницы в этой сессии.
 - Для нескольких обычных HTTP-запросов используйте `open_request_session` и вызывайте `session_make_request` для каждого запроса. Без браузера между вызовами сохраняются Cookie, соединения и отпечаток браузера (`impersonate`).
-- Сессия хранит настройки, заданные при открытии: headless, locale, cookies, переключатели скрытности и другие для браузера; `impersonate` и `proxy` для HTTP-сессий. Параметры отдельных запросов, такие как timeout, wait_selector, network_idle и solve_cloudflare, передаются в `browser_fetch`/`session_make_request` при каждом вызове. Их значения по умолчанию указаны в схемах инструментов.
-- `browser_fetch` может решать проверки Cloudflare в открытой сессии скрытного браузера.
+- Сессия хранит настройки, заданные при открытии: headless, locale, cookies, переключатели скрытности и другие для браузера; `impersonate` и `proxy` для HTTP-сессий. Параметры отдельных запросов, такие как timeout, wait_selector и network_idle, передаются в `browser_fetch`/`session_make_request` при каждом вызове. Их значения по умолчанию указаны в схемах инструментов.
+- `browser_fetch` и `browser_fetch_once` автоматически решают проверки Cloudflare, если не задана переменная `SCRAPLING_SOLVER_DISABLED`.
 - Всегда закрывайте сессии через `close_session` после работы, чтобы освободить ресурсы.
 - Через `list_sessions` можно проверить активные сессии и `settings`, с которыми они созданы. Эти сведения возвращаются ИИ-агенту.
 - Передайте свой `session_id` инструментам открытия сессии, чтобы использовать понятные имена вроде `"search"` или `"checkout"` вместо случайного шестнадцатеричного значения. Если ID уже занят, инструмент выдаст ошибку, поэтому конфликт можно обнаружить сразу.

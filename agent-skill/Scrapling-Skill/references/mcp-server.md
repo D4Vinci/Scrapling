@@ -219,6 +219,29 @@ In Claude Desktop, set the variable in the server's `env` section.
 }
 ```
 
+### Disabling Cloudflare Solving
+
+Browser fetches (`browser_fetch_once` and `browser_fetch`) always run the Cloudflare Turnstile/Interstitial solver by default. Set the `SCRAPLING_SOLVER_DISABLED` environment variable (`1`, `true`, `yes`, or `on`) before starting the server if you want to disable it:
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+In Claude Desktop, set the variable in the server's `env` section.
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### Connecting to Remote Browsers
 
 `browser_open` doesn't have to launch a browser locally. Pass a CDP url and it will connect to an already-running browser through the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/), whether that browser is on the same machine, another host, or a managed browser provider:
@@ -453,8 +476,8 @@ This protection runs automatically for HTML, Markdown, and text extraction. Keep
 - Use `make_request` or `browser_fetch_once` for a standalone fetch; they close their own resources and do not leave a session for later calls
 - Use `browser_open` to create a persistent browser session when scraping multiple pages, then call `browser_fetch` for each page through that session
 - For multiple plain HTTP requests, use `open_request_session` instead and call `session_make_request` per request; it keeps cookies, connections, and the browser fingerprint (`impersonate`) across calls without a browser
-- Sessions hold the session-level configuration set when opened (headless, locale, cookies, stealth toggles, etc. for browsers; `impersonate` and `proxy` for requests sessions); the per-request options (timeout, wait_selector, network_idle, solve_cloudflare, etc.) are passed to `browser_fetch`/`session_make_request` on each call, with their defaults shown in the tool schemas
-- `browser_fetch` can solve Cloudflare challenges through the open stealthy browser session
+- Sessions hold the session-level configuration set when opened (headless, locale, cookies, stealth toggles, etc. for browsers; `impersonate` and `proxy` for requests sessions); the per-request options (timeout, wait_selector, network_idle, etc.) are passed to `browser_fetch`/`session_make_request` on each call, with their defaults shown in the tool schemas
+- `browser_fetch` and `browser_fetch_once` solve Cloudflare challenges automatically unless `SCRAPLING_SOLVER_DISABLED` is set
 - Always close sessions with `close_session` when done to free resources
 - Use `list_sessions` to check which sessions are still active and see the `settings` each was created with (returned for the AI agent)
 - Pass a custom `session_id` to the open tools to give sessions meaningful names (e.g. `"search"`, `"checkout"`) instead of the random hex default. They raise if the chosen ID is already in use, so you can detect collisions up front

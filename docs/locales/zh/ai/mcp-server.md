@@ -237,6 +237,29 @@ SCRAPLING_EXECUTABLE_PATH="/path/to/chromium" scrapling-mcp
 }
 ```
 
+### 禁用 Cloudflare 验证求解 {#disabling-cloudflare-solving}
+
+浏览器抓取（`browser_fetch_once` 和 `browser_fetch`）默认始终启用 Cloudflare Turnstile/Interstitial 验证求解。如需禁用，请在启动服务器前设置环境变量 `SCRAPLING_SOLVER_DISABLED`（`1`、`true`、`yes` 或 `on`）：
+
+```bash
+SCRAPLING_SOLVER_DISABLED=1 scrapling-mcp
+```
+
+在 Claude Desktop 中，请在服务器配置的 `env` 中设置此变量。
+
+```json
+{
+  "mcpServers": {
+    "ScraplingServer": {
+      "command": "/Users/<MyUsername>/.venv/bin/scrapling-mcp",
+      "env": {
+        "SCRAPLING_SOLVER_DISABLED": "1"
+      }
+    }
+  }
+}
+```
+
 ### 连接远程浏览器 {#connecting-to-remote-browsers}
 
 `browser_open` 不一定要启动本地浏览器。传入 CDP URL 后，它会通过 [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) 连接到已运行的浏览器。浏览器可以在同一台机器、其他主机或托管浏览器服务中运行：
@@ -483,8 +506,8 @@ scrapling-mcp --http --allowed-host 'your-server.example.com:8000'
 - 单次获取页面时，使用 `make_request` 或 `browser_fetch_once`；它们会关闭各自的资源，不会留下供后续调用使用的会话
 - 抓取多个页面时，使用 `browser_open` 创建持久浏览器会话，再通过该会话为每个页面调用 `browser_fetch`
 - 发送多个普通 HTTP 请求时，改用 `open_request_session`，并为每个请求调用 `session_make_request`；它会在调用之间保留 Cookie、连接和浏览器指纹（`impersonate`），无需启动浏览器
-- 会话会保留创建时的会话级配置，浏览器会话包括 headless、locale、cookies、隐身功能开关等，HTTP 请求会话包括 `impersonate` 和 `proxy`。每次调用时，通过 `browser_fetch`/`session_make_request` 传入请求级选项，如 timeout、wait_selector、network_idle、solve_cloudflare 等；默认值见工具的 schema
-- `browser_fetch` 可以通过已打开的隐身浏览器会话处理 Cloudflare 验证
+- 会话会保留创建时的会话级配置，浏览器会话包括 headless、locale、cookies、隐身功能开关等，HTTP 请求会话包括 `impersonate` 和 `proxy`。每次调用时，通过 `browser_fetch`/`session_make_request` 传入请求级选项，如 timeout、wait_selector、network_idle 等；默认值见工具的 schema
+- `browser_fetch` 和 `browser_fetch_once` 会自动处理 Cloudflare 验证，除非设置了 `SCRAPLING_SOLVER_DISABLED`
 - 使用完毕后，务必调用 `close_session` 关闭会话并释放资源
 - 使用 `list_sessions` 查看仍在运行的会话，以及各会话创建时使用的 `settings`（返回给 AI 智能体）
 - 调用创建会话的工具时，可以传入自定义 `session_id`，用有意义的名称（如 `"search"`、`"checkout"`）代替默认的随机十六进制值。如果所选 ID 已被使用，工具会抛出异常，便于及时发现冲突
