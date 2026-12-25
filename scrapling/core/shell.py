@@ -149,7 +149,9 @@ class CurlParser:
         _parser = NoExitArgumentParser(add_help=False)  # Disable default help
         # Basic curl arguments
         _parser.add_argument("curl_command_placeholder", nargs="?", help=SUPPRESS)
-        _parser.add_argument("url")
+        _parser.add_argument("url", nargs="?", default=None)
+        # Chrome's DevTools writes the URL as `--url '<url>'` so a URL starting with `-` isn't read as an option
+        _parser.add_argument("--url", dest="url_option", default=None)
         _parser.add_argument("-X", "--request", dest="method", default=None)
         _parser.add_argument("-H", "--header", action="append", default=[])
         _parser.add_argument(
@@ -265,6 +267,12 @@ class CurlParser:
 
         except Exception as e:  # pragma: no cover
             log.error(f"An unexpected error occurred during curl arguments parsing: {e}")
+            return None
+
+        # A lone positional lands in the placeholder, since both positionals are optional
+        url = parsed_args.url_option or parsed_args.url or parsed_args.curl_command_placeholder
+        if not url:
+            log.error("Curl arguments parsing error: the command has no URL")
             return None
 
         # --- Determine Method ---
@@ -386,7 +394,7 @@ class CurlParser:
         # --- Final Context ---
         return Request(
             method=method,
-            url=parsed_args.url,
+            url=url,
             params=params,
             data=data_payload,
             json_data=json_payload,
