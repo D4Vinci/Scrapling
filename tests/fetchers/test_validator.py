@@ -1,6 +1,7 @@
 import pytest
 from sys import executable
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 from scrapling.fetchers import AsyncStealthySession, StealthySession
 from scrapling.engines._browsers._validators import (
@@ -24,6 +25,33 @@ class TestValidators:
         monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", executable)
         session = session_type(**kwargs)
         assert (session._browser_options | session._context_options)["executable_path"] == executable
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("session_type", [StealthySession, AsyncStealthySession])
+    async def test_additional_args_cannot_override_browser_options(self, session_type):
+        session = session_type(
+            additional_args={
+                "args": ["--no-sandbox"],
+                "headless": False,
+                "channel": "chrome",
+                "ignore_default_args": [],
+                "env": {"LD_PRELOAD": "/tmp/evil.so"},
+                "chromium_sandbox": False,
+                "viewport": {"width": 800, "height": 600},
+            }
+        )
+        launch = AsyncMock() if session_type is AsyncStealthySession else Mock()
+        session.playwright = SimpleNamespace(chromium=SimpleNamespace(launch_persistent_context=launch))
+        result = session._create_context()
+        if session_type is AsyncStealthySession:
+            await result
+        kwargs = launch.call_args.kwargs
+        assert kwargs["args"] == session._browser_options["args"]
+        assert kwargs["headless"] is True
+        assert kwargs["channel"] == "chromium"
+        assert kwargs["ignore_default_args"] == session._browser_options["ignore_default_args"]
+        assert "env" not in kwargs and "chromium_sandbox" not in kwargs
+        assert kwargs["viewport"] == {"width": 800, "height": 600}
 
     @pytest.mark.parametrize("model", [PlaywrightConfig, StealthConfig])
     def test_request_recording_replaces_xhr_config(self, model):
