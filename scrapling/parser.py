@@ -11,8 +11,10 @@ from cssselect import SelectorError, SelectorSyntaxError, parse as split_selecto
 from lxml.etree import (
     XPath,
     tostring,
+    ErrorTypes,
     fromstring,
     XPathError,
+    ErrorLevels,
     XPathEvalError,
     _ElementUnicodeResult,
 )
@@ -53,6 +55,15 @@ __DEFAULT_DB_FILE__ = str(Path(__file__).parent / "elements_storage.db")
 _whitelisted = {
     "class_": "class",
     "for_": "for",
+}
+# Python codec name -> a superset codec, as the web uses these labels for more than the charset they name
+# (https://encoding.spec.whatwg.org/#names-and-labels)
+_superset_codecs = {
+    "gb2312": "gb18030",
+    "gbk": "gb18030",
+    "euc_kr": "cp949",
+    "shift_jis": "cp932",
+    "big5": "big5hkscs",
 }
 _T = TypeVar("_T")
 
@@ -176,6 +187,27 @@ class Selector(SelectorsGeneration):
                 else:
                     raise
             parsed_root = fromstring(body or "<html/>", parser=parser, base_url=url or "")
+            if (
+                isinstance(content, bytes)
+                and self.encoding
+                and any(
+                    error.type == ErrorTypes.ERR_INVALID_ENCODING and error.level == ErrorLevels.FATAL
+                    for error in parser.error_log
+                )
+            ):
+                # libxml2 stops at the first byte the charset can't decode and drops the rest of the document without
+                # raising, so only then the body is decoded here instead, where a bad byte costs one character.
+                try:
+                    codec = lookup_encoding(self.encoding).name
+                    superset = _superset_codecs.get(codec)
+                    decoded = content.decode(superset or codec, errors="replace").replace("\x00", "")
+                except LookupError:
+                    pass  # A charset libxml2 knows but Python doesn't, keep what libxml2 could read
+                else:
+                    parser = HTMLParser(**{**_parser_kwargs, "encoding": "utf-8"})
+                    parsed_root = fromstring(decoded.encode("utf-8") or "<html/>", parser=parser, base_url=url or "")
+                    if superset:
+                        self.encoding = superset
             if parsed_root is None:
                 parsed_root = fromstring("<html/>", parser=parser, base_url=url or "")
             self._root = cast(HtmlElement, parsed_root)
