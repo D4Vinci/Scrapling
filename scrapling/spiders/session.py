@@ -3,6 +3,7 @@ from asyncio import Lock
 from scrapling.spiders.request import Request
 from scrapling.engines.static import _ASyncSessionLogic
 from scrapling.engines.toolbelt.convertor import Response
+from scrapling.core.utils import log
 from scrapling.core._types import Set, cast, SUPPORTED_HTTP_METHODS
 from scrapling.fetchers import AsyncStealthySession, FetcherSession
 
@@ -17,6 +18,7 @@ class SessionManager:
         self._default_session_id: str | None = None
         self._started: bool = False
         self._lazy_sessions: Set[str] = set()
+        self._entered_sessions: Set[str] = set()
         self._lazy_lock = Lock()
 
     def add(self, session_id: str, session: Session, *, default: bool = False, lazy: bool = False) -> "SessionManager":
@@ -58,6 +60,7 @@ class SessionManager:
         session = self._sessions.pop(session_id)
         if session_id in self._lazy_sessions:
             self._lazy_sessions.remove(session_id)
+        self._entered_sessions.discard(session_id)
 
         if session and self._default_session_id == session_id:
             self._default_session_id = next(iter(self._sessions), None)
@@ -85,20 +88,44 @@ class SessionManager:
         if self._started:
             return
 
-        for sid, session in self._sessions.items():
-            if sid not in self._lazy_sessions and not session._is_alive:
-                await session.__aenter__()
+        started: list[tuple[str, Session]] = []
+        try:
+            for sid, session in self._sessions.items():
+                if sid not in self._lazy_sessions and not session._is_alive:
+                    await session.__aenter__()
+                    self._entered_sessions.add(sid)
+                    started.append((sid, session))
+        except BaseException:
+            for sid, session in reversed(started):
+                self._entered_sessions.discard(sid)
+                try:
+                    _ = await session.__aexit__(None, None, None)
+                except Exception as cleanup_exc:
+                    log.error(f"Failed to roll back session after start error: {cleanup_exc}")
+            raise
 
         self._started = True
 
     async def close(self) -> None:
         """Close all registered sessions."""
-        for sid, session in self._sessions.items():
-            if sid in self._lazy_sessions and not session._is_alive:
-                continue
-            _ = await session.__aexit__(None, None, None)
+        first_error: Exception | None = None
+        try:
+            for sid, session in self._sessions.items():
+                if not session._is_alive and sid not in self._entered_sessions:
+                    continue
+                self._entered_sessions.discard(sid)
+                try:
+                    _ = await session.__aexit__(None, None, None)
+                except Exception as exc:
+                    if first_error is None:
+                        first_error = exc
+                    else:
+                        log.error(f"Failed to close session: {exc}")
+        finally:
+            self._started = False
 
-        self._started = False
+        if first_error is not None:
+            raise first_error
 
     async def fetch(self, request: Request) -> Response:
         sid = request.sid if request.sid else self.default_session_id
@@ -109,6 +136,7 @@ class SessionManager:
                 async with self._lazy_lock:
                     if not session._is_alive:
                         await session.__aenter__()
+                        self._entered_sessions.add(sid)
 
             if isinstance(session, FetcherSession):
                 client = session._client

@@ -285,6 +285,87 @@ class TestSessionManagerIntegration:
         assert all(not s._is_alive for s in sessions)
         assert manager._started is False
 
+    @pytest.mark.asyncio
+    async def test_start_rolls_back_started_sessions_on_failure(self):
+        """If starting a later session fails, sessions started in that call are rolled back."""
+        pre_started = MockSession("pre")
+        pre_started._is_alive = True
+
+        s1 = MockSession("s1")
+        s2 = MockSession("s2")
+        s3 = MockSession("s3")
+
+        async def fail_enter():
+            raise RuntimeError("boom")
+
+        s2.__aenter__ = fail_enter  # type: ignore[method-assign]
+
+        manager = SessionManager()
+        manager.add("pre", pre_started).add("s1", s1).add("s2", s2).add("s3", s3)
+
+        with pytest.raises(RuntimeError, match="boom"):
+            await manager.start()
+
+        assert pre_started._is_alive is True
+        assert pre_started._closed is False
+        assert s1._is_alive is False
+        assert s1._closed is True
+        assert s3._started is False
+        assert s3._is_alive is False
+        assert manager._started is False
+
+    @pytest.mark.asyncio
+    async def test_close_closes_all_sessions_when_one_raises(self):
+        """An error closing one session does not prevent remaining sessions from closing."""
+        s1 = MockSession("s1")
+        s2 = MockSession("s2")
+        s3 = MockSession("s3")
+
+        async def fail_exit(*args):
+            raise RuntimeError("close failed")
+
+        s1.__aexit__ = fail_exit  # type: ignore[method-assign]
+
+        manager = SessionManager()
+        manager.add("s1", s1).add("s2", s2).add("s3", s3)
+        await manager.start()
+
+        with pytest.raises(RuntimeError, match="close failed"):
+            await manager.close()
+
+        assert s2._is_alive is False
+        assert s2._closed is True
+        assert s3._is_alive is False
+        assert s3._closed is True
+        assert manager._started is False
+
+    @pytest.mark.asyncio
+    async def test_close_skips_unstarted_and_already_closed_non_lazy_sessions(self):
+        """close() does not call __aexit__ on non-lazy sessions that are not alive."""
+        s1 = MockSession("s1")
+        exit_calls = 0
+        original_exit = s1.__aexit__
+
+        async def tracked_exit(*args):
+            nonlocal exit_calls
+            exit_calls += 1
+            return await original_exit(*args)
+
+        s1.__aexit__ = tracked_exit  # type: ignore[method-assign]
+
+        manager = SessionManager()
+        manager.add("s1", s1)
+
+        await manager.close()
+        assert exit_calls == 0
+
+        await manager.start()
+        await manager.close()
+        assert exit_calls == 1
+
+        await manager.close()
+        assert exit_calls == 1
+
 
 class TestSessionManagerFetch:
     """Test SessionManager fetch behavior."""
