@@ -179,6 +179,25 @@ class TestAdvancedSelectors:
         assert link.urljoin(target) == expected
         assert page.url == link.url == url
 
+    @pytest.mark.parametrize("query", ["a::attr(href)", "a::text", "p::text"])
+    def test_urljoin_uses_document_base_for_string_results(self, query: str) -> None:
+        """Links extracted as attributes, text or tail text still belong to the document."""
+        url = "https://docs.test/intro/index.html"
+        page = Selector(
+            '<head><base href="../manual/"></head>'
+            '<body><a href="guide.pdf">guide.pdf</a><p><b>Download:</b>guide.pdf</p></body>',
+            url=url,
+        )
+        target = page.css(query)[0]
+        assert target.urljoin(target.get()) == "https://docs.test/manual/guide.pdf"
+        assert target.url == url
+
+    def test_urljoin_attribute_without_base(self) -> None:
+        """Without a base element, relative attribute values use the page URL."""
+        page = Selector('<a href="guide.pdf">Download</a>', url="https://docs.test/intro/index.html")
+        target = page.xpath("//a/@href")[0]
+        assert target.urljoin(target.get()) == "https://docs.test/intro/guide.pdf"
+
     def test_find_operations_edge_cases(self, complex_html):
         """Test edge cases in find operations"""
         page = Selector(complex_html)
