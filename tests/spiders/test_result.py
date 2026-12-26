@@ -202,6 +202,8 @@ class TestItemList:
             "ª",
             "xº",
             "café price",
+        ]
+        roundtrip_keys = [
             "price_💰",
             "😀emoji",
             "brand™",
@@ -211,7 +213,7 @@ class TestItemList:
             "x⁴",
         ]
         preserved_keys = ["面积", "café", "السعر", "normal_key"]
-        item_data = {key: f"val_{i}" for i, key in enumerate(sanitized_keys + preserved_keys)}
+        item_data = {key: f"val_{i}" for i, key in enumerate(sanitized_keys + roundtrip_keys + preserved_keys)}
 
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "unicode.xml"
@@ -225,6 +227,8 @@ class TestItemList:
             for key in sanitized_keys:
                 assert by_original[key].get("name") == key
                 assert by_original[key].tag != key
+            for key in roundtrip_keys:
+                assert by_original[key].text == item_data[key]
             for key in preserved_keys:
                 assert by_original[key].tag == key
                 assert by_original[key].get("name") is None
