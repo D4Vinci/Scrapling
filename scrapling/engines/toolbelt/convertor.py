@@ -447,7 +447,9 @@ class ResponseFactory:
                 "status": response.status_code,
                 "reason": response.reason,
                 "encoding": response.encoding or "utf-8",
-                "cookies": dict(response.cookies),
+                "cookies": response.cookies.get_dict()
+                if hasattr(response.cookies, "get_dict")
+                else dict(response.cookies),
                 "headers": dict(response.headers),
                 "request_headers": dict(response.request.headers) if response.request else {},
                 "method": response.request.method if response.request else "GET",
