@@ -299,6 +299,16 @@ class TestConvertor:
         Convertor.write_content_to_file(page, str(txt_file))
         assert txt_file.exists()
 
+    @pytest.mark.parametrize("extension", ["md", "html", "txt"])
+    def test_write_creates_missing_parent_directories(self, sample_html, extension, tmp_path):
+        """Test that the output file's missing parent directories are created"""
+        page = Selector(sample_html)
+
+        out_file = tmp_path / "new" / "nested" / f"output.{extension}"
+        Convertor.write_content_to_file(page, str(out_file))
+
+        assert out_file.is_file()
+
     @pytest.mark.parametrize("encoding", ["iso-8859-1", "windows-1252"])
     @pytest.mark.parametrize("extension", ["md", "txt"])
     def test_write_text_outputs_as_utf8(self, encoding, extension, tmp_path):
