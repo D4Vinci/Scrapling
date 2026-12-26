@@ -10,7 +10,7 @@ from w3lib.url import canonicalize_url
 
 from scrapling.engines.static import _validate_request_body
 from scrapling.engines.toolbelt.custom import Response
-from scrapling.core._types import Any, AsyncGenerator, Callable, Dict, Optional, Union, Tuple, TYPE_CHECKING
+from scrapling.core._types import Any, AsyncGenerator, Callable, Dict, Mapping, Optional, Union, Tuple, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from scrapling.spiders.spider import Spider
@@ -23,6 +23,14 @@ def _convert_to_bytes(value: str | bytes) -> bytes:
         raise TypeError(f"Can't convert {type(value).__name__} to bytes")
 
     return value.encode(encoding="utf-8", errors="ignore")
+
+
+def _normalize_headers(headers: Mapping[Any, Any]) -> Dict[str, str]:
+    """Normalize header names (lowercased) and values to hex strings."""
+    processed_headers: Dict[str, str] = {}
+    for key, value in headers.items():
+        processed_headers[_convert_to_bytes(key.lower()).hex()] = _convert_to_bytes(value).hex()
+    return processed_headers
 
 
 def _stable_value_repr(value: Any) -> str:
@@ -121,12 +129,12 @@ class Request:
             data["kwargs"] = tuple(sorted(filtered_kwargs.items()))
 
         if include_headers:
-            headers = self._session_kwargs.get("headers") or self._session_kwargs.get("extra_headers") or {}
-            processed_headers = {}
-            # Some header normalization
-            for key, value in headers.items():
-                processed_headers[_convert_to_bytes(key.lower()).hex()] = _convert_to_bytes(value).hex()
-            data["headers"] = tuple(sorted(processed_headers.items()))
+            headers = _normalize_headers(self._session_kwargs.get("headers") or {})
+            extra_headers = _normalize_headers(self._session_kwargs.get("extra_headers") or {})
+
+            data["headers"] = tuple(sorted((headers or extra_headers).items()))
+            if headers and extra_headers and headers != extra_headers:
+                data["extra_headers"] = tuple(sorted(extra_headers.items()))
 
         fp = hashlib.sha1(dumps(data, sort_keys=True), usedforsecurity=False).digest()
         self._fp = fp
