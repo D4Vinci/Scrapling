@@ -229,6 +229,72 @@ class TestItemList:
                 assert by_original[key].tag == key
                 assert by_original[key].get("name") is None
 
+    def test_to_xml_drops_characters_only_new_expats_accept(self):
+        """Expat 2.11+ (XML 1.0 5th Edition) accepts name characters such as the
+        trademark sign, subscripts and most emoji that older Expats reject, so
+        tags built from them would only be readable on the newest Python builds.
+        The sanitizer must keep rewriting them on every build."""
+        items = ItemList([{"price_💰": 10, "brand™": "x", "H₂O": "y", "temp_℃": 4}])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "divergent.xml"
+            items.to_xml(path)
+
+            item = _read_xml(path)[0]
+            tags = {child.get("name", child.tag): child.tag for child in item}
+            assert tags["price_💰"] == "price__"
+            assert tags["brand™"] == "brand_"
+            assert tags["H₂O"] == "H_O"
+            assert tags["temp_℃"] == "temp__"
+            # Whatever the installed Expat accepts, every written tag character
+            # must stay in the ASCII set every XML parser reads.
+            for child in item:
+                assert all(ch.isascii() and (ch.isalnum() or ch in "._-") for ch in child.tag)
+
+    def test_xml_name_chars_come_from_the_fixed_table_not_the_installed_expat(self):
+        """Name-character decisions must not depend on whichever Expat the
+        running Python ships."""
+        from scrapling.spiders.result import _is_xml_name_char
+
+        # Accepted by XML 1.0 5th-Edition Expats but not by the classic tables:
+        for ch in "\u2122\u2082\u2103\u2074\u00AA\u00BA\U0001F4B0":
+            assert not _is_xml_name_char(ch)
+            assert not _is_xml_name_char(ch, start=True)
+        # Classic name characters keep working:
+        assert _is_xml_name_char("a")
+        assert _is_xml_name_char("_", start=True)
+        assert _is_xml_name_char("0")
+        assert not _is_xml_name_char(":")
+        assert not _is_xml_name_char("-", start=True)
+
+    def test_to_xml_output_stays_readable_even_if_the_probed_expat_accepts_more(self, monkeypatch):
+        """Simulate a Python build whose Expat accepts the 5th-Edition name
+        characters: `to_xml()` must still write tags that older Expats can read."""
+        from types import SimpleNamespace
+
+        import scrapling.spiders.result as result_module
+
+        def permissive_expat(xml_text):
+            # Stands in for an Expat that accepts any element name.
+            return SimpleNamespace(tag=xml_text[1:-3])
+
+        monkeypatch.setattr(result_module, "xml_fromstring", permissive_expat, raising=False)
+        # The probe helper is lru_cached; drop warm entries from earlier tests so
+        # this test actually exercises the (simulated) installed Expat.
+        result_module._is_xml_name_char.cache_clear()
+
+        items = ItemList([{"price_💰": 10, "brand™": "x"}])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "simulated_new_expat.xml"
+            items.to_xml(path)
+            # Drop entries the simulated probe just poisoned so later tests in
+            # this process keep seeing the fixed-table behavior.
+            result_module._is_xml_name_char.cache_clear()
+
+            item = _read_xml(path)[0]
+            tags = {child.get("name", child.tag): child.tag for child in item}
+            assert tags == {"price_💰": "price__", "brand™": "brand_"}
+
     def test_to_xml_strips_characters_that_xml_forbids(self):
         """Control characters in scraped text would produce a file no parser can read"""
         items = ItemList()

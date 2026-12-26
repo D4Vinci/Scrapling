@@ -3,12 +3,10 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from dataclasses import dataclass, field
-from xml.etree.ElementTree import (  # nosec B405 - we only serialize items and validate single tag chars
+from xml.etree.ElementTree import (  # nosec B405 - we only serialize items
     Element,
     ElementTree,
-    ParseError,
     SubElement,
-    fromstring as xml_fromstring,
     indent as indent_tree,
 )
 
@@ -16,6 +14,7 @@ from scrapling.core._json import dumps
 
 from scrapling.core.utils import log
 from scrapling.core._types import Any, Iterable, Iterator, Dict, List, Optional, Tuple, Union
+from scrapling.spiders._xml_name_tables import CLASSIC_NAME_CHAR_RANGES, CLASSIC_NAME_START_RANGES
 
 # Anything outside these ranges can't be represented in XML, and scraped pages are full of control characters
 _XML_FORBIDDEN_CHARS = re.compile(r"[^\x09\x0a\x0d\x20-퟿-�\U00010000-\U0010ffff]")
@@ -33,13 +32,19 @@ def _stringify(value: Any) -> str:
 
 @lru_cache(maxsize=1024)
 def _is_xml_name_char(ch: str, start: bool = False) -> bool:
+    """Decide XML name characters against a fixed classic table.
+
+    Probing the installed Expat instead would make `to_xml()` output depend on
+    the Python build: Expat 2.11.0 moved to the XML 1.0 5th-Edition name
+    tables, so characters like subscripts, (TM) or most emoji would pass there
+    and end up verbatim in written tags, which older Expats reject on read.
+    The classic table below is accepted by every Expat version, old and new.
+    """
     if ch == ":":
         return False
-    probe = f"{ch}a" if start else f"a{ch}a"
-    try:
-        return xml_fromstring(f"<{probe}/>").tag == probe  # nosec B314
-    except ParseError:
-        return False
+    cp = ord(ch)
+    ranges = CLASSIC_NAME_START_RANGES if start else CLASSIC_NAME_CHAR_RANGES
+    return any(lo <= cp <= hi for lo, hi in ranges)
 
 
 def _xml_tag(key: Any) -> str:
