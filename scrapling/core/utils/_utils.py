@@ -75,7 +75,7 @@ def _is_iterable(obj: Any) -> bool:
 
 class _StorageTools:
     @staticmethod
-    def __clean_attributes(element: html.HtmlElement, forbidden: tuple = ()) -> Dict:
+    def _clean_attributes(element: html.HtmlElement, forbidden: tuple = ()) -> Dict:
         if not element.attrib:
             return {}
         return {k: v.strip() for k, v in element.attrib.items() if v and v.strip() and k not in forbidden}
@@ -85,7 +85,7 @@ class _StorageTools:
         parent = element.getparent()
         result = {
             "tag": str(element.tag),
-            "attributes": cls.__clean_attributes(element),
+            "attributes": cls._clean_attributes(element),
             "text": element.text.strip() if element.text else None,
             "path": cls._get_element_path(element),
         }
