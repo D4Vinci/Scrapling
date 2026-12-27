@@ -269,6 +269,13 @@ class TestTextHandlerAdvanced:
         assert isinstance(text.upper(), TextHandler)
         assert isinstance(text.lower(), TextHandler)
         assert isinstance(text.replace("World", "Python"), TextHandler)
+        price = TextHandler("$12.99 USD")
+        assert isinstance(price.removeprefix("$"), TextHandler)
+        assert isinstance(price.removesuffix(" USD"), TextHandler)
+        assert price.removeprefix("$").removesuffix(" USD").re_first(r"[0-9.]+") == "12.99"
+        # Non-matching prefix/suffix keep the value, still as TextHandler
+        assert price.removeprefix("€") == price
+        assert isinstance(price.removesuffix(" EUR"), TextHandler)
 
         # Custom methods
         assert text.clean() == "Hello World"

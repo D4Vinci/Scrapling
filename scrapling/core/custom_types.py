@@ -89,6 +89,12 @@ class TextHandler(str):
     def replace(self, old: str, new: str, count: SupportsIndex = -1) -> Union[str, "TextHandler"]:
         return TextHandler(super().replace(old, new, count))
 
+    def removeprefix(self, prefix: str, /) -> Union[str, "TextHandler"]:
+        return TextHandler(super().removeprefix(prefix))
+
+    def removesuffix(self, suffix: str, /) -> Union[str, "TextHandler"]:
+        return TextHandler(super().removesuffix(suffix))
+
     def upper(self) -> Union[str, "TextHandler"]:
         return TextHandler(super().upper())
 
