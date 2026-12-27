@@ -1,8 +1,8 @@
 from pathlib import Path
 from inspect import signature
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin, urlsplit
 from difflib import SequenceMatcher
-from re import Pattern as re_Pattern
+from re import Pattern as re_Pattern, compile as re_compile
 from functools import cached_property
 from codecs import lookup as lookup_encoding
 
@@ -65,6 +65,7 @@ _superset_codecs = {
     "shift_jis": "cp932",
     "big5": "big5hkscs",
 }
+_non_ascii = re_compile(r"[^\x00-\x7f]+")
 _T = TypeVar("_T")
 
 
@@ -92,6 +93,7 @@ class Selector(SelectorsGeneration):
     __slots__ = (
         "url",
         "encoding",
+        "_page_encoding",
         "__adaptive_enabled",
         "_root",
         "_storage",
@@ -115,6 +117,7 @@ class Selector(SelectorsGeneration):
         _storage: Optional[StorageSystemMixin] = None,
         storage: Any = SQLiteStorageSystem,
         storage_args: Optional[Dict] = None,
+        _page_encoding: Optional[str] = None,
         **_,
     ):
         """The main class that works as a wrapper for the HTML input data. Using this class, you can search for elements
@@ -138,6 +141,7 @@ class Selector(SelectorsGeneration):
         :param storage: The storage class to be passed for adaptive functionalities, see ``Docs`` for more info.
         :param storage_args: A dictionary of ``argument->value`` pairs to be passed for the storage class.
             If empty, default values will be used.
+        :param _page_encoding: Used internally for the original encoding of a page when `content` was converted from it.
         """
         if root is None and content is None:
             raise ValueError("Selector class needs HTML content, or root arguments to work")
@@ -145,6 +149,7 @@ class Selector(SelectorsGeneration):
         self.url = url
         self._raw_body: str | bytes = ""
         self.encoding = encoding
+        self._page_encoding = _page_encoding
         self.__huge_tree_enabled = huge_tree
         self.__keep_comments = keep_comments
         # For selector stuff
@@ -269,6 +274,7 @@ class Selector(SelectorsGeneration):
             root=element,
             url=self.url,
             encoding=self.encoding,
+            _page_encoding=self._page_encoding,
             adaptive=self.__adaptive_enabled,
             _storage=self._storage,
             keep_comments=self.__keep_comments,
@@ -279,6 +285,7 @@ class Selector(SelectorsGeneration):
         # Store them for non-repeated call-ups
         url = self.url
         encoding = self.encoding
+        page_encoding = self._page_encoding
         adaptive = self.__adaptive_enabled
         storage = self._storage
         comments = self.__keep_comments
@@ -289,6 +296,7 @@ class Selector(SelectorsGeneration):
                 root=el,
                 url=url,
                 encoding=encoding,
+                _page_encoding=page_encoding,
                 adaptive=adaptive,
                 _storage=storage,
                 keep_comments=comments,
@@ -399,8 +407,32 @@ class Selector(SelectorsGeneration):
         return cast(TextHandler, TextHandler(separator).join(_all_strings))
 
     def urljoin(self, relative_url: str) -> str:
-        """Resolve a URL against the first HTML base href or the page URL."""
-        return urljoin(self._base_url, relative_url)
+        """Resolve a URL against the first HTML base href or the page URL.
+
+        Non-ASCII characters in the query are percent-encoded with the page's encoding if it isn't UTF-8.
+        """
+        return urljoin(self._base_url, self._encode_query(relative_url))
+
+    def _encode_query(self, url: str) -> str:
+        """Percent-encode the non-ASCII characters in the query of a link with the page's encoding, as browsers do.
+
+        Everything else is left as is because browsers always use UTF-8 for it, like the rest of the library.
+        (https://url.spec.whatwg.org/#query-state)
+        """
+        if not url or url.isascii() or urlsplit(url).scheme not in ("", "http", "https"):
+            return url
+        try:
+            codec = lookup_encoding(self._page_encoding or self.encoding or "utf-8").name
+        except LookupError:
+            return url
+        if codec.startswith("utf"):
+            return url
+
+        codec = _superset_codecs.get(codec, codec)
+        url, hash_sign, fragment = url.partition("#")
+        path, question_mark, query = url.partition("?")
+        query = _non_ascii.sub(lambda match: quote(match[0].encode(codec, "xmlcharrefreplace")), query)
+        return path + question_mark + query + hash_sign + fragment
 
     @property
     def attrib(self) -> AttributesHandler:

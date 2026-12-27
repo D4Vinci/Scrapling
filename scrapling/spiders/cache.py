@@ -43,6 +43,7 @@ class ResponseCacheManager:
                 status=data["status"],
                 reason=data["reason"],
                 encoding=data["encoding"],
+                _page_encoding=data.get("page_encoding"),
                 cookies=cookies,
                 headers=data["headers"],
                 request_headers=data["request_headers"],
@@ -64,6 +65,7 @@ class ResponseCacheManager:
                     "status": response.status,
                     "reason": response.reason,
                     "encoding": response.encoding,
+                    "page_encoding": response._page_encoding,
                     # Browser-engine responses store cookies as a `tuple` of full cookie
                     # dicts; static-engine responses store a flat `dict`. Preserve whichever
                     # shape it is instead of collapsing non-dict cookies to `{}`, which was
