@@ -177,6 +177,30 @@ class TestXMLFeedSpider:
             handler.close()
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(b"\n  " + RSS_XML.replace(b"posts/1", b"posts/1?a=1&amp;b=2"), id="whitespace"),
+            pytest.param(RSS_XML.replace(b"posts/1", b"posts/1?a=1&b=2"), id="bare-ampersand"),
+            pytest.param(b"\n  " + RSS_XML.replace(b"posts/1", b"posts/1?a=1&b=2"), id="both"),
+        ],
+    )
+    async def test_common_feed_mistakes_keep_their_items(self, body: bytes) -> None:
+        """Whitespace before the XML declaration or a bare `&` must not drop the whole feed."""
+        items = await _collect(_RSSSpider().parse(_make_response(body)))
+
+        assert [item["title"] for item in items] == ["First Post", "Second Post"]
+        assert items[0]["link"] == "https://example.com/posts/1?a=1&b=2"
+
+    @pytest.mark.asyncio
+    async def test_retry_leaves_cdata_and_entities_untouched(self) -> None:
+        """Only the bare `&` is escaped on the retry, so the rest of the feed reads as its author wrote it."""
+        body = RSS_XML.replace(b"First Post", b"<![CDATA[Q&A <b>one</b>]]>").replace(b"Second Post", b"R&amp;D & more")
+        items = await _collect(_RSSSpider().parse(_make_response(body)))
+
+        assert [item["title"] for item in items] == ["Q&A <b>one</b>", "R&D & more"]
+
+    @pytest.mark.asyncio
     async def test_requests_yielded_from_parse_node_flow_through(self):
         class S(XMLFeedSpider):
             name = "s"

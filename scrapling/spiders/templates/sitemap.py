@@ -1,6 +1,5 @@
 """Sitemap template spider."""
 
-import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -20,22 +19,13 @@ from scrapling.spiders.links import LinkExtractor
 from scrapling.spiders.request import Request
 from scrapling.spiders.spider import Spider
 from scrapling.spiders.templates.crawler import CrawlRule
-from scrapling.spiders.templates._utils import _decompress
+from scrapling.spiders.templates._utils import _decompress, _parse_xml
 
 if TYPE_CHECKING:
     from scrapling.engines.toolbelt.custom import Response
 
 
 __all__ = ["SitemapSpider"]
-
-# A CDATA section (group 1, kept as is since its content is literal), or a `&` that doesn't start an entity or
-# character reference, like the raw query strings many sitemaps carry
-_BARE_AMPERSAND = re.compile(rb"(<!\[CDATA\[.*?\]\]>)|&(?!(?:[A-Za-z][\w.-]*|#[0-9]+|#x[0-9A-Fa-f]+);)", re.DOTALL)
-
-
-def _escape_bare_ampersands(body: bytes) -> bytes:
-    """Escape every bare `&` in an ASCII-compatible XML body, leaving CDATA sections untouched."""
-    return _BARE_AMPERSAND.sub(lambda m: m[1] or b"&amp;", body)
 
 
 @dataclass
@@ -127,19 +117,10 @@ class SitemapSpider(Spider):
             return SitemapResult()
 
         try:
-            root = etree.fromstring(body)
+            root = _parse_xml(body)
         except etree.XMLSyntaxError as e:
-            # Retry once without a bare `&` or whitespace before the XML declaration, which would otherwise drop
-            # the whole sitemap. The fixes work on bytes, so skip UTF-16/32 bodies (a NUL in the first 4 bytes).
-            # Not `recover=True`: after its first error, libxml2 drops every later `&amp;`, corrupting URLs.
-            if b"\x00" in body[:4]:
-                self.logger.warning(f"Failed to parse sitemap XML: {e}")
-                return SitemapResult()
-            try:
-                root = etree.fromstring(_escape_bare_ampersands(body.lstrip()))
-            except etree.XMLSyntaxError as e:
-                self.logger.warning(f"Failed to parse sitemap XML: {e}")
-                return SitemapResult()
+            self.logger.warning(f"Failed to parse sitemap XML: {e}")
+            return SitemapResult()
 
         root_name = self._get_type(root)
         if root_name == "sitemapindex":
