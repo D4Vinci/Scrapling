@@ -283,11 +283,19 @@ class _SyncSessionLogic(_ConfigurationLogic):
         if not session:
             raise RuntimeError("No active session available.")  # pragma: no cover
 
+        request_proxies = kwargs.get("proxies")
+        if static_proxy and "proxies" not in kwargs:
+            # A per-request `proxy` overrides session-level `proxies` instead of colliding in curl_cffi
+            kwargs["proxies"] = {}
+
         try:
             for attempt in range(max_retries):
                 proxy: Optional[ProxyType]
                 if proxy_rotator and static_proxy is None:
                     proxy = proxy_rotator.get_proxy()
+                elif not static_proxy and request_proxies:
+                    # A per-request `proxies` dict overrides session-level `proxy`
+                    proxy = None
                 else:
                     proxy = static_proxy or self._default_proxy
 
@@ -512,12 +520,20 @@ class _ASyncSessionLogic(_ConfigurationLogic):
         if not session:
             raise RuntimeError("No active session available.")  # pragma: no cover
 
+        request_proxies = kwargs.get("proxies")
+        if static_proxy and "proxies" not in kwargs:
+            # A per-request `proxy` overrides session-level `proxies` instead of colliding in curl_cffi
+            kwargs["proxies"] = {}
+
         try:
             # Determine if we should use proxy rotation
             for attempt in range(max_retries):
                 proxy: Optional[ProxyType]
                 if proxy_rotator and static_proxy is None:
                     proxy = proxy_rotator.get_proxy()
+                elif not static_proxy and request_proxies:
+                    # A per-request `proxies` dict overrides session-level `proxy`
+                    proxy = None
                 else:
                     proxy = static_proxy or self._default_proxy
 
