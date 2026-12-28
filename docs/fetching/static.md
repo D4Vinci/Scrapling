@@ -55,7 +55,9 @@ You can pass other `curl_cffi` request options, except stream bodies and `multip
 
 ### Text encoding
 
-If text looks garbled on a non-UTF-8 page, pass `default_encoding="shift_jis"` (or the page's encoding) with your request. This sets the fallback encoding when the `Content-Type` header has no charset. It does not override a charset supplied by the server.
+When the `Content-Type` header has no charset and the body isn't valid UTF-8, the encoding declared in the page (e.g., `<meta charset="shift_jis">`) is used.
+
+If text still looks garbled on a non-UTF-8 page, pass `default_encoding="shift_jis"` (or the page's encoding) with your request. This replaces the fallback above when the `Content-Type` header has no charset. It does not override a charset supplied by the server.
 
 If the server supplies an incorrect charset, you can force the correct encoding with `selector_config={"encoding": "shift_jis"}`.
 

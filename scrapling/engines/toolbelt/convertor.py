@@ -2,11 +2,12 @@ from email.message import Message
 from email.utils import collapse_rfc2231_value
 from functools import lru_cache
 
-from lxml.etree import LxmlError
+from lxml.etree import HTMLParser, LxmlError
 from curl_cffi.requests import Response as CurlResponse
 from patchright.sync_api import Error as PatchrightError
 from patchright.sync_api import Page as SyncPage, Response as SyncResponse
 from patchright.async_api import Page as AsyncPage, Response as AsyncResponse
+from w3lib.encoding import html_body_declared_encoding
 
 from scrapling.core.utils import log
 from .custom import Response, StatusText
@@ -432,6 +433,30 @@ class ResponseFactory:
         )
 
     @staticmethod
+    def _http_encoding(response: CurlResponse) -> str:
+        """Get the encoding to parse a `curl_cffi` response with.
+
+        Without a charset in the `Content-Type` header, `curl_cffi` falls back to `default_encoding`, which is UTF-8
+        unless the caller changed it. If the body turns out not to be UTF-8, use the encoding the page itself declares.
+
+        :param response: `curl_cffi` response object
+        :return: The name of the encoding
+        """
+        encoding = response.encoding or "utf-8"
+        if response.charset_encoding is None and response.default_encoding == "utf-8":
+            try:
+                response.content.decode("utf-8")
+            except UnicodeDecodeError:
+                declared = html_body_declared_encoding(response.content)
+                if declared:
+                    try:
+                        HTMLParser(encoding=declared)
+                    except LookupError:
+                        return encoding
+                    return declared
+        return encoding
+
+    @staticmethod
     def from_http_request(response: CurlResponse, parser_arguments: Dict, meta: Optional[Dict] = None) -> Response:
         """Takes `curl_cffi` response and generates `Response` object from it.
 
@@ -446,7 +471,7 @@ class ResponseFactory:
                 "content": response.content,
                 "status": response.status_code,
                 "reason": response.reason,
-                "encoding": response.encoding or "utf-8",
+                "encoding": ResponseFactory._http_encoding(response),
                 "cookies": response.cookies.get_dict()
                 if hasattr(response.cookies, "get_dict")
                 else dict(response.cookies),
