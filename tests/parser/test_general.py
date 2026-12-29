@@ -1,10 +1,12 @@
 import pickle
+from json import JSONDecodeError
 
 import pytest
 from lxml.etree import fromstring
 from cssselect import SelectorError, SelectorSyntaxError
 
 from scrapling import Selector
+from scrapling.core.custom_types import TextHandler
 
 
 @pytest.fixture
@@ -546,3 +548,15 @@ def test_json_uses_selector_encoding_strictly():
 
     with pytest.raises(UnicodeDecodeError):
         Selector(b'{"\xff": 1, "\xfe": 2}', encoding="utf-8").json()
+
+
+def test_json_ignores_a_leading_byte_order_mark():
+    payload = '{"name": "café"}'
+    assert Selector(b"\xef\xbb\xbf" + payload.encode()).json() == {"name": "café"}
+    assert Selector("\ufeff" + payload).json() == {"name": "café"}
+    assert TextHandler("\ufeff" + payload).json() == {"name": "café"}
+
+    # Only a leading one is ignored
+    assert TextHandler('{"name": "\ufeffcafé"}').json() == {"name": "\ufeffcafé"}
+    with pytest.raises(JSONDecodeError):
+        TextHandler(payload + "\ufeff").json()
