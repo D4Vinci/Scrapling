@@ -38,6 +38,12 @@ class TextHandler(str):
     def split(self, sep: str | None = None, maxsplit: SupportsIndex = -1) -> list[Any]:  # pragma: no cover
         return TextHandlers([TextHandler(s) for s in super().split(sep, maxsplit)])
 
+    def rsplit(self, sep: str | None = None, maxsplit: SupportsIndex = -1) -> list[Any]:  # pragma: no cover
+        return TextHandlers([TextHandler(s) for s in super().rsplit(sep, maxsplit)])
+
+    def splitlines(self, keepends: bool = False) -> list[Any]:  # pragma: no cover
+        return TextHandlers([TextHandler(s) for s in super().splitlines(keepends)])
+
     def strip(self, chars: str | None = None) -> Union[str, "TextHandler"]:  # pragma: no cover
         return TextHandler(super().strip(chars))
 
