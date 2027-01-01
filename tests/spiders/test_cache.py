@@ -98,6 +98,18 @@ class TestResponseCacheManager:
             assert isinstance(restored.cookies, tuple)
 
     @pytest.mark.anyio
+    async def test_put_get_roundtrip_preserves_page_encoding(self, tmp_path: Path) -> None:
+        cache = ResponseCacheManager(str(tmp_path))
+        original = _make_response()
+        original._page_encoding = "gbk"
+
+        await cache.put(b"\x07" * 20, original, "GET")
+        restored = await cache.get(b"\x07" * 20)
+
+        assert restored is not None
+        assert restored.urljoin("/s?q=手机") == original.urljoin("/s?q=手机") == "https://example.com/s?q=%CA%D6%BB%FA"
+
+    @pytest.mark.anyio
     async def test_put_get_roundtrip_preserves_static_engine_cookies(self):
         """Flat-dict cookies (static engine) must still round-trip as a ``dict``."""
         with tempfile.TemporaryDirectory() as tmpdir:

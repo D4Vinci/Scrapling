@@ -271,6 +271,40 @@ class TestResponseFactory:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize(
+        ("content_type", "meta", "query"),
+        [
+            ("text/html; charset=gbk", "", "%CA%D6%BB%FA"),
+            ("text/html", '<meta charset="gbk">', "%CA%D6%BB%FA"),
+            ("text/html; charset=gbk", '<meta charset="big5">', "%CA%D6%BB%FA"),
+            ("text/html; charset=utf-8", '<meta charset="gbk">', "手机"),
+            ("text/html; charset=unknown", '<meta charset="gbk">', "%CA%D6%BB%FA"),
+            ("text/html", "", "手机"),
+        ],
+        ids=["header", "meta", "header-over-meta", "utf-8-header-over-meta", "unknown-header", "undeclared"],
+    )
+    async def test_page_content_links_use_the_original_encoding(self, asynchronous, content_type, meta, query):
+        """page.content() is stored as UTF-8, but links must still use the encoding of the page."""
+        make = make_async_playwright_response if asynchronous else make_sync_playwright_response
+        mock_response = make()
+        mock_response.headers = {"content-type": content_type}
+        mock_response.all_headers.return_value = mock_response.headers
+        mock_page = make_async_page() if asynchronous else make_sync_page()
+        mock_page.content.return_value = f"<html><head>{meta}</head><body><a href='/s?q=手机'>手机</a></body></html>"
+
+        args = (mock_page, mock_response, mock_response, {"adaptive": False})
+        if asynchronous:
+            response = await ResponseFactory.from_async_playwright_response(*args, collect_history=False)
+        else:
+            response = ResponseFactory.from_playwright_response(*args, collect_history=False)
+
+        link = response.css("a").first
+        assert (response.encoding, link.text) == ("utf-8", "手机")
+        assert response.urljoin(link.attrib["href"]).endswith(f"/s?q={query}")
+        assert link.urljoin(link.attrib["href"]).endswith(f"/s?q={query}")
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("asynchronous", [False, True])
     async def test_response_history_processing(self, asynchronous):
         make = make_async_playwright_response if asynchronous else make_sync_playwright_response
         make_method = AsyncMock if asynchronous else Mock

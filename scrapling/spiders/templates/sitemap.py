@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from lxml import etree
 from protego import Protego
@@ -160,6 +160,8 @@ class SitemapSpider(Spider):
     def _safe_follow(self, response: "Response", url: str, callback: Any) -> Optional[Request]:
         try:
             req = response.follow(url, callback=callback)
+            # Sitemaps are always UTF-8, so the charset that the server declares must not change the URL
+            req.url = urljoin(response.url, url)
             _ = urlsplit(req.url).port
             return req
         except ValueError:

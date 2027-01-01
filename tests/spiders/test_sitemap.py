@@ -145,6 +145,20 @@ class TestSitemapSpiderFlow:
         assert about_reqs == []
 
     @pytest.mark.asyncio
+    async def test_declared_charset_does_not_change_urls(self) -> None:
+        class S(SitemapSpider):
+            name = "s"
+            sitemap_urls = ["https://example.com/sitemap.xml"]
+
+        url = "https://example.com/s?q=café"
+        response = _make_response(f"<urlset><url><loc>{url}</loc></url></urlset>".encode())
+        response.encoding = "iso-8859-1"
+
+        requests = await _collect(S()._parse_sitemap(response))
+
+        assert [request.url for request in requests] == [url]
+
+    @pytest.mark.asyncio
     async def test_no_rules_means_all_urls_fall_through(self):
         class S(SitemapSpider):
             name = "s"

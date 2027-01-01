@@ -537,6 +537,14 @@ class TestResponseFollow:
         assert parent._session_kwargs["headers"]["Authorization"] == "Bearer secret"
         assert parent._session_kwargs["extra_headers"]["X-Api-Key"] == "secret"
 
+    def test_follow_encodes_the_query_with_the_page_encoding(self) -> None:
+        response = self._response(Request("https://example.com/page"))
+        response.encoding = "gbk"
+
+        followed = response.follow("/s?q=手机")
+
+        assert followed.url == "https://example.com/s?q=%CA%D6%BB%FA"
+
     @pytest.mark.parametrize("kwargs", [{}, {"sid": "", "callback": None, "priority": None}])
     def test_follow_inherits_routing_with_fresh_metadata_and_options(self, kwargs: dict[str, Any]) -> None:
         async def callback(response: Response) -> AsyncGenerator[Dict[str, Any], None]:

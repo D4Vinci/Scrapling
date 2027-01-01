@@ -3,6 +3,7 @@ from email.utils import collapse_rfc2231_value
 from functools import lru_cache
 
 from lxml.etree import LxmlError
+from w3lib.encoding import html_body_declared_encoding, resolve_encoding
 from curl_cffi.requests import Response as CurlResponse
 from patchright.sync_api import Error as PatchrightError
 from patchright.sync_api import Page as SyncPage, Response as SyncResponse
@@ -191,7 +192,8 @@ class ResponseFactory:
         if not final_response:
             raise ValueError("Failed to get a response from the page")
 
-        encoding = cls._extract_encoding(final_response.headers.get("content-type", ""))
+        page_encoding = cls._extract_encoding(final_response.headers.get("content-type", ""), "")
+        encoding = page_encoding or "utf-8"
         # PlayWright API sometimes give empty status text for some reason!
         status_text = final_response.status_text or StatusText.get(final_response.status)
 
@@ -245,6 +247,7 @@ class ResponseFactory:
                 "status": final_response.status,
                 "reason": status_text,
                 "encoding": encoding,
+                "_page_encoding": resolve_encoding(page_encoding) or html_body_declared_encoding(page_content),
                 "cookies": tuple(dict(cookie) for cookie in page.context.cookies()) if page else {},
                 "headers": headers,
                 "request_headers": request_headers,
@@ -367,7 +370,8 @@ class ResponseFactory:
         if not final_response:
             raise ValueError("Failed to get a response from the page")
 
-        encoding = cls._extract_encoding(final_response.headers.get("content-type", ""))
+        page_encoding = cls._extract_encoding(final_response.headers.get("content-type", ""), "")
+        encoding = page_encoding or "utf-8"
         # PlayWright API sometimes give empty status text for some reason!
         status_text = final_response.status_text or StatusText.get(final_response.status)
 
@@ -421,6 +425,7 @@ class ResponseFactory:
                 "status": final_response.status,
                 "reason": status_text,
                 "encoding": encoding,
+                "_page_encoding": resolve_encoding(page_encoding) or html_body_declared_encoding(page_content),
                 "cookies": tuple(dict(cookie) for cookie in await page.context.cookies()) if page else {},
                 "headers": headers,
                 "request_headers": request_headers,

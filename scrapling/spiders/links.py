@@ -251,9 +251,11 @@ class LinkExtractor:
                     continue
 
                 try:
+                    # `process` may have returned another URL
+                    url = response._encode_query(url)
                     if self.canonicalize:
                         url = canonicalize_url(url, keep_fragments=self.keep_fragment)
-                    url = safe_url_string(url, encoding=response.encoding)
+                    url = safe_url_string(url)
                     if not self._url_passes(url):
                         continue
                 except ValueError:

@@ -179,6 +179,34 @@ class TestAdvancedSelectors:
         assert link.urljoin(target) == expected
         assert page.url == link.url == url
 
+    @pytest.mark.parametrize(
+        ("encoding", "href", "expected"),
+        [
+            ("gbk", "/手机?q=手机&手机=1#手机", "/手机?q=%CA%D6%BB%FA&%CA%D6%BB%FA=1#手机"),
+            ("shift_jis", "?q=検索", "/page?q=%8C%9F%8D%F5"),
+            ("shift_jis", "?q=①", "/page?q=%87%40"),
+            ("euc-kr", "/s?q=한국", "/s?q=%C7%D1%B1%B9"),
+            ("windows-1251", "/s?q=поиск", "/s?q=%EF%EE%E8%F1%EA"),
+            ("windows-1251", "/s?q=é", "/s?q=%26%23233%3B"),
+            ("gbk", "/s?q=%E6%89%8B a+b", "/s?q=%E6%89%8B a+b"),
+            ("gbk", "/手机#?手机", "/手机#?手机"),
+            ("utf-8", "/s?q=手机", "/s?q=手机"),
+            ("utf-16", "/s?q=手机", "/s?q=手机"),
+            (None, "/s?q=手机", "/s?q=手机"),
+            ("unknown", "/s?q=手机", "/s?q=手机"),
+        ],
+    )
+    def test_urljoin_encodes_the_query_like_browsers(self, encoding: str | None, href: str, expected: str) -> None:
+        page = Selector("<html></html>", url="https://example.test/page")
+        page.encoding = encoding  # type: ignore[assignment]
+
+        assert page.urljoin(href) == "https://example.test" + expected
+
+    def test_urljoin_leaves_the_query_of_other_schemes(self) -> None:
+        page = Selector("<html></html>", url="https://example.test/page", encoding="gbk")
+
+        assert page.urljoin("mailto:a@b.test?subject=手机") == "mailto:a@b.test?subject=手机"
+
     def test_find_operations_edge_cases(self, complex_html):
         """Test edge cases in find operations"""
         page = Selector(complex_html)

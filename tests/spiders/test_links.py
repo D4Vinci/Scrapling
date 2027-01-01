@@ -8,7 +8,7 @@ from scrapling.engines.toolbelt.custom import Response
 from scrapling.spiders.links import IGNORED_EXTENSIONS, LinkExtractor
 
 
-def _make_response(html: str, url: str = "https://example.com/page") -> Response:
+def _make_response(html: str | bytes, url: str = "https://example.com/page", encoding: str = "utf-8") -> Response:
     """Build a minimal Response wrapping the given HTML."""
     return Response(
         url=url,
@@ -18,6 +18,7 @@ def _make_response(html: str, url: str = "https://example.com/page") -> Response
         cookies={},
         headers={},
         request_headers={},
+        encoding=encoding,
     )
 
 
@@ -287,6 +288,28 @@ class TestCanonicalization:
         resp = _make_response('<a href="/x?b=2&a=1#f">x</a>')
         urls = LinkExtractor(canonicalize=False).extract(resp)
         assert urls == ["https://example.com/x?b=2&a=1#f"]
+
+    @pytest.mark.parametrize("canonicalize", [True, False])
+    def test_query_uses_the_page_encoding(self, canonicalize: bool) -> None:
+        html = '<html><body><a href="/手机?q=手机#手机">x</a><a href="/s?q=&#54620;">y</a></body></html>'
+        response = _make_response(html.encode("gb2312"), encoding="gb2312")
+
+        links = LinkExtractor(canonicalize=canonicalize, keep_fragment=True).extract(response)
+
+        path = "%E6%89%8B%E6%9C%BA"
+        assert links[0] == f"https://example.com/{path}?q=%CA%D6%BB%FA#{path}"
+        assert len(links) == 2, "a character missing from the page's charset must not drop the link"
+
+    @pytest.mark.parametrize("canonicalize", [True, False])
+    def test_query_of_processed_url_uses_the_page_encoding(self, canonicalize: bool) -> None:
+        response = _make_response("<a href=\"javascript:go('手机')\">x</a>".encode("gbk"), encoding="gbk")
+
+        def process(url: str) -> str:
+            return "https://example.com/s?q=" + url.split("'")[1]
+
+        links = LinkExtractor(canonicalize=canonicalize, process=process).extract(response)
+
+        assert links == ["https://example.com/s?q=%CA%D6%BB%FA"]
 
 
 class TestDedup:
