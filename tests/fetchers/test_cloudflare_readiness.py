@@ -28,6 +28,7 @@ CLICKED = 'body[data-clicks="1"]'
 def options() -> dict[str, Any]:
     return {
         "google_search": False,
+        "load_dom": True,
         "solve_cloudflare": True,
         "retries": 1,
     }

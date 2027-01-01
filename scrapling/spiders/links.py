@@ -149,21 +149,12 @@ def _compile_patterns(patterns: Union[str, Pattern[str], PatternInput, None]) ->
     return tuple(p if isinstance(p, re.Pattern) else re.compile(p) for p in patterns)
 
 
-def _url_extension(url: str) -> str:
-    extensions = _url_extensions(url)
-    return extensions[0] if extensions else ""
-
-
 def _path_extensions(path: str) -> Tuple[str, ...]:
     _, _, last = path.rpartition("/")
     if "." not in last:
         return ()
     parts = last.lower().split(".")
     return tuple(".".join(parts[i:]) for i in range(1, len(parts)) if parts[i])
-
-
-def _url_extensions(url: str) -> Tuple[str, ...]:
-    return _path_extensions(urlsplit(url).path)
 
 
 def _filler(x):

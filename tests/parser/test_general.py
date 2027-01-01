@@ -1,6 +1,7 @@
 import pickle
 
 import pytest
+from lxml.etree import fromstring
 from cssselect import SelectorError, SelectorSyntaxError
 
 from scrapling import Selector
@@ -470,6 +471,69 @@ def test_encoding_alias_fallback():
 
     with pytest.raises(LookupError):
         Selector(b"<p>hi</p>", encoding="not-a-real-encoding")
+
+
+@pytest.mark.parametrize(
+    "label, codec, text, encoding",
+    [
+        ("gb2312", "gbk", "朱镕基 昇腾", "gb18030"),
+        ("gbk", "gb18030", "朱镕基 😀", "gb18030"),
+        ("Shift_JIS", "cp932", "①㈱髙島屋", "cp932"),
+        ("euc-kr", "cp949", "똠방각하", "cp949"),
+        ("ks_c_5601-1987", "euc-kr", "한글", "cp949"),
+        ("big5", "big5hkscs", "香港嘅", "big5hkscs"),
+    ],
+)
+def test_superset_bytes_do_not_truncate_the_document(label, codec, text, encoding):
+    body = f"<html><body><h1>{text}</h1><p>after</p><a href='/next'>next</a></body></html>".encode(codec)
+    page = Selector(body, encoding=label)
+    assert page.css("h1::text").get() == text
+    assert page.css("p::text").get() == "after"
+    assert page.css("a::attr(href)").get() == "/next"
+    assert page.encoding == encoding
+    assert text in page.html_content
+    assert text in page.prettify()
+
+
+def test_undecodable_byte_costs_one_character_not_the_document():
+    page = Selector("<p>Привет".encode("cp1251") + b"\x98</p><p>after</p>", encoding="windows-1251")
+    assert page.css("p::text").getall() == ["Привет\ufffd", "after"]
+    assert page.encoding == "windows-1251"
+
+    ascii_page = Selector(b"<p>caf\xe9</p><p>after</p>", encoding="us-ascii")
+    assert ascii_page.css("p::text").getall() == ["caf\ufffd", "after"]
+
+
+def test_decodable_bytes_are_parsed_once(monkeypatch):
+    parses = []
+
+    def counting_fromstring(*args, **kwargs):
+        parses.append(args[0])
+        return fromstring(*args, **kwargs)
+
+    monkeypatch.setattr("scrapling.parser.fromstring", counting_fromstring)
+
+    gbk = Selector("<p>朱镕基</p>".encode("gbk"), encoding="gbk")
+    assert len(parses) == 1
+    assert gbk.encoding == "gbk"
+    assert gbk.css("p::text").get() == "朱镕基"
+
+    invalid_utf8 = Selector(b"<p>caf\xe9</p><p>after</p>", encoding="utf-8")
+    assert len(parses) == 2
+    assert invalid_utf8.encoding == "utf-8"
+    assert invalid_utf8.css("p::text").getall() == ["caf\ufffd", "after"]
+
+    Selector("<p>朱镕基</p><p>after</p>".encode("gbk"), encoding="gb2312")
+    assert len(parses) == 4
+
+
+def test_json_stays_strict_after_the_encoding_fallback():
+    page = Selector('{"name": "朱镕基"}'.encode("gbk"), encoding="gb2312")
+    assert page.encoding == "gb18030"
+    assert page.json() == {"name": "朱镕基"}
+
+    with pytest.raises(UnicodeDecodeError):
+        Selector(b'{"a": "\xff\xff"}', encoding="gb2312").json()
 
 
 def test_json_uses_selector_encoding_strictly():

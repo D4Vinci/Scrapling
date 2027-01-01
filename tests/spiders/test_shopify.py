@@ -59,11 +59,16 @@ PRODUCTS_PAGE = {
 }
 
 
-def _make_response(url: str, payload: Dict[str, Any], meta: Dict[str, Any] | None = None) -> Response:
+def _make_response(
+    url: str,
+    payload: Dict[str, Any] | str,
+    meta: Dict[str, Any] | None = None,
+    status: int = 200,
+) -> Response:
     resp = Response(
         url=url,
-        content=dumps(payload),
-        status=200,
+        content=payload if isinstance(payload, str) else dumps(payload),
+        status=status,
         reason="OK",
         cookies={},
         headers={},
@@ -72,6 +77,27 @@ def _make_response(url: str, payload: Dict[str, Any], meta: Dict[str, Any] | Non
     resp.request = Request(url, meta=meta or {})
     resp.meta.update(meta or {})
     return resp
+
+
+def _make_product(product_id: int, variant_count: int = 1) -> Dict[str, Any]:
+    return {
+        "id": product_id,
+        "title": f"Product {product_id}",
+        "handle": f"product-{product_id}",
+        "vendor": "Acme",
+        "body_html": None,
+        "images": [],
+        "variants": [
+            {
+                "id": product_id * 100 + i,
+                "title": "Default Title" if variant_count == 1 else f"Variant {i}",
+                "sku": f"SKU-{product_id}-{i}",
+                "price": "10.00",
+                "available": True,
+            }
+            for i in range(variant_count)
+        ],
+    }
 
 
 class ExampleStoreSpider(ShopifySpider):
@@ -121,13 +147,13 @@ class TestParsing:
             "https://example.com/collections.json?page=1&limit=250", COLLECTIONS_PAGE, {"page": 1}
         )
         results = [r async for r in spider.parse(response)]
+        requests = [r for r in results if isinstance(r, Request)]
 
-        assert all(isinstance(r, Request) for r in results)
-        assert len(results) == 2
-        assert results[0].url == "https://example.com/collections/lipsticks/products.json?page=1&limit=250"
-        assert results[0].meta == {"handle": "lipsticks", "page": 1}
-        assert results[1].url == "https://example.com/collections.json?page=2&limit=250"
-        assert results[1].meta == {"page": 2}
+        assert len(results) == len(requests) == 2
+        assert requests[0].url == "https://example.com/collections/lipsticks/products.json?page=1&limit=250"
+        assert requests[0].meta == {"handle": "lipsticks", "page": 1}
+        assert requests[1].url == "https://example.com/collections.json?page=2&limit=250"
+        assert requests[1].meta == {"page": 2}
 
     @pytest.mark.asyncio
     async def test_parse_stops_on_empty_page(self):
@@ -138,7 +164,7 @@ class TestParsing:
         assert [r async for r in spider.parse(response)] == []
 
     @pytest.mark.asyncio
-    async def test_parse_collection_yields_items_and_next_page(self):
+    async def test_parse_collection_stops_when_under_page_limit(self):
         spider = ExampleStoreSpider()
         response = _make_response(
             "https://example.com/collections/lipsticks/products.json?page=1&limit=250",
@@ -150,6 +176,36 @@ class TestParsing:
         requests = [r for r in results if isinstance(r, Request)]
 
         assert len(items) == 3
+        assert requests == []
+
+    @pytest.mark.asyncio
+    async def test_parse_collection_counts_base_products_not_variants(self):
+        spider = ExampleStoreSpider()
+        response = _make_response(
+            "https://example.com/collections/lipsticks/products.json?page=1&limit=250",
+            {"products": [_make_product(i, variant_count=2) for i in range(150)]},
+            {"handle": "lipsticks", "page": 1},
+        )
+        results = [r async for r in spider.parse_collection(response)]
+        items = [r for r in results if isinstance(r, dict)]
+        requests = [r for r in results if isinstance(r, Request)]
+
+        assert len(items) == 300
+        assert requests == []
+
+    @pytest.mark.asyncio
+    async def test_parse_collection_yields_next_page_when_full(self):
+        spider = ExampleStoreSpider()
+        response = _make_response(
+            "https://example.com/collections/lipsticks/products.json?page=1&limit=250",
+            {"products": [_make_product(i) for i in range(250)]},
+            {"handle": "lipsticks", "page": 1},
+        )
+        results = [r async for r in spider.parse_collection(response)]
+        items = [r for r in results if isinstance(r, dict)]
+        requests = [r for r in results if isinstance(r, Request)]
+
+        assert len(items) == 250
         assert len(requests) == 1
         assert requests[0].url == "https://example.com/collections/lipsticks/products.json?page=2&limit=250"
         assert requests[0].meta == {"handle": "lipsticks", "page": 2}
@@ -163,6 +219,35 @@ class TestParsing:
             {"handle": "lipsticks", "page": 2},
         )
         assert [r async for r in spider.parse_collection(response)] == []
+
+
+class TestBlocking:
+    @pytest.mark.asyncio
+    async def test_inherits_blocked_status_codes(self):
+        spider = ExampleStoreSpider()
+        for code in (403, 429, 503):
+            response = _make_response("https://example.com/collections.json", {"collections": []}, status=code)
+            assert await spider.is_blocked(response) is True
+
+    @pytest.mark.asyncio
+    async def test_detects_action_start_selector(self):
+        spider = ExampleStoreSpider()
+        response = _make_response(
+            "https://example.com/collections.json",
+            '<html><body><div class="action"><button id="start">Verify</button></div></body></html>',
+        )
+        assert await spider.is_blocked(response) is True
+
+    @pytest.mark.asyncio
+    async def test_allows_normal_responses(self):
+        spider = ExampleStoreSpider()
+        json_response = _make_response("https://example.com/collections.json", COLLECTIONS_PAGE)
+        html_response = _make_response(
+            "https://example.com/collections.json",
+            '<html><body><div class="action"></div><button id="start">Go</button></body></html>',
+        )
+        assert await spider.is_blocked(json_response) is False
+        assert await spider.is_blocked(html_response) is False
 
 
 class TestItemProcessing:

@@ -554,7 +554,8 @@ class BaseSessionMixin:
 
         if config.additional_args:
             self._context_options.update(config.additional_args)
-            self._context_options.pop("executable_path", None)
+            for key in ("executable_path", "env", "chromium_sandbox"):
+                self._context_options.pop(key, None)
 
     def __generate_options__(self, extra_flags: Tuple | None = None) -> None:
         self.__generate_context_options__()

@@ -149,7 +149,9 @@ class CurlParser:
         _parser = NoExitArgumentParser(add_help=False)  # Disable default help
         # Basic curl arguments
         _parser.add_argument("curl_command_placeholder", nargs="?", help=SUPPRESS)
-        _parser.add_argument("url")
+        _parser.add_argument("url", nargs="?", default=None)
+        # Chrome's DevTools writes the URL as `--url '<url>'` so a URL starting with `-` isn't read as an option
+        _parser.add_argument("--url", dest="url_option", default=None)
         _parser.add_argument("-X", "--request", dest="method", default=None)
         _parser.add_argument("-H", "--header", action="append", default=[])
         _parser.add_argument(
@@ -179,6 +181,7 @@ class CurlParser:
         _parser.add_argument("-k", "--insecure", action="store_true")
         _parser.add_argument("--compressed", action="store_true")  # Very common from browsers
         _parser.add_argument("-L", "--location", action="store_true")  # Redirects are followed anyway
+        _parser.add_argument("-g", "--globoff", action="store_true")  # Firefox adds it for URLs with brackets
 
         # Other flags often included but may not map directly to request args
         _parser.add_argument("-i", "--include", action="store_true")
@@ -240,6 +243,9 @@ class CurlParser:
 
         return cls._ANSI_C_QUOTED.sub(expand, command)
 
+    # Without `--globoff`, curl reads `[]{}` in the URL as glob patterns, so a literal one is escaped as `\[`
+    _URL_GLOB_ESCAPE = re_compile(r"\\([\[\]{}])")
+
     # --- Main Parsing Logic ---
     def parse(self, curl_command: str) -> Optional[Request]:
         """Parses the curl command string into a structured context for Fetcher."""
@@ -265,6 +271,12 @@ class CurlParser:
 
         except Exception as e:  # pragma: no cover
             log.error(f"An unexpected error occurred during curl arguments parsing: {e}")
+            return None
+
+        # A lone positional lands in the placeholder, since both positionals are optional
+        url = parsed_args.url_option or parsed_args.url or parsed_args.curl_command_placeholder
+        if not url:
+            log.error("Curl arguments parsing error: the command has no URL")
             return None
 
         # --- Determine Method ---
@@ -386,7 +398,7 @@ class CurlParser:
         # --- Final Context ---
         return Request(
             method=method,
-            url=parsed_args.url,
+            url=url if parsed_args.globoff else self._URL_GLOB_ESCAPE.sub(r"\1", url),
             params=params,
             data=data_payload,
             json_data=json_payload,
