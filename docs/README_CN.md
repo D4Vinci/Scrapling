@@ -148,46 +148,6 @@ result.items.to_json("quotes.json")
   </tr>
   <tr>
     <td width="200">
-      <a href="https://substack.thewebscraping.club/p/scrapling-hands-on-guide?utm_source=github&utm_medium=repo&utm_campaign=scrapling" target="_blank" title="The #1 newsletter dedicated to Web Scraping">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TWSC.png">
-      </a>
-    </td>
-    <td>
-    阅读 <a href="https://substack.thewebscraping.club/p/scrapling-hands-on-guide?utm_source=github&utm_medium=repo&utm_campaign=scrapling" target="_blank">The Web Scraping Club 上关于 Scrapling 的完整评测</a>（2025 年 11 月），这是排名第一的网页抓取专业通讯。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=scrapling_github_sponsor" target="_blank" title="Ethically sourced residential proxy infrastructure powering web scraping and AI agents">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/byteful.png">
-      </a>
-    </td>
-    <td>
-    <a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=scrapling_github_sponsor" target="_blank">Byteful</a> 提供符合道德规范的住宅、移动、ISP 和数据中心代理，以及网页抓取和 AI 自动化工具。使用优惠码 SCRAPLING10，住宅代理可享 10% 折扣。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://www.lundproxy.com/unlimited-residential-bandwidth.html?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=banner" target="_blank" title="Unlimited residential traffic, sized only by bandwidth.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/lundproxy.png">
-      </a>
-    </td>
-    <td>
-    <a href="https://www.lundproxy.com?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=text" target="_blank">LundProxy</a>：无需再按 GB 付费。住宅代理流量不限量，1 亿+ IP，覆盖 190+ 个国家。按带宽付费。申请免费试用 50 Mbps 住宅代理。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
-      <a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache.">
-        <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png">
-      </a>
-    </td>
-    <td>
-    <a href="https://www.goproxies.com/" target="_blank">GoProxies</a> 为您的项目提供覆盖 200 多个地区的 8000 万+ 住宅 IP，带来快速可靠的连接、精准的地理位置定向，以及适合各种规模企业的灵活套餐。
-    </td>
-  </tr>
-  <tr>
-    <td width="200">
       <a href="https://dataimpulse.com/?utm_source=website&utm_medium=github_readme&utm_campaign=scrapling_platinum" target="_blank" title="Buy Pay-as-you-go proxies from $1/GB">
         <img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/DataImpulse_Platinum.png">
       </a>
@@ -203,11 +163,14 @@ result.items.to_json("quotes.json")
 
 <!-- sponsors -->
 
+<a href="https://substack.thewebscraping.club/p/scrapling-hands-on-guide?utm_source=github&utm_medium=repo&utm_campaign=scrapling" target="_blank" title="The #1 newsletter dedicated to Web Scraping"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/TWSC.png"></a>
+<a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=scrapling_github_sponsor" target="_blank" title="Ethically sourced residential proxy infrastructure powering web scraping and AI agents"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/byteful.png"></a>
+<a href="https://www.lundproxy.com/unlimited-residential-bandwidth.html?utm_source=github&utm_medium=sponsorship&utm_campaign=scrapling&utm_content=banner" target="_blank" title="Unlimited residential traffic, sized only by bandwidth."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/lundproxy.png"></a>
+<a href="https://www.goproxies.com/" target="_blank" title="Reliable search data, without the CAPTCHA headache."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/goproxies.png"></a>
+
+<br/>
+
 <a href="https://www.glorycloud.com/?link=873e0c&utm_source=D4Vinci&utm_medium=referral&utm_campaign=glorycloud_brand_promotion&utm_id=261205" target="_blank" title="GloryCloud: Proxy & Web Scraping That Scales With Your Budget"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/GloryCloud.png"></a>
-<a href="https://visit.decodo.com/Dy6W0b" target="_blank" title="Try the Most Efficient Residential Proxies for Free"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/decodo.png"></a>
-<a href="https://www.webshare.io/?referral_code=48r2m2cd5uz1" target="_blank" title="The Most Reliable Proxy with Unparalleled Performance"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/webshare.png"></a>
-<a href="https://proxiware.com/?ref=scrapling" target="_blank" title="Collect Any Data. At Any Scale."><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/proxiware.png"></a>
-<a href="http://olostep.com/" target="_blank" title="Web Data Infrastructure for AI"><img src="https://raw.githubusercontent.com/D4Vinci/Scrapling/main/images/olostep.png"></a>
 
 
 <!-- /sponsors -->
