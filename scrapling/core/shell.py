@@ -337,14 +337,10 @@ class CurlParser:
         elif parsed_args.data is not None:
             data_payload = "&".join(parsed_args.data)
 
-        elif parsed_args.data_urlencode:  # pragma: no cover
-            # Combine and parse urlencoded data
-            combined_data = "&".join(parsed_args.data_urlencode)
-            try:
-                data_payload = dict(parse_qsl(combined_data, keep_blank_values=True))
-            except Exception as e:
-                log.warning(f"Could not parse urlencoded data '{combined_data}': {e}. Treating as raw string.")
-                data_payload = combined_data
+        elif parsed_args.data_urlencode:
+            # curl URL-encodes the content after the first `=` itself, so it's taken as written, not URL-decoded
+            pairs = (value.partition("=") for value in parsed_args.data_urlencode)
+            data_payload = {name: content for name, _, content in pairs}
 
         # Check if raw data looks like JSON, prefer 'json' param if so
         if isinstance(data_payload, str):
