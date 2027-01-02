@@ -5,6 +5,7 @@ from functools import wraps
 from re import sub as re_sub, compile as re_compile, DOTALL, IGNORECASE
 from collections import namedtuple
 from shlex import split as shlex_split, quote as shlex_quote
+from pathlib import Path
 from inspect import signature, Parameter
 from tempfile import mkstemp as make_temp_file
 from argparse import ArgumentParser, SUPPRESS
@@ -789,6 +790,7 @@ class Convertor:
             )
             # Build the whole text before opening the file so a failure can't leave an empty file behind
             text = ("\n\n" if extension == "md" else "").join(filter(None, content))
+            Path(filename).parent.mkdir(parents=True, exist_ok=True)
             # Markdown and text are produced by the converter, so they don't depend on the page charset
             with open(filename, "w", encoding=page.encoding if extension == "html" else "utf-8") as f:
                 f.write(text)
