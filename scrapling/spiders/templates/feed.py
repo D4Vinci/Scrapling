@@ -20,7 +20,7 @@ from scrapling.core._types import (
 )
 from scrapling.spiders.request import Request
 from scrapling.spiders.spider import Spider
-from scrapling.spiders.templates._utils import _decompress
+from scrapling.spiders.templates._utils import _decompress, _parse_xml
 
 if TYPE_CHECKING:
     from scrapling.engines.toolbelt.custom import Response
@@ -55,7 +55,7 @@ class XMLFeedSpider(Spider):
             return
 
         try:
-            root = etree.fromstring(body)
+            root = _parse_xml(body)
         except etree.XMLSyntaxError as e:
             self.logger.warning(f"Failed to parse XML feed from {response.url}: {e}")
             return
