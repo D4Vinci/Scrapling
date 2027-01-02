@@ -191,6 +191,78 @@ class TestResponseFactory:
         assert response.status == 200
         assert "sid" in response.cookies
 
+    @staticmethod
+    def fetch(body: bytes, content_type: str, **kwargs) -> Response:
+        """Fetch a body from a local server with the real HTTP fetcher."""
+
+        class _BodyHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _BodyHandler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            return Fetcher.get(f"http://127.0.0.1:{server.server_port}/", retries=1, **kwargs)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    @pytest.mark.parametrize(
+        "charset, text",
+        [
+            ("euc-kr", "서울시 강남구"),
+            ("Shift_JIS", "東京都港区"),
+            ("gb2312", "北京市朝阳区"),
+            ("iso-8859-1", "déjà vu"),
+        ],
+    )
+    def test_declared_charset_is_used_without_a_header_charset(self, charset, text):
+        """Many legacy sites only name their charset in a <meta> tag."""
+        body = f'<html><head><meta charset="{charset}"></head><body><p>{text}</p></body></html>'.encode(charset)
+        response = self.fetch(body, "text/html")
+
+        assert response.css("p::text").get() == text
+        assert text in response.html_content
+        assert response.body == body
+
+    @pytest.mark.parametrize(
+        "content_type, kwargs",
+        [
+            ("text/html; charset=euc-kr", {}),
+            ("text/html", {"default_encoding": "euc-kr"}),
+            ("text/html", {"default_encoding": lambda content: "euc-kr"}),
+            ("text/html", {"selector_config": {"encoding": "euc-kr"}}),
+        ],
+    )
+    def test_declared_charset_does_not_override_other_sources(self, content_type, kwargs):
+        """The header charset and the caller's choice both win over the <meta> tag."""
+        body = '<html><head><meta charset="Shift_JIS"></head><body><p>서울</p></body></html>'.encode("euc-kr")
+        response = self.fetch(body, content_type, **kwargs)
+
+        assert response.encoding == "euc-kr"
+        assert response.css("p::text").get() == "서울"
+
+    def test_utf8_body_ignores_a_wrong_declared_charset(self):
+        """A body that is valid UTF-8 is still read as UTF-8."""
+        body = '<html><head><meta charset="euc-kr"></head><body><p>서울</p></body></html>'.encode()
+        response = self.fetch(body, "text/html")
+
+        assert response.encoding == "utf-8"
+        assert response.css("p::text").get() == "서울"
+
+    def test_declared_charset_unknown_to_the_parser_is_ignored(self):
+        """A charset libxml2 can't read must not make the request fail."""
+        body = '<html><head><meta charset="macintosh"></head><body><p>é</p></body></html>'.encode("mac-roman")
+
+        assert self.fetch(body, "text/html").encoding == "utf-8"
+
     def test_playwright_page_content_uses_utf8_encoding(self):
         """page.content() returns Unicode, so its encoded bytes are UTF-8."""
         mock_response = make_sync_playwright_response()
