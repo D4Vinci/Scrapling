@@ -120,7 +120,8 @@ class TextHandler(str):
 
     def json(self) -> Dict:
         """Return JSON response if the response is jsonable otherwise throw error"""
-        return loads(self)
+        # Some servers send a BOM before the JSON, and the decoder refuses it
+        return loads(self.removeprefix("\N{BYTE ORDER MARK}"))
 
     @overload
     def re(
