@@ -790,5 +790,7 @@ class Convertor:
             # Build the whole text before opening the file so a failure can't leave an empty file behind
             text = ("\n\n" if extension == "md" else "").join(filter(None, content))
             # Markdown and text are produced by the converter, so they don't depend on the page charset
-            with open(filename, "w", encoding=page.encoding if extension == "html" else "utf-8") as f:
+            # HTML can have characters that the page charset lacks, so they are written as character references
+            encoding, errors = (page.encoding, "xmlcharrefreplace") if extension == "html" else ("utf-8", "strict")
+            with open(filename, "w", encoding=encoding, errors=errors) as f:
                 f.write(text)

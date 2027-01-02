@@ -319,6 +319,16 @@ class TestConvertor:
 
         assert "Caf\xe9".encode("iso-8859-1") in out_file.read_bytes()
 
+    @pytest.mark.parametrize("main_content_only", [False, True])
+    def test_write_html_with_characters_outside_page_encoding(self, main_content_only, tmp_path):
+        """Test that characters the page charset lacks are written as character references"""
+        page = Selector("<html><body><p>Caf&eacute; &euro;5</p></body></html>", encoding="iso-8859-1")
+
+        out_file = tmp_path / "output.html"
+        Convertor.write_content_to_file(page, str(out_file), main_content_only=main_content_only)
+
+        assert b"<p>Caf\xe9 &#8364;5</p>" in out_file.read_bytes()
+
     def test_write_utf8_page_is_unchanged(self, tmp_path):
         """Test that md/txt output of a UTF-8 page is written as UTF-8"""
         page = Selector("<html><body><p>Café — 中</p></body></html>")
