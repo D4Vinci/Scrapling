@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 
 import pytest
@@ -13,3 +14,11 @@ def isolated_adaptive_storage(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     getattr(SQLiteStorageSystem, "cache_clear")()
     yield
     getattr(SQLiteStorageSystem, "cache_clear")()
+
+
+@pytest.fixture(autouse=True)
+def isolated_scrapling_logger() -> Iterator[None]:
+    logger = logging.getLogger("scrapling")
+    level = logger.level
+    yield
+    logger.setLevel(level)
