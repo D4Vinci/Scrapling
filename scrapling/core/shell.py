@@ -425,8 +425,8 @@ class CurlParser:
             if method in self._supported_methods:
                 request_args["json"] = request_args.pop("json_data")
 
-                # Ensure data/json are removed for non-POST/PUT methods
-                if method not in ("post", "put"):
+                # `Fetcher.get` is the only one that doesn't take a body
+                if method == "get":
                     _ = request_args.pop("data", None)
                     _ = request_args.pop("json", None)
 

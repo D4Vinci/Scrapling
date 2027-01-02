@@ -225,6 +225,21 @@ class TestCurlParser:
 
             mock_get.assert_called_once()
 
+    @pytest.mark.parametrize(
+        "body, expected",
+        [
+            ("""-H 'content-type: application/json' --data-raw '{"ids":[1,2]}'""", {"json": {"ids": [1, 2]}, "data": None}),
+            ("--data-raw 'id=1&id=2'", {"json": None, "data": "id=1&id=2"}),
+        ],
+    )
+    def test_curl2fetcher_delete_keeps_the_body(self, parser, body, expected):
+        """Test that the body of a DELETE request reaches the fetcher"""
+        with patch("scrapling.fetchers.Fetcher.delete") as mock_delete:
+            _ = parser.convert2fetcher(f"curl 'https://example.com/items' -X 'DELETE' {body}")
+
+            mock_delete.assert_called_once()
+            assert {key: mock_delete.call_args.kwargs[key] for key in expected} == expected
+
     def test_invalid_curl_commands(self, parser):
         """Test handling invalid curl commands"""
         # Invalid format
