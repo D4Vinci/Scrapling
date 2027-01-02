@@ -1,3 +1,5 @@
+from html import escape
+
 import pytest
 
 from scrapling import Selector
@@ -98,6 +100,58 @@ def test_generated_selectors_keep_id_shortcuts(selection, full_path, target_css)
             expected += "/p[1]"
 
     generated = getattr(target, property_name)
+    assert generated == expected
+    matches = getattr(page, selection)(generated)
+    assert len(matches) == 1
+    assert matches.first._root is target._root
+
+
+@pytest.mark.parametrize("selection", ["css", "xpath"])
+@pytest.mark.parametrize("full_path", [False, True])
+@pytest.mark.parametrize(
+    "element_id, expected_css, expected_xpath",
+    [
+        pytest.param("re.compile", '[id="re.compile"]', "[@id='re.compile']", id="dot"),
+        pytest.param("cite_note-:0", '[id="cite_note-:0"]', "[@id='cite_note-:0']", id="colon"),
+        pytest.param(":r1:", '[id=":r1:"]', "[@id=':r1:']", id="react-use-id"),
+        pytest.param("History_(1990)", '[id="History_(1990)"]', "[@id='History_(1990)']", id="parentheses"),
+        pytest.param("Metro,_tram", '[id="Metro,_tram"]', "[@id='Metro,_tram']", id="comma"),
+        pytest.param("two words", '[id="two words"]', "[@id='two words']", id="space"),
+        pytest.param("O'Neil", """[id="O'Neil"]""", """[@id="O'Neil"]""", id="apostrophe"),
+        pytest.param('say"hi"', r'[id="say\"hi\""]', """[@id='say"hi"']""", id="double-quote"),
+        pytest.param("a'b\"c", r"""[id="a'b\"c"]""", """[@id=concat('a', "'", 'b"c')]""", id="both-quotes"),
+        pytest.param("über-uns_2", "#über-uns_2", "[@id='über-uns_2']", id="non-ascii-stays-plain"),
+        pytest.param("42", "#42", "[@id='42']", id="leading-digit-stays-plain"),
+    ],
+)
+def test_generated_selectors_escape_special_ids(element_id, expected_css, expected_xpath, selection, full_path):
+    """IDs with characters that `#id` can't hold still produce selectors that select the original element."""
+    page = Selector(f'<html><body><section><p>A</p><p id="{escape(element_id)}">B</p></section></body></html>')
+    target = page.xpath("//p[2]").first
+    assert target.attrib["id"] == element_id
+    property_name = f"generate_{'full_' if full_path else ''}{selection}_selector"
+
+    if selection == "css":
+        expected = f"body > section > {expected_css}" if full_path else expected_css
+    else:
+        expected = f"//body/section/*{expected_xpath}" if full_path else f"//*{expected_xpath}"
+
+    generated = getattr(target, property_name)
+    assert generated == expected
+    matches = getattr(page, selection)(generated)
+    assert len(matches) == 1
+    assert matches.first._root is target._root
+
+
+@pytest.mark.parametrize(
+    "selection, expected", [("css", '[id="a.b"] > p:nth-of-type(2)'), ("xpath", "//*[@id='C:\\dir']")]
+)
+def test_generated_selectors_with_a_backslash_id(selection, expected):
+    """`cssselect` can't reliably unescape a backslash, so CSS uses the position, up to the parent's special ID."""
+    page = Selector('<html><body><section id="a.b"><p>A</p><p id="C:\\dir">B</p></section></body></html>')
+    target = page.xpath("//p[2]").first
+
+    generated = getattr(target, f"generate_{selection}_selector")
     assert generated == expected
     matches = getattr(page, selection)(generated)
     assert len(matches) == 1
